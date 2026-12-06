@@ -1,6 +1,8 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  // Relative asset URLs: the build works at any path (GitHub Pages serves it under /gattoMiao/).
+  base: './',
   server: { port: 5173 },
   preview: { port: 4173 },
   // Phaser alone is ~1.2 MB minified; the default 500 kB warning is noise here.

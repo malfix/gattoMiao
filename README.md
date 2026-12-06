@@ -2,6 +2,10 @@
 
 Platform 3D in vista isometrica (Phaser 3 + TypeScript). Un gatto attraversa la casa, raccoglie pesci, evita roomba e trappole e torna alla sua cuccia. Specifica completa: [SPEC.md](SPEC.md).
 
+**▶ Gioca online: https://malfix.github.io/gattoMiao/**
+
+Ogni push su `main` ripubblica il gioco su GitHub Pages (`.github/workflows/deploy.yml`: test unitari, build, deploy).
+
 ## Avvio
 
 ```bash
