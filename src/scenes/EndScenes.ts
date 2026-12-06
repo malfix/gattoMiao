@@ -5,7 +5,7 @@ import { audio } from '../systems/AudioSystem';
 const TITLE = { fontFamily: 'monospace', fontSize: '56px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 };
 const BODY = { fontFamily: 'monospace', fontSize: '22px', color: '#fff4dc' };
 
-/** Shared layout for the end-of-run screens. Enter / Space / gamepad A starts a new run. */
+/** Shared layout for the end-of-run screens. Enter / Space / gamepad continues, Esc / B goes to the menu. */
 abstract class EndScene extends Phaser.Scene {
   protected abstract title: string;
   protected abstract prompt: string;
@@ -22,30 +22,38 @@ abstract class EndScene extends Phaser.Scene {
     this.tweens.add({ targets: prompt, alpha: 0.3, duration: 600, yoyo: true, repeat: -1 });
 
     let done = false;
-    const go = () => {
+    const leave = (to: () => void) => {
       if (done) return;
       done = true;
       audio.play('select');
-      this.next();
+      to();
     };
+    const go = () => leave(() => this.next());
+    const menu = () => leave(() => this.scene.start('Menu'));
     // Short delay so a key still held from gameplay does not skip the screen.
     this.time.delayedCall(400, () => {
       this.input.keyboard?.on('keydown-ENTER', go);
       this.input.keyboard?.on('keydown-SPACE', go);
-      this.input.gamepad?.on('down', go);
+      this.input.keyboard?.on('keydown-ESC', menu);
+      // Standard mapping: B (1) goes to the menu, any other button continues.
+      this.input.gamepad?.on('down', (_p: Phaser.Input.Gamepad.Gamepad, b: Phaser.Input.Gamepad.Button) =>
+        b.index === 1 ? menu() : go(),
+      );
     });
   }
 }
 
 export class GameOverScene extends EndScene {
   protected title = 'Game Over';
-  protected prompt = 'Premi Invio per ricominciare';
+  protected prompt = 'Invio: ricomincia   Esc: menu';
   constructor() {
     super('GameOver');
   }
   protected next(): void {
-    this.registry.set('run', newRun());
-    this.scene.start('Game', { levelKey: 'level1' });
+    const start = (this.registry.get('run') as RunState | undefined)?.startLevel;
+    const run = newRun(start);
+    this.registry.set('run', run);
+    this.scene.start('Game', { levelKey: run.startLevel });
   }
   protected lines(): string[] {
     return ['Il gatto ha finito le sue 7 vite.'];

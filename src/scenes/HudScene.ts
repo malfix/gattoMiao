@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { describeAction } from '../core/bindings';
+import { formatTime } from '../core/progress';
 import { isExitOpen } from '../core/rules';
 import { TEX } from '../render/placeholders';
 import { audio } from '../systems/AudioSystem';
@@ -12,6 +13,7 @@ const FONT = { fontFamily: 'monospace', fontSize: '20px', color: '#fff4dc', stro
 export class HudScene extends Phaser.Scene {
   private livesText!: Phaser.GameObjects.Text;
   private fishText!: Phaser.GameObjects.Text;
+  private timeText!: Phaser.GameObjects.Text;
   private fishIcon!: Phaser.GameObjects.Image;
   private toastText!: Phaser.GameObjects.Text;
   private hintText!: Phaser.GameObjects.Text;
@@ -37,6 +39,7 @@ export class HudScene extends Phaser.Scene {
     this.fishText = this.add.text(146, 14, '', FONT);
 
     const { width, height } = this.scale;
+    this.timeText = this.add.text(width - 16, 14, '', FONT).setOrigin(1, 0);
     this.toastText = this.add.text(width / 2, height - 60, '', { ...FONT, fontSize: '22px' }).setOrigin(0.5).setAlpha(0);
     this.hintText = this.add
       .text(width / 2, height - 100, '', { ...FONT, fontSize: '18px', color: '#bfe6ff' })
@@ -86,6 +89,7 @@ export class HudScene extends Phaser.Scene {
     if (!s || !game.run) return;
     this.livesText.setText(`× ${game.run.lives}`);
     this.fishText.setText(`${s.fish} / ${s.required}`);
+    this.timeText.setText(formatTime(game.elapsed));
     this.fishText.setColor(isExitOpen(s) ? '#9ff59f' : '#fff4dc');
     if (s.fish !== this.lastFish) {
       if (this.lastFish >= 0) this.tweens.add({ targets: this.fishIcon, scale: 1.6, duration: 100, yoyo: true });

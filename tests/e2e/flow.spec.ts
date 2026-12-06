@@ -78,6 +78,13 @@ test('full run: level 1 → 2 → 3 → win screen → menu', async ({ page }) =
   }
   await isActive(page, 'Win');
   await page.screenshot({ path: 'test-results/win.png' });
+  // Every level is saved as completed, with a positive play time.
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('gattoMiao.progress') ?? 'null'));
+  expect(Object.keys(saved.levels).sort()).toEqual(['level1', 'level2', 'level3']);
+  for (const rec of Object.values(saved.levels) as { bestFish: number; bestTime: number }[]) {
+    expect(rec.bestFish).toBeGreaterThan(0);
+    expect(rec.bestTime).toBeGreaterThan(0);
+  }
   await page.waitForTimeout(500);
   await page.keyboard.press('Enter');
   await isActive(page, 'Menu');

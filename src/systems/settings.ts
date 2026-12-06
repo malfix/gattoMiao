@@ -6,18 +6,11 @@ import {
   type PadAction,
   type PadBindings,
 } from '../core/bindings';
+import { storage } from './storage';
 
 const STORAGE_KEY = 'gattoMiao.padBindings';
 
-function storage(): Storage | undefined {
-  try {
-    return globalThis.localStorage;
-  } catch {
-    return undefined; // e.g. storage disabled by the browser
-  }
-}
-
-let current: PadBindings = parseBindings(storage()?.getItem(STORAGE_KEY));
+let current: PadBindings = parseBindings(storage.get(STORAGE_KEY));
 
 /** Current gamepad bindings, persisted in localStorage. */
 export const padBindings = {
@@ -26,11 +19,7 @@ export const padBindings = {
   },
   set(b: PadBindings): void {
     current = cloneBindings(b);
-    try {
-      storage()?.setItem(STORAGE_KEY, serializeBindings(current));
-    } catch {
-      // quota / private mode: keep the bindings for this session only
-    }
+    storage.set(STORAGE_KEY, serializeBindings(current));
   },
   reset(): void {
     this.set(cloneBindings(DEFAULT_PAD_BINDINGS));

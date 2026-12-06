@@ -41,6 +41,10 @@ export interface Level {
   hints: string[];
 }
 
+/** Every fish in the level: loose ones plus those inside breakables. */
+export const fishTotal = (level: Pick<Level, 'fish' | 'breakables'>): number =>
+  level.fish.length + level.breakables.filter((b) => b.contains === 'fish').length;
+
 /** Column height at cell (cx, cy); 0 outside the map. */
 export function heightAt(level: Level, cx: number, cy: number): number {
   return level.heights[cy]?.[cx] ?? 0;
@@ -222,9 +226,8 @@ export function parseLevel(raw: unknown): Level {
     return [v];
   });
 
-  const fishTotal = fish.length + breakables.filter((b) => b.contains === 'fish').length;
-  if (exit.requires > fishTotal)
-    fail(`exit.requires: needs ${exit.requires} fish but the level only has ${fishTotal}`);
+  const total = fishTotal({ fish, breakables });
+  if (exit.requires > total) fail(`exit.requires: needs ${exit.requires} fish but the level only has ${total}`);
 
   if (problems.length) throw new LevelError(name, problems);
   return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, hints };

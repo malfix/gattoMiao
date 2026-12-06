@@ -27,12 +27,14 @@ import { Fish } from '../entities/Fish';
 import { Hazard } from '../entities/Hazard';
 import { MovingPlatform } from '../entities/MovingPlatform';
 import { Roomba } from '../entities/Roomba';
-import { heightAt, LevelError, parseLevel, type Level } from '../level/loader';
+import { fishTotal, heightAt, LevelError, parseLevel, type Level } from '../level/loader';
 import type { CellPoint } from '../level/schema';
 import { afterimage, scratchFx } from '../render/effects';
 import { TerrainRenderer } from '../render/TerrainRenderer';
 import { audio } from '../systems/AudioSystem';
 import { InputSystem } from '../systems/InputSystem';
+import { progressStore } from '../systems/progressStore';
+import { formatTime } from '../core/progress';
 
 interface GameSceneData {
   levelKey: string;
@@ -69,6 +71,8 @@ export class GameScene extends Phaser.Scene {
   mode: Mode = 'play';
   /** Seconds of invulnerability left. */
   invuln = 0;
+  /** Play time in this level, seconds (pause and the exit animation excluded). */
+  elapsed = 0;
   private catView?: CatView;
   private controls?: InputSystem;
   private accumulator = 0;
@@ -91,6 +95,7 @@ export class GameScene extends Phaser.Scene {
     this.platforms = [];
     this.mode = 'play';
     this.invuln = 0;
+    this.elapsed = 0;
     this.lockedHintCooldown = 0;
     this.state = undefined;
     this.cat = undefined;
@@ -101,7 +106,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
-    if (!this.registry.has('run')) this.registry.set('run', newRun());
+    if (!this.registry.has('run')) this.registry.set('run', newRun(this.levelKey));
     this.run = this.registry.get('run') as RunState;
 
     try {
@@ -174,6 +179,7 @@ export class GameScene extends Phaser.Scene {
     for (const r of this.roombas) r.update(STEP);
     const view = this.catView!;
     if (this.mode !== 'play') return;
+    this.elapsed += STEP;
     if (ev.jumped) audio.play(ev.jumped === 1 ? 'jump' : 'doubleJump');
     if (ev.dashed) audio.play('dash');
     if (ev.scratched) audio.play('scratch');
@@ -257,7 +263,12 @@ export class GameScene extends Phaser.Scene {
   private completeLevel(): void {
     this.mode = 'exiting';
     const sprite = this.catView!.sprite;
+    const state = this.state!;
+    const r = progressStore.complete(this.levelKey, { fish: state.fish, time: this.elapsed });
     this.toast('Livello completato!', 'title');
+    const records = [r.newBestTime && 'tempo', r.newBestFish && 'pesci'].filter(Boolean);
+    const summary = `${formatTime(this.elapsed)}   pesci ${state.fish}/${fishTotal(this.level!)}`;
+    this.toast(records.length ? `Nuovo record (${records.join(' e ')})!  ${summary}` : summary);
     audio.play('checkpoint');
     this.tweens.add({ targets: sprite, scale: 0, alpha: 0, duration: 500, ease: 'Back.In' });
     this.time.delayedCall(1400, () => {

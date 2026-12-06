@@ -2,12 +2,10 @@ import Phaser from 'phaser';
 import { ACTION_LABELS, PAD_ACTIONS, buttonName, describeAction, isBindable, rebind, type PadAction } from '../core/bindings';
 import { audio } from '../systems/AudioSystem';
 import { padBindings } from '../systems/settings';
+import { MenuNav } from './menuNav';
 
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
 const LISTEN_TIMEOUT_MS = 6000;
-const STICK_THRESHOLD = 0.5;
-// Menu navigation uses fixed buttons (standard mapping), so a bad remap can always be undone.
-const NAV = { confirm: 0, back: 1, up: 12, down: 13 } as const;
 
 type Row = { kind: 'action'; action: PadAction } | { kind: 'reset' } | { kind: 'back' };
 
@@ -26,7 +24,7 @@ export class OptionsScene extends Phaser.Scene {
   /** Action waiting for a button press, if any. */
   private listening: PadAction | null = null;
   private listenTimer?: Phaser.Time.TimerEvent;
-  private prevStickDir = 0;
+  private nav!: MenuNav;
 
   constructor() {
     super('Options');
@@ -36,7 +34,6 @@ export class OptionsScene extends Phaser.Scene {
     const { width, height } = this.scale;
     this.cursor = 0;
     this.listening = null;
-    this.prevStickDir = 0;
 
     this.add
       .text(width / 2, height * 0.12, 'Opzioni gamepad', { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
@@ -56,49 +53,26 @@ export class OptionsScene extends Phaser.Scene {
       )
       .setOrigin(0.5);
 
-    const kb = this.input.keyboard!;
-    kb.on('keydown-UP', () => this.move(-1));
-    kb.on('keydown-W', () => this.move(-1));
-    kb.on('keydown-DOWN', () => this.move(1));
-    kb.on('keydown-S', () => this.move(1));
-    kb.on('keydown-ENTER', () => this.confirm());
-    kb.on('keydown-SPACE', () => this.confirm());
-    kb.on('keydown-ESC', () => this.back());
-
-    this.input.gamepad?.on('down', (_pad: Phaser.Input.Gamepad.Gamepad, button: Phaser.Input.Gamepad.Button) =>
-      this.onPadButton(button.index),
-    );
+    // Menu navigation uses fixed buttons, so a bad remap can always be undone.
+    this.nav = new MenuNav(this, {
+      move: (d) => this.move(d),
+      confirm: () => this.confirm(),
+      back: () => this.back(),
+      blocked: () => this.listening !== null,
+      padButton: (index) => {
+        if (!this.listening) return false;
+        this.assign(this.listening, index);
+        return true;
+      },
+    });
 
     this.refresh();
   }
 
   update(): void {
-    const pad = this.pad();
+    const pad = this.nav.pad();
     this.padInfo.setText(pad ? `Gamepad: ${pad.id.slice(0, 60)}` : 'Nessun gamepad: collegalo e premi un tasto');
-    if (!pad || this.listening) {
-      this.prevStickDir = 0;
-      return;
-    }
-    const y = pad.leftStick.y;
-    const dir = y > STICK_THRESHOLD ? 1 : y < -STICK_THRESHOLD ? -1 : 0;
-    if (dir !== 0 && dir !== this.prevStickDir) this.move(dir);
-    this.prevStickDir = dir;
-  }
-
-  private pad(): Phaser.Input.Gamepad.Gamepad | undefined {
-    const gp = this.input.gamepad;
-    return gp && gp.total > 0 ? (gp.getPad(0) ?? undefined) : undefined;
-  }
-
-  private onPadButton(index: number): void {
-    if (this.listening) {
-      this.assign(this.listening, index);
-      return;
-    }
-    if (index === NAV.up) this.move(-1);
-    else if (index === NAV.down) this.move(1);
-    else if (index === NAV.confirm) this.confirm();
-    else if (index === NAV.back) this.back();
+    this.nav.update();
   }
 
   private move(delta: number): void {
@@ -120,7 +94,7 @@ export class OptionsScene extends Phaser.Scene {
       this.status.setText('Tasti predefiniti ripristinati');
       return this.refresh();
     }
-    if (!this.pad()) {
+    if (!this.nav.pad()) {
       this.status.setColor('#ff9f9f').setText('Collega un gamepad per cambiare i tasti');
       return;
     }

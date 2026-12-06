@@ -33,7 +33,7 @@ Platform 3D in vista isometrica. Gatto attraversa livelli domestici a più altez
 
 ## Vite e morte
 - **7 vite** per partita. Ogni colpo (nemico, trappola) o caduta nel vuoto = −1 vita + respawn all'ultimo checkpoint, con breve invulnerabilità.
-- 0 vite = Game Over → riparte dal livello 1.
+- 0 vite = Game Over → riparte dal livello da cui è iniziata la partita (livello 1 con "Nuova partita").
 
 ## Pericoli
 - **Nemici mobili**: roomba che pattuglia un percorso (lista waypoint). Contatto = −1 vita. Muore con un graffio.
@@ -42,9 +42,9 @@ Platform 3D in vista isometrica. Gatto attraversa livelli domestici a più altez
 - **Rompibili**: vasi/scatole, graffio li rompe; possono contenere pesci o liberare un passaggio.
 
 ## Contenuti MVP
-- Menu principale → Livello 1 → 2 → 3 → schermata vittoria. Game over schermata.
+- Menu principale (Nuova partita / Seleziona livello / Opzioni) → Livello 1 → 2 → 3 → schermata vittoria. Game over schermata (Invio ricomincia, Esc menu).
 - L1 tutorial (movimento, salto, pesci, uscita); L2 dash + rompibili + roomba; L3 piattaforme mobili + trappole + tutto insieme.
-- HUD: vite, pesci raccolti / richiesti.
+- HUD: vite, pesci raccolti / richiesti, tempo.
 - Grafica placeholder generata da codice (cubi iso colorati, sagome semplici). Sostituibile con sprite in futuro.
 - SFX generati via Web Audio (salto, miao al danno, graffio, pickup, dash, porta aperta). Niente musica.
 
@@ -68,7 +68,7 @@ Platform 3D in vista isometrica. Gatto attraversa livelli domestici a più altez
 `z` delle entità omesso = sopra la superficie della cella. `tiles` opzionale = matrice tipo materiale per colore/stile.
 
 ## Fuori scope MVP
-Rotazione camera, mobile/touch, salvataggio progressi, musica, arrampicata, salto sulla testa dei nemici, editor Tiled.
+Rotazione camera, mobile/touch, musica, arrampicata, salto sulla testa dei nemici, editor Tiled.
 
 ## Decisioni emerse durante lo sviluppo
 - **Facing**: segue la velocità quando il gatto si muove (un tasto rilasciato un frame prima dell'altro non lo fa girare), l'input quando è fermo.
@@ -76,6 +76,8 @@ Rotazione camera, mobile/touch, salvataggio progressi, musica, arrampicata, salt
 - **Piattaforme e roomba** sostano ai capolinea (piattaforme 1 s, roomba 0.4 s). Le piattaforme vanno progettate **a filo** con il terreno dove attraccano: il gatto (alto 0.6) passa sotto una piattaforma sospesa a +1.
 - **Checkpoint prima dei salti senza ritorno**: morire riporta all'ultimo checkpoint, quindi un checkpoint oltre un salto a senso unico può bloccare il livello.
 - **Rimappatura gamepad**: schermata Opzioni; ogni azione (salto, scatto, graffio, pausa) ha ≥ 1 tasto e un tasto appartiene a una sola azione (assegnarlo a un'altra lo sposta; se un'azione resta senza tasti eredita quelli precedenti). D-pad non assegnabile. Navigazione del menu opzioni con tasti fissi (A/B/d-pad) per poter sempre annullare una mappatura sbagliata. Salvata in `localStorage`; dati non validi → predefiniti.
+- **Progressi salvati** (`localStorage`): solo livelli completati, con miglior numero di pesci e miglior tempo, tenuti separati (un record può migliorare senza l'altro). Livello N sbloccato se N−1 è completato. Il tempo conta solo il gioco attivo (pausa e animazione d'uscita escluse). Nessun salvataggio a metà livello.
+- **Navigazione menu** con tasti fissi (frecce/WASD, Invio/Spazio, Esc; d-pad/stick, A/Start, B) indipendenti dalla rimappatura.
 - **Suggerimenti** (`hints`) per livello, mostrati in sequenza all'avvio.
 - **Regole di design dei salti** (vuoto massimo, in celle, lungo un asse; misurate in simulazione):
 

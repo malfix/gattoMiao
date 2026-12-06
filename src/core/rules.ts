@@ -1,4 +1,4 @@
-import { START_LIVES } from '../config';
+import { LEVELS, START_LIVES } from '../config';
 
 export interface Vec3 {
   x: number;
@@ -11,6 +11,8 @@ export interface RunState {
   lives: number;
   /** Fish collected in completed levels (score). */
   totalFish: number;
+  /** Level the run started from: Game Over restarts there. */
+  startLevel: string;
 }
 
 /** Per-level progress. */
@@ -23,7 +25,7 @@ export interface LevelState {
   complete: boolean;
 }
 
-export const newRun = (): RunState => ({ lives: START_LIVES, totalFish: 0 });
+export const newRun = (startLevel: string = LEVELS[0]): RunState => ({ lives: START_LIVES, totalFish: 0, startLevel });
 
 export function newLevelState(required: number, spawn: Vec3): LevelState {
   return { fish: 0, required, checkpoint: { ...spawn }, checkpointId: -1, complete: false };

@@ -1,0 +1,122 @@
+import Phaser from 'phaser';
+import { LEVELS } from '../config';
+import { formatTime, isUnlocked } from '../core/progress';
+import { newRun } from '../core/rules';
+import { fishTotal, parseLevel } from '../level/loader';
+import { audio } from '../systems/AudioSystem';
+import { progressStore } from '../systems/progressStore';
+import { MenuNav } from './menuNav';
+
+const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
+
+interface Entry {
+  key: string;
+  name: string;
+  fish: number;
+}
+
+/** Lists the levels with saved records; locked levels cannot be picked. */
+export class LevelSelectScene extends Phaser.Scene {
+  private entries: Entry[] = [];
+  private rows: Phaser.GameObjects.Text[] = [];
+  private status!: Phaser.GameObjects.Text;
+  private cursor = 0;
+  private nav!: MenuNav;
+  private leaving = false;
+
+  constructor() {
+    super('LevelSelect');
+  }
+
+  preload(): void {
+    // Already-cached levels are skipped by the loader.
+    for (const key of LEVELS) this.load.json(key, `levels/${key}.json`);
+  }
+
+  create(): void {
+    const { width, height } = this.scale;
+    this.leaving = false;
+    this.entries = LEVELS.map((key, i) => {
+      try {
+        const level = parseLevel(this.cache.json.get(key));
+        return { key, name: level.name, fish: fishTotal(level) };
+      } catch {
+        return { key, name: `Livello ${i + 1}`, fish: 0 };
+      }
+    });
+
+    this.add
+      .text(width / 2, height * 0.12, 'Seleziona livello', { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
+      .setOrigin(0.5);
+    this.add
+      .text(width / 2 - 320, height * 0.23, `  ${'#'.padEnd(4)}${'Livello'.padEnd(16)}${'Pesci'.padEnd(10)}Record`, { ...TEXT, fontSize: '22px', color: '#a89cb8' });
+    this.rows = this.entries.map((_, i) => this.add.text(width / 2 - 320, height * 0.3 + i * 40, '', { ...TEXT, fontSize: '22px' }));
+    this.status = this.add.text(width / 2, height * 0.8, '', { ...TEXT, fontSize: '18px', color: '#ff9f9f' }).setOrigin(0.5);
+    this.add
+      .text(width / 2, height * 0.92, 'Su/giù: scegli   Invio / A: gioca   Esc / B: indietro', { ...TEXT, fontSize: '14px', color: '#a89cb8' })
+      .setOrigin(0.5);
+
+    // Start on the first level not completed yet (or the last one).
+    const progress = progressStore.get();
+    const firstOpen = this.entries.findIndex((e) => !(e.key in progress.levels));
+    this.cursor = firstOpen >= 0 ? firstOpen : this.entries.length - 1;
+
+    this.nav = new MenuNav(this, {
+      move: (d) => this.move(d),
+      confirm: () => this.play(),
+      back: () => this.back(),
+      blocked: () => this.leaving,
+    });
+    this.refresh();
+  }
+
+  update(): void {
+    this.nav.update();
+  }
+
+  private move(delta: number): void {
+    this.cursor = (this.cursor + delta + this.entries.length) % this.entries.length;
+    this.status.setText('');
+    audio.play('select');
+    this.refresh();
+  }
+
+  private play(): void {
+    const entry = this.entries[this.cursor]!;
+    audio.unlock();
+    if (!isUnlocked(progressStore.get(), LEVELS, entry.key)) {
+      this.status.setText('Completa il livello precedente per sbloccarlo');
+      return;
+    }
+    this.leaving = true;
+    audio.play('select');
+    this.registry.set('run', newRun(entry.key));
+    this.cameras.main.fadeOut(250);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () =>
+      this.scene.start('Game', { levelKey: entry.key }),
+    );
+  }
+
+  private back(): void {
+    if (this.leaving) return;
+    audio.play('select');
+    this.scene.start('Menu');
+  }
+
+  private refresh(): void {
+    const progress = progressStore.get();
+    this.entries.forEach((e, i) => {
+      const selected = i === this.cursor;
+      const unlocked = isUnlocked(progress, LEVELS, e.key);
+      const rec = progress.levels[e.key];
+      const num = `${i + 1}`.padEnd(4);
+      const label = unlocked
+        ? `${num}${e.name.padEnd(16)}${(rec ? `${rec.bestFish}/${e.fish}` : `–/${e.fish}`).padEnd(10)}${rec ? formatTime(rec.bestTime) : '–'}`
+        : `${num}${'bloccato'.padEnd(16)}`;
+      const mark = rec ? ' ✓' : '';
+      this.rows[i]!
+        .setText(`${selected ? '▶ ' : '  '}${label}${mark}`)
+        .setColor(!unlocked ? '#6f6680' : selected ? '#ffd27f' : '#fff4dc');
+    });
+  }
+}

@@ -4,6 +4,7 @@ import { BootScene } from './scenes/BootScene';
 import { GameOverScene, WinScene } from './scenes/EndScenes';
 import { GameScene } from './scenes/GameScene';
 import { HudScene } from './scenes/HudScene';
+import { LevelSelectScene } from './scenes/LevelSelectScene';
 import { MenuScene } from './scenes/MenuScene';
 import { OptionsScene } from './scenes/OptionsScene';
 
@@ -16,7 +17,7 @@ const game = new Phaser.Game({
   pixelArt: false,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { gamepad: true },
-  scene: [BootScene, MenuScene, OptionsScene, GameScene, HudScene, WinScene, GameOverScene],
+  scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, GameScene, HudScene, WinScene, GameOverScene],
 });
 
 if (new URLSearchParams(window.location.search).has('debug')) {

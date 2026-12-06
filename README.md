@@ -24,11 +24,19 @@ npm run build        # build di produzione in dist/
 | Graffio | J | X |
 | Pausa | Esc | Start (Menu) |
 | Audio on/off | M | — |
+| Seleziona livello (dal menu) | L | — |
 | Opzioni gamepad (dal menu) | O | Y |
 
 I tasti del gamepad sono rimappabili dalla schermata **Opzioni** (menu → O / Y): scegli l'azione, premi A o Invio, poi il nuovo tasto.
 La configurazione è salvata nel browser (`localStorage`, chiave `gattoMiao.padBindings`). Il d-pad resta riservato al movimento;
 nella schermata opzioni A conferma e B torna indietro sempre, qualunque sia la mappatura.
+
+### Progressi
+
+Completare un livello sblocca il successivo e salva i record (più pesci, miglior tempo) nel browser
+(`localStorage`, chiave `gattoMiao.progress`). Da **Seleziona livello** si riparte da qualsiasi livello sbloccato con 7 vite;
+il Game Over riporta al livello da cui è partita la partita. Per azzerare i progressi: `localStorage.removeItem('gattoMiao.progress')`
+nella console del browser.
 
 ## Test
 
