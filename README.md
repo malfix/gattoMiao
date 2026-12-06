@@ -61,3 +61,7 @@ src/
   scenes/     Boot, Menu, Game, Hud, Win, GameOver
 tests/unit/   Vitest      tests/e2e/   Playwright      tools/   editor livelli
 ```
+
+## Licenza
+
+[MIT](LICENSE) © 2026 Emanuele M.
