@@ -1,0 +1,88 @@
+# gattoMiao — SPEC
+
+## Concept
+Platform 3D in vista isometrica. Gatto attraversa livelli domestici a più altezze (pavimento, sedie, tavoli, mensole), raccoglie pesci, evita roomba e trappole, raggiunge la cuccia (uscita).
+
+## Mondo
+- Griglia iso 2:1, tile 64×32 px, altezza blocco 32 px.
+- Mondo 3D logico `(x, y, z)` in unità tile (float). Terreno = heightmap: ogni cella è una colonna piena da 0 a `h`; `h = 0` = vuoto (caduta).
+- Camera ad angolo fisso, segue il gatto con smoothing, limitata ai bordi del livello. Nessuna rotazione.
+- Ombra blob sotto il gatto proiettata sulla superficie sottostante (indispensabile per giudicare i salti in iso).
+
+## Controlli (tastiera + gamepad)
+| Azione | Tastiera | Gamepad |
+|---|---|---|
+| Muovi (8 dir, relative allo schermo) | WASD / frecce | stick sx / d-pad |
+| Salto / doppio salto | Spazio | A |
+| Graffio | J | X |
+| Dash | K / Shift | B / RB |
+| Pausa | Esc | Start |
+| Audio on/off | M | — |
+
+"Su" = verso l'alto dello schermo (diagonale nel mondo). Movimento libero con fisica, accelerazione/attrito.
+
+## Abilità del gatto
+- **Salto** ad altezza variabile (rilascio anticipato = salto più basso) + **doppio salto** in aria. Coyote time ~100 ms, jump buffer ~100 ms.
+- **Dash**: scatto orizzontale nella direzione corrente, anche in aria (1 per salto), cooldown ~0.6 s, gravità sospesa durante il dash.
+- **Graffio**: hitbox breve davanti al gatto; uccide i nemici base (1 colpo) e rompe oggetti rompibili.
+
+## Obiettivo livello
+- Pesci collezionabili sparsi. L'uscita (cuccia) si sblocca raccolti `requires` pesci (≤ totale; extra = bonus).
+- Checkpoint (ciotola) attivati al passaggio.
+
+## Vite e morte
+- **7 vite** per partita. Ogni colpo (nemico, trappola) o caduta nel vuoto = −1 vita + respawn all'ultimo checkpoint, con breve invulnerabilità.
+- 0 vite = Game Over → riparte dal livello 1.
+
+## Pericoli
+- **Nemici mobili**: roomba che pattuglia un percorso (lista waypoint). Contatto = −1 vita. Muore con un graffio.
+- **Trappole statiche**: spine (danno), acqua (danno + respawn).
+- **Piattaforme mobili**: si muovono tra waypoint, trasportano il gatto.
+- **Rompibili**: vasi/scatole, graffio li rompe; possono contenere pesci o liberare un passaggio.
+
+## Contenuti MVP
+- Menu principale → Livello 1 → 2 → 3 → schermata vittoria. Game over schermata.
+- L1 tutorial (movimento, salto, pesci, uscita); L2 dash + rompibili + roomba; L3 piattaforme mobili + trappole + tutto insieme.
+- HUD: vite, pesci raccolti / richiesti.
+- Grafica placeholder generata da codice (cubi iso colorati, sagome semplici). Sostituibile con sprite in futuro.
+- SFX generati via Web Audio (salto, miao al danno, graffio, pickup, dash, porta aperta). Niente musica.
+
+## Formato livelli (JSON nostro; convertitore Tiled in futuro)
+```json
+{
+  "name": "cucina-1",
+  "heights": [[1,1,1,1],[1,2,2,1],[1,2,2,1],[1,1,1,0]],
+  "tiles":   null,
+  "spawn":   { "x": 0, "y": 0 },
+  "exit":    { "x": 3, "y": 0, "requires": 3 },
+  "fish":    [{ "x": 1, "y": 1 }],
+  "checkpoints": [{ "x": 2, "y": 3 }],
+  "breakables":  [{ "x": 3, "y": 1, "contains": "fish" }],
+  "hazards":     [{ "type": "spikes", "x": 0, "y": 2 }],
+  "enemies":     [{ "type": "roomba", "path": [[0,3],[2,3]], "speed": 1.5 }],
+  "platforms":   [{ "w": 1, "d": 1, "z": 2, "path": [[0,1],[0,3]], "speed": 1 }],
+  "hints":       ["Spazio: salta"]
+}
+```
+`z` delle entità omesso = sopra la superficie della cella. `tiles` opzionale = matrice tipo materiale per colore/stile.
+
+## Fuori scope MVP
+Rotazione camera, mobile/touch, salvataggio progressi, musica, arrampicata, salto sulla testa dei nemici, editor Tiled.
+
+## Decisioni emerse durante lo sviluppo
+- **Facing**: segue la velocità quando il gatto si muove (un tasto rilasciato un frame prima dell'altro non lo fa girare), l'input quando è fermo.
+- **Scatto**: a fine scatto la velocità torna a quella di corsa (niente scivolata); saltare durante lo scatto lo interrompe mantenendo lo slancio. Durante lo scatto a terra il gatto resta "a terra" (salto pieno disponibile).
+- **Piattaforme e roomba** sostano ai capolinea (piattaforme 1 s, roomba 0.4 s). Le piattaforme vanno progettate **a filo** con il terreno dove attraccano: il gatto (alto 0.6) passa sotto una piattaforma sospesa a +1.
+- **Checkpoint prima dei salti senza ritorno**: morire riporta all'ultimo checkpoint, quindi un checkpoint oltre un salto a senso unico può bloccare il livello.
+- **Suggerimenti** (`hints`) per livello, mostrati in sequenza all'avvio.
+- **Regole di design dei salti** (vuoto massimo, in celle, lungo un asse; misurate in simulazione):
+
+  | dislivello | salto | doppio | doppio + scatto (max) | regola livelli |
+  |---|---|---|---|---|
+  | −1 o meno | 3 | 5 | 8 | 6 |
+  | 0 | 2 | 5 | 8 | 6 |
+  | +1 | 2 | 4 | 7 | 4 |
+  | +2 | — | 4 | 6 | 2 |
+
+  Un vuoto di 6 celle con 2 di discesa richiede lo scatto (usato in Salotto). `npm test` verifica che ogni livello sia completabile con queste regole.
+

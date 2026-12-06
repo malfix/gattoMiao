@@ -1,0 +1,71 @@
+import Phaser from 'phaser';
+import { newRun, type RunState } from '../core/rules';
+import { audio } from '../systems/AudioSystem';
+
+const TITLE = { fontFamily: 'monospace', fontSize: '56px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 };
+const BODY = { fontFamily: 'monospace', fontSize: '22px', color: '#fff4dc' };
+
+/** Shared layout for the end-of-run screens. Enter / Space / gamepad A starts a new run. */
+abstract class EndScene extends Phaser.Scene {
+  protected abstract title: string;
+  protected abstract prompt: string;
+  protected abstract lines(run: RunState | undefined): string[];
+  /** Where Enter leads. */
+  protected abstract next(): void;
+
+  create(): void {
+    const { width, height } = this.scale;
+    const run = this.registry.get('run') as RunState | undefined;
+    this.add.text(width / 2, height / 3, this.title, TITLE).setOrigin(0.5);
+    this.add.text(width / 2, height / 2 + 10, this.lines(run).join('\n'), { ...BODY, align: 'center' }).setOrigin(0.5);
+    const prompt = this.add.text(width / 2, height * 0.75, this.prompt, BODY).setOrigin(0.5);
+    this.tweens.add({ targets: prompt, alpha: 0.3, duration: 600, yoyo: true, repeat: -1 });
+
+    let done = false;
+    const go = () => {
+      if (done) return;
+      done = true;
+      audio.play('select');
+      this.next();
+    };
+    // Short delay so a key still held from gameplay does not skip the screen.
+    this.time.delayedCall(400, () => {
+      this.input.keyboard?.on('keydown-ENTER', go);
+      this.input.keyboard?.on('keydown-SPACE', go);
+      this.input.gamepad?.on('down', go);
+    });
+  }
+}
+
+export class GameOverScene extends EndScene {
+  protected title = 'Game Over';
+  protected prompt = 'Premi Invio per ricominciare';
+  constructor() {
+    super('GameOver');
+  }
+  protected next(): void {
+    this.registry.set('run', newRun());
+    this.scene.start('Game', { levelKey: 'level1' });
+  }
+  protected lines(): string[] {
+    return ['Il gatto ha finito le sue 7 vite.'];
+  }
+}
+
+export class WinScene extends EndScene {
+  protected title = 'Hai vinto!';
+  protected prompt = 'Premi Invio per tornare al menu';
+  constructor() {
+    super('Win');
+  }
+  create(): void {
+    super.create();
+    audio.play('win');
+  }
+  protected next(): void {
+    this.scene.start('Menu');
+  }
+  protected lines(run: RunState | undefined): string[] {
+    return ['Il gatto è a casa, nella sua cuccia.', `Pesci raccolti: ${run?.totalFish ?? 0}   Vite rimaste: ${run?.lives ?? 0}`];
+  }
+}

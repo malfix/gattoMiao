@@ -1,0 +1,55 @@
+export const GAME_WIDTH = 960;
+export const GAME_HEIGHT = 540;
+
+/** Isometric tile footprint width in px (2:1 projection). */
+export const TILE_W = 64;
+/** Isometric tile footprint height in px. */
+export const TILE_H = 32;
+/** On-screen height in px of one unit of world z. */
+export const TILE_Z = 32;
+
+// --- Simulation (world units = tiles, time = seconds)
+/** Fixed physics step. */
+export const STEP = 1 / 120;
+/** Max physics steps per rendered frame (avoids spiral of death after tab switch). */
+export const MAX_STEPS_PER_FRAME = 8;
+
+export const GRAVITY = 30;
+export const MAX_FALL_SPEED = 18;
+/** Falling below this z costs a life. */
+export const KILL_Z = -4;
+
+export const CAT = {
+  radius: 0.22,
+  height: 0.6,
+  runSpeed: 4.5,
+  groundAccel: 40,
+  groundFriction: 40,
+  airAccel: 22,
+  airFriction: 4,
+  /** Initial vz of the first jump: peak ≈ v²/2g ≈ 1.6 tiles. */
+  jumpVelocity: 9.8,
+  /** Initial vz of the air jump: peak ≈ 1.3 tiles. */
+  doubleJumpVelocity: 8.8,
+  /** Releasing jump while rising caps vz to this (variable jump height). */
+  jumpReleaseVelocity: 3,
+  coyoteTime: 0.1,
+  jumpBufferTime: 0.1,
+  /** Dash: ~2 tiles in a straight horizontal line, gravity suspended. */
+  dashSpeed: 11,
+  dashTime: 0.18,
+  dashCooldown: 0.6,
+  /** Scratch: hitbox in front of the cat, active for scratchTime. */
+  scratchTime: 0.15,
+  scratchCooldown: 0.35,
+  scratchReach: 0.5,
+  scratchHalfSize: 0.35,
+  scratchHeight: 0.7,
+} as const;
+
+// --- Rules
+export const START_LIVES = 7;
+/** Seconds of invulnerability after a respawn. */
+export const INVULN_TIME = 1.5;
+/** Level keys in play order (public/levels/<key>.json). */
+export const LEVELS = ['level1', 'level2', 'level3'] as const;

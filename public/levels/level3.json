@@ -1,0 +1,162 @@
+{
+  "name": "Terrazzo",
+  "heights": [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1]
+  ],
+  "tiles": [
+    [null, null, null, null, null, null, null, null, null, "shelf", "shelf", "shelf", "shelf", "shelf", "shelf", "shelf"],
+    [null, null, null, null, null, null, null, null, null, "shelf", "shelf", "shelf", "shelf", "shelf", "shelf", "shelf"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "wood", "wood", "wood", "wood"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "wood", "wood", "wood", "wood"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "wood", "wood"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "wood"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"]
+  ],
+  "spawn": {
+    "x": 1,
+    "y": 14
+  },
+  "exit": {
+    "x": 15,
+    "y": 0,
+    "requires": 5
+  },
+  "fish": [
+    {
+      "x": 1,
+      "y": 5
+    },
+    {
+      "x": 15,
+      "y": 15
+    },
+    {
+      "x": 9,
+      "y": 1
+    },
+    {
+      "x": 4,
+      "y": 11
+    }
+  ],
+  "breakables": [
+    {
+      "x": 2,
+      "y": 6,
+      "contains": "fish"
+    },
+    {
+      "x": 13,
+      "y": 8,
+      "contains": "fish"
+    }
+  ],
+  "hazards": [
+    {
+      "type": "water",
+      "x": 3,
+      "y": 13
+    },
+    {
+      "type": "water",
+      "x": 3,
+      "y": 14
+    },
+    {
+      "type": "spikes",
+      "x": 14,
+      "y": 12
+    },
+    {
+      "type": "spikes",
+      "x": 13,
+      "y": 10
+    },
+    {
+      "type": "spikes",
+      "x": 10,
+      "y": 0
+    },
+    {
+      "type": "water",
+      "x": 10,
+      "y": 1
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 13,
+      "y": 14
+    },
+    {
+      "x": 14,
+      "y": 1
+    }
+  ],
+  "enemies": [
+    {
+      "type": "roomba",
+      "path": [
+        [12, 15],
+        [15, 15],
+        [15, 13]
+      ],
+      "speed": 1.6
+    },
+    {
+      "type": "roomba",
+      "path": [
+        [9, 0],
+        [9, 1]
+      ],
+      "speed": 0.8
+    }
+  ],
+  "platforms": [
+    {
+      "w": 1,
+      "d": 1,
+      "z": 1,
+      "path": [
+        [5, 13],
+        [11, 13]
+      ],
+      "speed": 1.3
+    },
+    {
+      "w": 2,
+      "d": 1,
+      "z": 3,
+      "path": [
+        [12, 6],
+        [12, 2]
+      ],
+      "speed": 1
+    }
+  ],
+  "hints": ["Le piattaforme ti trasportano: aspettale!", "Attento a spine e acqua"]
+}

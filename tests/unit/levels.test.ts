@@ -1,0 +1,74 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { LEVELS } from '../../src/config';
+import { heightAt, parseLevel, type Level } from '../../src/level/loader';
+import { platformCells, reachableFrom, reaches } from './support/levelGraph';
+
+const dir = join(__dirname, '../../public/levels');
+const load = (file: string): Level => parseLevel(JSON.parse(readFileSync(join(dir, file), 'utf8')));
+
+describe('level list', () => {
+  it('every level in LEVELS has a file', () => {
+    const files = readdirSync(dir);
+    for (const k of LEVELS) expect(files).toContain(`${k}.json`);
+  });
+});
+
+for (const key of LEVELS) {
+  describe(`${key} is beatable and consistent`, () => {
+    const level = load(`${key}.json`);
+    const fishCells = [
+      ...level.fish.filter((f) => f.z === undefined).map((f) => [f.x, f.y] as const),
+      ...level.breakables.filter((b) => b.contains === 'fish').map((b) => [b.x, b.y] as const),
+    ];
+    const hazardAt = (x: number, y: number) => level.hazards.some((h) => h.x === x && h.y === y);
+
+    it('the exit is reachable from the spawn', () => {
+      expect(reaches(reachableFrom(level, level.spawn.x, level.spawn.y), level.exit.x, level.exit.y)).toBe(true);
+    });
+
+    it('enough fish are reachable to open the exit', () => {
+      const r = reachableFrom(level, level.spawn.x, level.spawn.y);
+      const unreachable = fishCells.filter(([x, y]) => !reaches(r, x, y));
+      expect(fishCells.length - unreachable.length).toBeGreaterThanOrEqual(level.exit.requires);
+      expect(unreachable, 'every fish should be reachable').toEqual([]);
+    });
+
+    it('no soft-lock: from every checkpoint the exit and all fish are still reachable', () => {
+      for (const cp of level.checkpoints) {
+        const r = reachableFrom(level, cp.x, cp.y);
+        expect(reaches(r, level.exit.x, level.exit.y), `checkpoint ${cp.x},${cp.y}`).toBe(true);
+        for (const [x, y] of fishCells) expect(reaches(r, x, y), `fish ${x},${y} from checkpoint`).toBe(true);
+      }
+    });
+
+    it('spawn, checkpoints, exit and fish are not on hazards', () => {
+      for (const p of [level.spawn, level.exit, ...level.checkpoints]) expect(hazardAt(p.x, p.y)).toBe(false);
+      for (const [x, y] of fishCells) expect(hazardAt(x, y)).toBe(false);
+    });
+
+    it('roomba paths stay on flat, solid ground', () => {
+      for (const e of level.enemies) {
+        const h0 = heightAt(level, e.path[0]![0], e.path[0]![1]);
+        for (let s = 1; s < e.path.length; s++) {
+          const [ax, ay] = e.path[s - 1]!;
+          const [bx, by] = e.path[s]!;
+          const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * 4));
+          for (let k = 0; k <= n; k++) {
+            const x = Math.floor(ax + ((bx - ax) * k) / n + 0.5);
+            const y = Math.floor(ay + ((by - ay) * k) / n + 0.5);
+            expect(heightAt(level, x, y), `roomba path cell ${x},${y}`).toBe(h0);
+          }
+        }
+      }
+    });
+
+    it('moving platforms never pass through terrain', () => {
+      level.platforms.forEach((p, i) => {
+        for (const c of platformCells(level, i))
+          expect(heightAt(level, c.x, c.y), `platform ${i} over ${c.x},${c.y}`).toBeLessThanOrEqual(p.z - 1);
+      });
+    });
+  });
+}

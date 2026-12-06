@@ -1,0 +1,58 @@
+# gattoMiao
+
+Platform 3D in vista isometrica (Phaser 3 + TypeScript). Un gatto attraversa la casa, raccoglie pesci, evita roomba e trappole e torna alla sua cuccia. Specifica completa: [SPEC.md](SPEC.md).
+
+## Avvio
+
+```bash
+npm install
+npm run dev          # http://localhost:5173
+npm run build        # build di produzione in dist/
+```
+
+## Controlli
+
+| Azione | Tastiera | Gamepad |
+|---|---|---|
+| Muovi | WASD / frecce | stick sinistro / d-pad |
+| Salta (di nuovo in aria = doppio salto; tieni premuto per saltare più in alto) | Spazio | A |
+| Scatto | K / Shift | B / RB |
+| Graffio | J | X |
+| Pausa | Esc | Start |
+| Audio on/off | M | — |
+
+## Test
+
+```bash
+npm run typecheck
+npm test             # Vitest: fisica, gatto, regole, livelli (completabilità), capacità di salto
+npm run test:e2e     # Playwright: avvia la build e gioca nel browser (input da tastiera reale)
+```
+
+Primo avvio dei test e2e: `npx playwright install chromium`.
+
+## Debug
+
+- `?debug=1` salta il menu, espone `window.__game` e `window.__gatto` (`cat()`, `teleport(x, y, z)`, `scene`).
+- `?debug=1&level=level3` parte da un livello. `?debug=1&menu` mostra comunque il menu.
+
+## Livelli
+
+I livelli sono JSON in `public/levels/` (formato in SPEC.md); la mappa è `heights[y][x]`, `0` = vuoto.
+`tools/build-levels.mjs` li genera da mappe ASCII più leggibili: modifica lì e lancia `npm run levels`
+(sovrascrive i JSON). `npm test` controlla per ogni livello: uscita e pesci raggiungibili, nessun blocco
+dai checkpoint, roomba su terreno piatto, piattaforme che non attraversano il terreno.
+
+## Struttura
+
+```
+src/
+  core/       logica pura, senza Phaser (testabile): proiezione iso, AABB 3D, collisioni,
+              fisica, controller del gatto, pattuglie, regole, ordinamento di profondità
+  level/      schema e validazione dei livelli
+  entities/   oggetti di gioco (logica + sprite): gatto, casse, pesci, roomba, piattaforme...
+  render/     texture placeholder generate da codice, terreno, effetti
+  systems/    input (tastiera + gamepad), audio sintetizzato (Web Audio)
+  scenes/     Boot, Menu, Game, Hud, Win, GameOver
+tests/unit/   Vitest      tests/e2e/   Playwright      tools/   editor livelli
+```

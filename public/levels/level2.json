@@ -1,0 +1,100 @@
+{
+  "name": "Salotto",
+  "heights": [
+    [5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 2, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 3]
+  ],
+  "tiles": [
+    ["shelf", "shelf", "wood", "wood", "wood", "wood", null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    ["shelf", "shelf", "wood", "wood", "wood", "wood", null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    ["wood", "wood", "wood", "wood", "wood", "wood", null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    ["wood", "wood", "wood", "wood", "wood", "wood", null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    ["wood", "wood", "wood", "wood", "wood", "wood", null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    ["wood", "wood", "wood", "wood", "wood", "wood", null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, "carpet", "carpet", "carpet", "carpet", null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, "carpet", "carpet", "carpet", "carpet", null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "wood", "wood", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "wood", "wood", "wood", "wood"]
+  ],
+  "spawn": {
+    "x": 1,
+    "y": 12
+  },
+  "exit": {
+    "x": 15,
+    "y": 13,
+    "requires": 4
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 2,
+      "y": 6
+    },
+    {
+      "x": 15,
+      "y": 1
+    }
+  ],
+  "breakables": [
+    {
+      "x": 4,
+      "y": 1,
+      "contains": "fish"
+    },
+    {
+      "x": 4,
+      "y": 13,
+      "contains": "fish"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "contains": null
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 5,
+      "y": 4
+    }
+  ],
+  "enemies": [
+    {
+      "type": "roomba",
+      "path": [
+        [0, 10],
+        [4, 10]
+      ],
+      "speed": 1.5
+    },
+    {
+      "type": "roomba",
+      "path": [
+        [13, 2],
+        [13, 10]
+      ],
+      "speed": 1.8
+    }
+  ],
+  "hints": ["Sali sul divano e poi sulla libreria", "Il vuoto è troppo largo per il doppio salto...", "Salta, doppio salto, poi K (o Shift) per lo scatto!", "J: graffia i robot aspirapolvere"]
+}

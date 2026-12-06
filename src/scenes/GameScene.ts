@@ -1,0 +1,315 @@
+import Phaser from 'phaser';
+import { INVULN_TIME, KILL_Z, LEVELS, MAX_STEPS_PER_FRAME, STEP } from '../config';
+import { intersects } from '../core/aabb';
+import { isDashing, makeCat, NO_INPUT, placeCat, scratchHitbox, updateCat, type Cat } from '../core/cat';
+import { entityDepth } from '../core/depth';
+import { heightmapScreenBounds } from '../core/iso';
+import { bodyBox } from '../core/physics';
+import {
+  activateCheckpoint,
+  collectFish,
+  isExitOpen,
+  loseLife,
+  newLevelState,
+  newRun,
+  nextLevel,
+  tryExit,
+  type LevelState,
+  type RunState,
+} from '../core/rules';
+import { CollisionWorld } from '../core/world';
+import { installDebug } from '../debug';
+import { Breakable } from '../entities/Breakable';
+import { CatView } from '../entities/CatView';
+import { Checkpoint } from '../entities/Checkpoint';
+import { Exit } from '../entities/Exit';
+import { Fish } from '../entities/Fish';
+import { Hazard } from '../entities/Hazard';
+import { MovingPlatform } from '../entities/MovingPlatform';
+import { Roomba } from '../entities/Roomba';
+import { heightAt, LevelError, parseLevel, type Level } from '../level/loader';
+import type { CellPoint } from '../level/schema';
+import { afterimage, scratchFx } from '../render/effects';
+import { TerrainRenderer } from '../render/TerrainRenderer';
+import { audio } from '../systems/AudioSystem';
+import { InputSystem } from '../systems/InputSystem';
+
+interface GameSceneData {
+  levelKey: string;
+}
+
+export type ToastKind = 'info' | 'title' | 'hint';
+
+/** Events the HUD listens to on this scene's emitter. */
+export const GAME_EVENTS = {
+  toast: 'toast',
+} as const;
+
+type Mode = 'play' | 'exiting' | 'dead';
+
+const CAMERA_PADDING = 96;
+const CAMERA_LERP = 0.12;
+const LOCKED_HINT_COOLDOWN = 2;
+
+export class GameScene extends Phaser.Scene {
+  level?: Level;
+  levelKey = 'level1';
+  terrain?: TerrainRenderer;
+  world?: CollisionWorld;
+  cat?: Cat;
+  run!: RunState;
+  state?: LevelState;
+  breakables: Breakable[] = [];
+  fish: Fish[] = [];
+  checkpoints: Checkpoint[] = [];
+  roombas: Roomba[] = [];
+  hazards: Hazard[] = [];
+  platforms: MovingPlatform[] = [];
+  exit?: Exit;
+  mode: Mode = 'play';
+  /** Seconds of invulnerability left. */
+  invuln = 0;
+  private catView?: CatView;
+  private controls?: InputSystem;
+  private accumulator = 0;
+  private stepCount = 0;
+  private lockedHintCooldown = 0;
+
+  constructor() {
+    super('Game');
+  }
+
+  init(data: GameSceneData): void {
+    this.levelKey = data.levelKey ?? 'level1';
+    this.accumulator = 0;
+    this.stepCount = 0;
+    this.breakables = [];
+    this.fish = [];
+    this.checkpoints = [];
+    this.roombas = [];
+    this.hazards = [];
+    this.platforms = [];
+    this.mode = 'play';
+    this.invuln = 0;
+    this.lockedHintCooldown = 0;
+    this.state = undefined;
+    this.cat = undefined;
+  }
+
+  preload(): void {
+    this.load.json(this.levelKey, `levels/${this.levelKey}.json`);
+  }
+
+  create(): void {
+    if (!this.registry.has('run')) this.registry.set('run', newRun());
+    this.run = this.registry.get('run') as RunState;
+
+    try {
+      this.level = parseLevel(this.cache.json.get(this.levelKey));
+    } catch (e) {
+      this.showError(e instanceof LevelError ? e.message : String(e));
+      return;
+    }
+    const level = this.level;
+    this.terrain = new TerrainRenderer(this, level);
+    this.world = new CollisionWorld(level.heights);
+
+    const spawn = this.cellTop(level.spawn);
+    this.state = newLevelState(level.exit.requires, spawn);
+
+    for (const f of level.fish) {
+      const c = this.cellTop(f);
+      this.fish.push(new Fish(this, c.x, c.y, f.z ?? c.z));
+    }
+    for (const d of level.breakables) this.breakables.push(new Breakable(this, this.world, d, heightAt(level, d.x, d.y)));
+    level.checkpoints.forEach((p, i) => {
+      const c = this.cellTop(p);
+      this.checkpoints.push(new Checkpoint(this, i, c.x, c.y, c.z));
+    });
+    for (const h of level.hazards) this.hazards.push(new Hazard(this, h.type, h.x, h.y, heightAt(level, h.x, h.y)));
+    for (const d of level.platforms) this.platforms.push(new MovingPlatform(this, this.world, d));
+    for (const d of level.enemies) this.roombas.push(new Roomba(this, this.world, d));
+    const e = this.cellTop(level.exit);
+    this.exit = new Exit(this, e.x, e.y, e.z, isExitOpen(this.state));
+
+    this.cat = makeCat(spawn.x, spawn.y, spawn.z);
+    this.catView = new CatView(this);
+    this.catView.sync(this.cat, this.world);
+    this.controls = new InputSystem(this);
+
+    this.setupCamera(level);
+    this.scene.launch('Hud');
+    this.time.delayedCall(50, () => this.toast(level.name, 'title'));
+    level.hints.forEach((h, i) => this.time.delayedCall(1600 + i * 2800, () => this.toast(h, 'hint')));
+    installDebug(this);
+  }
+
+  update(_time: number, delta: number): void {
+    if (!this.cat || !this.world || !this.controls) return;
+    this.controls.poll();
+    this.accumulator = Math.min(this.accumulator + delta / 1000, STEP * MAX_STEPS_PER_FRAME);
+    while (this.accumulator >= STEP) {
+      this.accumulator -= STEP;
+      this.fixedUpdate();
+    }
+    for (const p of this.platforms) p.render();
+    if (this.mode === 'exiting') return; // the exit tween owns the sprite now
+    this.catView!.sync(this.cat, this.world);
+    // Blink while invulnerable.
+    this.catView!.sprite.setAlpha(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0 ? 0.35 : 1);
+  }
+
+  private fixedUpdate(): void {
+    const cat = this.cat!;
+    const state = this.state!;
+    this.stepCount++;
+    this.invuln = Math.max(0, this.invuln - STEP);
+    this.lockedHintCooldown = Math.max(0, this.lockedHintCooldown - STEP);
+
+    const input = this.mode === 'play' ? this.controls!.read() : NO_INPUT;
+    if (this.mode === 'exiting') return;
+    // Platforms move first so riders are carried by this step's displacement.
+    for (const p of this.platforms) p.update(STEP);
+    const ev = updateCat(cat, input, STEP, this.world!);
+    for (const r of this.roombas) r.update(STEP);
+    const view = this.catView!;
+    if (this.mode !== 'play') return;
+    if (ev.jumped) audio.play(ev.jumped === 1 ? 'jump' : 'doubleJump');
+    if (ev.dashed) audio.play('dash');
+    if (ev.scratched) audio.play('scratch');
+
+    // Scratch vs crates.
+    const hb = scratchHitbox(cat);
+    if (hb) {
+      if (ev.scratched) scratchFx(this, hb, entityDepth(cat.body.x, cat.body.y, cat.body.z, cat.body.r, 8), view.sprite.flipX);
+      for (const br of this.breakables) {
+        if (br.broken || !intersects(hb, br.solid.box)) continue;
+        br.break();
+        audio.play('break');
+        if (br.def.contains === 'fish') this.fish.push(new Fish(this, br.x, br.y, br.z, true));
+      }
+      for (const r of this.roombas)
+        if (!r.dead && intersects(hb, r.hitbox)) {
+          r.kill();
+          audio.play('zap');
+        }
+    }
+    if (isDashing(cat) && this.stepCount % 3 === 0) afterimage(this, view.sprite);
+
+    const catBox = bodyBox(cat.body);
+
+    for (const f of this.fish) {
+      if (f.collected || !intersects(catBox, f.hitbox)) continue;
+      f.collect();
+      audio.play('pickup');
+      if (collectFish(state)) {
+        audio.play('open');
+        this.exit!.open();
+        this.toast('La cuccia è aperta!');
+      }
+    }
+
+    for (const cp of this.checkpoints) {
+      if (!intersects(catBox, cp.hitbox)) continue;
+      if (activateCheckpoint(state, cp.id, { x: cp.x, y: cp.y, z: cp.z })) {
+        for (const other of this.checkpoints) if (other !== cp) other.deactivate();
+        cp.activate();
+        audio.play('checkpoint');
+        this.toast('Checkpoint!');
+      }
+    }
+
+    if (intersects(catBox, this.exit!.hitbox)) {
+      if (tryExit(state, this.run)) this.completeLevel();
+      else if (!state.complete && this.lockedHintCooldown === 0) {
+        const missing = state.required - state.fish;
+        this.toast(`Servono ancora ${missing} ${missing === 1 ? 'pesce' : 'pesci'}`);
+        this.lockedHintCooldown = LOCKED_HINT_COOLDOWN;
+      }
+    }
+
+    if (this.roombas.some((r) => !r.dead && intersects(catBox, r.hitbox))) this.hurt();
+    else if (this.hazards.some((h) => intersects(catBox, h.hitbox))) this.hurt();
+
+    if (cat.body.z < KILL_Z) this.hurt(true);
+  }
+
+  /** Costs a life and respawns at the checkpoint, or ends the run. Falls ignore invulnerability. */
+  hurt(fell = false): void {
+    if (this.mode !== 'play' || (!fell && this.invuln > 0)) return;
+    audio.play('hurt');
+    if (loseLife(this.run) === 'game-over') {
+      this.mode = 'dead';
+      this.cameras.main.fadeOut(400, 0, 0, 0);
+      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+        this.scene.stop('Hud');
+        this.scene.start('GameOver');
+      });
+      return;
+    }
+    const c = this.state!.checkpoint;
+    placeCat(this.cat!, c.x, c.y, c.z);
+    this.invuln = INVULN_TIME;
+    this.cameras.main.flash(150, 255, 120, 120);
+    this.toast('Miao!');
+  }
+
+  private completeLevel(): void {
+    this.mode = 'exiting';
+    const sprite = this.catView!.sprite;
+    this.toast('Livello completato!', 'title');
+    audio.play('checkpoint');
+    this.tweens.add({ targets: sprite, scale: 0, alpha: 0, duration: 500, ease: 'Back.In' });
+    this.time.delayedCall(1400, () => {
+      const next = nextLevel(LEVELS, this.levelKey);
+      if (next) {
+        this.scene.restart({ levelKey: next });
+      } else {
+        this.scene.stop('Hud');
+        this.scene.start('Win');
+      }
+    });
+  }
+
+  toast(text: string, kind: ToastKind = 'info'): void {
+    this.events.emit(GAME_EVENTS.toast, text, kind);
+  }
+
+  /** Centre of a cell's top surface. */
+  private cellTop(p: CellPoint): { x: number; y: number; z: number } {
+    return { x: p.x + 0.5, y: p.y + 0.5, z: heightAt(this.level!, p.x, p.y) };
+  }
+
+  /** Debug/test helper. */
+  teleport(x: number, y: number, z: number): void {
+    placeCat(this.cat!, x, y, z);
+    this.catView!.sync(this.cat!, this.world!);
+  }
+
+  private setupCamera(level: Level): void {
+    const cam = this.cameras.main;
+    const b = heightmapScreenBounds(level.heights);
+    // Pad, then grow to at least the viewport so small levels stay centred.
+    let x = b.x - CAMERA_PADDING;
+    let y = b.y - CAMERA_PADDING;
+    let w = b.width + CAMERA_PADDING * 2;
+    let h = b.height + CAMERA_PADDING * 2;
+    if (w < cam.width) {
+      x -= (cam.width - w) / 2;
+      w = cam.width;
+    }
+    if (h < cam.height) {
+      y -= (cam.height - h) / 2;
+      h = cam.height;
+    }
+    cam.setBounds(x, y, w, h);
+    cam.startFollow(this.catView!.sprite, true, CAMERA_LERP, CAMERA_LERP, 0, 20);
+  }
+
+  private showError(message: string): void {
+    console.error(message);
+    this.add
+      .text(16, 16, message, { fontFamily: 'monospace', fontSize: '14px', color: '#ff8080', wordWrap: { width: this.scale.width - 32 } })
+      .setScrollFactor(0);
+  }
+}

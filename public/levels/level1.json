@@ -1,0 +1,68 @@
+{
+  "name": "Cucina",
+  "heights": [
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 4, 4, 4],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 4, 4, 4],
+    [1, 1, 2, 3, 3, 3, 1, 1, 1, 0, 0, 3, 4, 4],
+    [1, 1, 2, 3, 3, 3, 1, 1, 1, 0, 0, 2, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1],
+    [1, 1, 1, 2, 2, 1, 1, 1, 1, 0, 0, 1, 1, 1],
+    [1, 1, 1, 2, 2, 1, 1, 1, 1, 0, 0, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1]
+  ],
+  "tiles": [
+    [null, null, null, null, null, null, null, null, null, null, null, "shelf", "shelf", "shelf"],
+    [null, null, null, null, null, null, null, null, null, null, null, "shelf", "shelf", "shelf"],
+    [null, null, "carpet", "wood", "wood", "wood", null, null, null, null, null, "shelf", "shelf", "shelf"],
+    [null, null, "carpet", "wood", "wood", "wood", null, null, null, null, null, "wood", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile"],
+    [null, null, null, "carpet", "carpet", null, null, null, null, null, null, "tile", "tile", "tile"],
+    [null, null, null, "carpet", "carpet", null, null, null, null, null, null, "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile"],
+    [null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile"]
+  ],
+  "spawn": {
+    "x": 1,
+    "y": 10
+  },
+  "exit": {
+    "x": 12,
+    "y": 0,
+    "requires": 3
+  },
+  "fish": [
+    {
+      "x": 4,
+      "y": 3
+    },
+    {
+      "x": 3,
+      "y": 7
+    },
+    {
+      "x": 12,
+      "y": 10
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 11,
+      "y": 5
+    }
+  ],
+  "breakables": [
+    {
+      "x": 6,
+      "y": 9,
+      "contains": "fish"
+    }
+  ],
+  "hints": ["WASD / frecce: muoviti", "Spazio: salta — premi di nuovo in aria per il doppio salto", "J: graffia la cassa!", "Raccogli 3 pesci per aprire la cuccia"]
+}

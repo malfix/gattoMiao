@@ -1,0 +1,233 @@
+import {
+  MATERIALS,
+  type BreakableDef,
+  type CellPoint,
+  type EnemyDef,
+  type EntityPoint,
+  type ExitDef,
+  type HazardDef,
+  type LevelData,
+  type Material,
+  type PlatformDef,
+} from './schema';
+
+export class LevelError extends Error {
+  constructor(
+    public readonly levelName: string,
+    public readonly problems: string[],
+  ) {
+    super(`Invalid level "${levelName}":\n- ${problems.join('\n- ')}`);
+    this.name = 'LevelError';
+  }
+}
+
+/** Validated, normalized level: all arrays present, dimensions known. */
+export interface Level {
+  name: string;
+  /** Cells along x (columns). */
+  width: number;
+  /** Cells along y (rows). */
+  depth: number;
+  heights: number[][];
+  materials: Material[][];
+  spawn: CellPoint;
+  exit: ExitDef;
+  fish: EntityPoint[];
+  checkpoints: CellPoint[];
+  breakables: BreakableDef[];
+  hazards: HazardDef[];
+  enemies: EnemyDef[];
+  platforms: PlatformDef[];
+  hints: string[];
+}
+
+/** Column height at cell (cx, cy); 0 outside the map. */
+export function heightAt(level: Level, cx: number, cy: number): number {
+  return level.heights[cy]?.[cx] ?? 0;
+}
+
+function defaultMaterial(h: number): Material {
+  return h <= 1 ? 'floor' : 'wood';
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const isInt = (v: unknown): v is number => Number.isInteger(v);
+
+/** Parses and validates raw JSON into a Level. Throws LevelError listing every problem found. */
+export function parseLevel(raw: unknown): Level {
+  const problems: string[] = [];
+  const fail = (msg: string) => problems.push(msg);
+
+  if (!isObj(raw)) throw new LevelError('?', ['level must be a JSON object']);
+  const name = typeof raw.name === 'string' && raw.name ? raw.name : '?';
+  if (name === '?') fail('name: required non-empty string');
+
+  // --- heights
+  const heights: number[][] = [];
+  let width = 0;
+  if (!Array.isArray(raw.heights) || raw.heights.length === 0) {
+    fail('heights: required non-empty 2D array');
+  } else {
+    raw.heights.forEach((row: unknown, y: number) => {
+      if (!Array.isArray(row)) return void fail(`heights[${y}]: must be an array`);
+      if (y === 0) width = row.length;
+      else if (row.length !== width)
+        fail(`heights[${y}]: has ${row.length} cells, expected ${width} (rows must be equal length)`);
+      row.forEach((h: unknown, x: number) => {
+        if (!isInt(h) || h < 0) fail(`heights[${y}][${x}]: must be an integer >= 0, got ${JSON.stringify(h)}`);
+      });
+      heights.push(row.map((h: unknown) => (isInt(h) && h >= 0 ? h : 0)));
+    });
+    if (width === 0) fail('heights: rows must not be empty');
+  }
+  const depth = heights.length;
+  const inBounds = (p: CellPoint) => p.x >= 0 && p.y >= 0 && p.x < width && p.y < depth;
+  const h = (x: number, y: number) => heights[y]?.[x] ?? 0;
+
+  // --- tiles
+  const materials: Material[][] = heights.map((row) => row.map(defaultMaterial));
+  if (raw.tiles != null) {
+    if (!Array.isArray(raw.tiles) || raw.tiles.length !== depth) {
+      fail(`tiles: must be a 2D array with ${depth} rows matching heights`);
+    } else {
+      raw.tiles.forEach((row: unknown, y: number) => {
+        if (!Array.isArray(row) || row.length !== width)
+          return void fail(`tiles[${y}]: must have ${width} cells matching heights`);
+        row.forEach((m: unknown, x: number) => {
+          if (m == null) return;
+          if (!(MATERIALS as readonly unknown[]).includes(m))
+            fail(`tiles[${y}][${x}]: unknown material ${JSON.stringify(m)} (allowed: ${MATERIALS.join(', ')})`);
+          else materials[y]![x] = m as Material;
+        });
+      });
+    }
+  }
+
+  // --- points
+  const cell = (v: unknown, path: string, opts: { solid?: boolean } = {}): CellPoint | null => {
+    if (!isObj(v) || !isInt(v.x) || !isInt(v.y)) {
+      fail(`${path}: must be { x: int, y: int }`);
+      return null;
+    }
+    const p = { x: v.x, y: v.y };
+    if (width && depth && !inBounds(p)) fail(`${path}: (${p.x},${p.y}) is outside the ${width}x${depth} map`);
+    else if (opts.solid && h(p.x, p.y) === 0) fail(`${path}: (${p.x},${p.y}) is over void (height 0)`);
+    return p;
+  };
+  const optZ = (v: Record<string, unknown>, path: string): number | undefined => {
+    if (v.z === undefined) return undefined;
+    if (!isNum(v.z) || v.z < 0) fail(`${path}.z: must be a number >= 0`);
+    return isNum(v.z) ? v.z : undefined;
+  };
+  const list = (key: string): unknown[] => {
+    const v = raw[key];
+    if (v === undefined) return [];
+    if (!Array.isArray(v)) {
+      fail(`${key}: must be an array`);
+      return [];
+    }
+    return v;
+  };
+  const path = (v: unknown, where: string): [number, number][] => {
+    if (!Array.isArray(v) || v.length < 2) {
+      fail(`${where}.path: needs at least 2 waypoints [x, y]`);
+      return [];
+    }
+    return v.flatMap((wp: unknown, i: number) => {
+      if (!Array.isArray(wp) || wp.length !== 2 || !isNum(wp[0]) || !isNum(wp[1])) {
+        fail(`${where}.path[${i}]: must be [x, y]`);
+        return [];
+      }
+      const [x, y] = wp as [number, number];
+      if (width && depth && (x < 0 || y < 0 || x >= width || y >= depth))
+        fail(`${where}.path[${i}]: (${x},${y}) is outside the map`);
+      return [[x, y] as [number, number]];
+    });
+  };
+  const speed = (v: Record<string, unknown>, where: string): number => {
+    if (!isNum(v.speed) || v.speed <= 0) fail(`${where}.speed: must be a number > 0`);
+    return isNum(v.speed) ? v.speed : 1;
+  };
+
+  const spawn = cell(raw.spawn, 'spawn', { solid: true }) ?? { x: 0, y: 0 };
+
+  let exit: ExitDef = { x: 0, y: 0, requires: 0 };
+  const exitCell = cell(raw.exit, 'exit', { solid: true });
+  if (exitCell && isObj(raw.exit)) {
+    const req = raw.exit.requires;
+    if (!isInt(req) || req < 0) fail('exit.requires: must be an integer >= 0');
+    exit = { ...exitCell, requires: isInt(req) ? req : 0 };
+  }
+
+  const fish: EntityPoint[] = list('fish').flatMap((v, i) => {
+    const p = cell(v, `fish[${i}]`);
+    if (!p || !isObj(v)) return [];
+    const z = optZ(v, `fish[${i}]`);
+    if (z === undefined && h(p.x, p.y) === 0) fail(`fish[${i}]: over void needs an explicit z`);
+    return [z === undefined ? p : { ...p, z }];
+  });
+
+  const checkpoints = list('checkpoints').flatMap((v, i) => {
+    const p = cell(v, `checkpoints[${i}]`, { solid: true });
+    return p ? [p] : [];
+  });
+
+  const breakables: BreakableDef[] = list('breakables').flatMap((v, i) => {
+    const p = cell(v, `breakables[${i}]`, { solid: true });
+    if (!p || !isObj(v)) return [];
+    const c = v.contains ?? null;
+    if (c !== null && c !== 'fish') fail(`breakables[${i}].contains: must be "fish" or null`);
+    const z = optZ(v, `breakables[${i}]`);
+    const b: BreakableDef = { ...p, contains: c === 'fish' ? 'fish' : null };
+    if (z !== undefined) b.z = z;
+    return [b];
+  });
+
+  const hazards: HazardDef[] = list('hazards').flatMap((v, i) => {
+    const p = cell(v, `hazards[${i}]`, { solid: true });
+    if (!p || !isObj(v)) return [];
+    if (v.type !== 'spikes' && v.type !== 'water')
+      return void fail(`hazards[${i}].type: must be "spikes" or "water"`), [];
+    return [{ ...p, type: v.type }];
+  });
+
+  const enemies: EnemyDef[] = list('enemies').flatMap((v, i) => {
+    const where = `enemies[${i}]`;
+    if (!isObj(v)) return void fail(`${where}: must be an object`), [];
+    if (v.type !== 'roomba') fail(`${where}.type: must be "roomba"`);
+    return [{ type: 'roomba' as const, path: path(v.path, where), speed: speed(v, where) }];
+  });
+
+  const platforms: PlatformDef[] = list('platforms').flatMap((v, i) => {
+    const where = `platforms[${i}]`;
+    if (!isObj(v)) return void fail(`${where}: must be an object`), [];
+    for (const k of ['w', 'd'] as const)
+      if (!isNum(v[k]) || v[k] <= 0) fail(`${where}.${k}: must be a number > 0`);
+    if (!isNum(v.z) || v.z < 0) fail(`${where}.z: must be a number >= 0`);
+    return [
+      {
+        w: isNum(v.w) ? v.w : 1,
+        d: isNum(v.d) ? v.d : 1,
+        z: isNum(v.z) ? v.z : 0,
+        path: path(v.path, where),
+        speed: speed(v, where),
+      },
+    ];
+  });
+
+  const hints = list('hints').flatMap((v, i) => {
+    if (typeof v !== 'string') return void fail(`hints[${i}]: must be a string`), [];
+    return [v];
+  });
+
+  const fishTotal = fish.length + breakables.filter((b) => b.contains === 'fish').length;
+  if (exit.requires > fishTotal)
+    fail(`exit.requires: needs ${exit.requires} fish but the level only has ${fishTotal}`);
+
+  if (problems.length) throw new LevelError(name, problems);
+  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, hints };
+}
+
+export type { LevelData };
