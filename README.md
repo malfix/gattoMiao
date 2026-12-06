@@ -18,8 +18,13 @@ npm run build        # build di produzione in dist/
 | Salta (di nuovo in aria = doppio salto; tieni premuto per saltare più in alto) | Spazio | A |
 | Scatto | K / Shift | B / RB |
 | Graffio | J | X |
-| Pausa | Esc | Start |
+| Pausa | Esc | Start (Menu) |
 | Audio on/off | M | — |
+| Opzioni gamepad (dal menu) | O | Y |
+
+I tasti del gamepad sono rimappabili dalla schermata **Opzioni** (menu → O / Y): scegli l'azione, premi A o Invio, poi il nuovo tasto.
+La configurazione è salvata nel browser (`localStorage`, chiave `gattoMiao.padBindings`). Il d-pad resta riservato al movimento;
+nella schermata opzioni A conferma e B torna indietro sempre, qualunque sia la mappatura.
 
 ## Test
 

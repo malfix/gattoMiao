@@ -18,6 +18,7 @@ Platform 3D in vista isometrica. Gatto attraversa livelli domestici a più altez
 | Dash | K / Shift | B / RB |
 | Pausa | Esc | Start |
 | Audio on/off | M | — |
+| Opzioni (dal menu) | O | Y |
 
 "Su" = verso l'alto dello schermo (diagonale nel mondo). Movimento libero con fisica, accelerazione/attrito.
 
@@ -74,6 +75,7 @@ Rotazione camera, mobile/touch, salvataggio progressi, musica, arrampicata, salt
 - **Scatto**: a fine scatto la velocità torna a quella di corsa (niente scivolata); saltare durante lo scatto lo interrompe mantenendo lo slancio. Durante lo scatto a terra il gatto resta "a terra" (salto pieno disponibile).
 - **Piattaforme e roomba** sostano ai capolinea (piattaforme 1 s, roomba 0.4 s). Le piattaforme vanno progettate **a filo** con il terreno dove attraccano: il gatto (alto 0.6) passa sotto una piattaforma sospesa a +1.
 - **Checkpoint prima dei salti senza ritorno**: morire riporta all'ultimo checkpoint, quindi un checkpoint oltre un salto a senso unico può bloccare il livello.
+- **Rimappatura gamepad**: schermata Opzioni; ogni azione (salto, scatto, graffio, pausa) ha ≥ 1 tasto e un tasto appartiene a una sola azione (assegnarlo a un'altra lo sposta; se un'azione resta senza tasti eredita quelli precedenti). D-pad non assegnabile. Navigazione del menu opzioni con tasti fissi (A/B/d-pad) per poter sempre annullare una mappatura sbagliata. Salvata in `localStorage`; dati non validi → predefiniti.
 - **Suggerimenti** (`hints`) per livello, mostrati in sequenza all'avvio.
 - **Regole di design dei salti** (vuoto massimo, in celle, lungo un asse; misurate in simulazione):
 

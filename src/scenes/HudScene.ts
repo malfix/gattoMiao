@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
+import { describeAction } from '../core/bindings';
 import { isExitOpen } from '../core/rules';
 import { TEX } from '../render/placeholders';
 import { audio } from '../systems/AudioSystem';
+import { padBindings } from '../systems/settings';
 import { GAME_EVENTS, type GameScene, type ToastKind } from './GameScene';
 
 const FONT = { fontFamily: 'monospace', fontSize: '20px', color: '#fff4dc', stroke: '#1d1a24', strokeThickness: 4 };
-const START_BUTTON = 9;
 
 /** Overlay: lives, fish counter, toasts, hints, pause menu. Reads the Game scene's state every frame. */
 export class HudScene extends Phaser.Scene {
@@ -48,7 +49,7 @@ export class HudScene extends Phaser.Scene {
 
     const shade = this.add.rectangle(0, 0, width, height, 0x000000, 0.55).setOrigin(0);
     const label = this.add
-      .text(width / 2, height / 2, 'Pausa\n\nEsc / Start per continuare', { ...FONT, fontSize: '28px', align: 'center' })
+      .text(width / 2, height / 2, `Pausa\n\nEsc / ${describeAction(padBindings.get(), 'pause')} per continuare`, { ...FONT, fontSize: '28px', align: 'center' })
       .setOrigin(0.5);
     this.pauseLayer = this.add.container(0, 0, [shade, label]).setVisible(false);
 
@@ -76,7 +77,7 @@ export class HudScene extends Phaser.Scene {
 
   update(): void {
     const pad = this.input.gamepad?.total ? this.input.gamepad.getPad(0) : undefined;
-    const start = pad?.isButtonDown(START_BUTTON) ?? false;
+    const start = pad ? padBindings.isDown(pad, 'pause') : false;
     if (start && !this.prevStart) this.togglePause();
     this.prevStart = start;
 

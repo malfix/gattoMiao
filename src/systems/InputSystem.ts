@@ -1,9 +1,8 @@
 import Phaser from 'phaser';
 import type { CatInput } from '../core/cat';
+import { padBindings } from './settings';
 
 const DEADZONE = 0.25;
-// Standard gamepad mapping.
-const PAD = { A: 0, B: 1, X: 2, RB: 5 } as const;
 
 type Action = 'jump' | 'dash' | 'scratch';
 
@@ -42,9 +41,9 @@ export class InputSystem {
     const pad = this.pad();
     if (!pad) return;
     const now: Record<Action, boolean> = {
-      jump: pad.isButtonDown(PAD.A),
-      dash: pad.isButtonDown(PAD.B) || pad.isButtonDown(PAD.RB),
-      scratch: pad.isButtonDown(PAD.X),
+      jump: padBindings.isDown(pad, 'jump'),
+      dash: padBindings.isDown(pad, 'dash'),
+      scratch: padBindings.isDown(pad, 'scratch'),
     };
     for (const k of Object.keys(now) as Action[]) {
       if (now[k] && !this.prevPad[k]) this.latched[k] = true;
@@ -70,7 +69,7 @@ export class InputSystem {
         mx = (pad.right ? 1 : 0) - (pad.left ? 1 : 0);
         my = (pad.down ? 1 : 0) - (pad.up ? 1 : 0);
       }
-      jumpHeld ||= pad.isButtonDown(PAD.A);
+      jumpHeld ||= padBindings.isDown(pad, 'jump');
     }
 
     const len = Math.hypot(mx, my);
