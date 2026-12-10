@@ -8,6 +8,8 @@ export interface LevelRecord {
   bestFish: number;
   /** Fastest completion in seconds of play time. */
   bestTime: number;
+  /** Completed at least once without losing a life. */
+  noHit: boolean;
 }
 
 export interface Progress {
@@ -18,6 +20,8 @@ export interface Progress {
 export interface Completion {
   fish: number;
   time: number;
+  /** Lives lost in this level (falls included). Omitted = 0. */
+  hits?: number;
 }
 
 export interface CompletionResult {
@@ -26,6 +30,8 @@ export interface CompletionResult {
   firstClear: boolean;
   newBestFish: boolean;
   newBestTime: boolean;
+  /** First completion without losing a life. */
+  newNoHit: boolean;
 }
 
 export const emptyProgress = (): Progress => ({ levels: {} });
@@ -44,16 +50,38 @@ export function recordCompletion(p: Progress, key: string, c: Completion): Compl
   const prev = p.levels[key];
   const fish = Math.max(0, Math.floor(c.fish));
   const time = Math.max(0, c.time);
+  const clean = (c.hits ?? 0) === 0;
   const rec: LevelRecord = prev
-    ? { bestFish: Math.max(prev.bestFish, fish), bestTime: Math.min(prev.bestTime, time) }
-    : { bestFish: fish, bestTime: time };
+    ? { bestFish: Math.max(prev.bestFish, fish), bestTime: Math.min(prev.bestTime, time), noHit: prev.noHit || clean }
+    : { bestFish: fish, bestTime: time, noHit: clean };
   return {
     progress: { levels: { ...p.levels, [key]: rec } },
     firstClear: !prev,
     newBestFish: !!prev && fish > prev.bestFish,
     newBestTime: !!prev && time < prev.bestTime,
+    newNoHit: clean && !prev?.noHit,
   };
 }
+
+/** The three stars of a level. Fish and time are derived from the records, so old saves earn them too. */
+export interface Stars {
+  /** Every fish of the level collected in one completion. */
+  fish: boolean;
+  /** Completed within the level's par time (false when the level has no par). */
+  time: boolean;
+  /** Completed without losing a life. */
+  noHit: boolean;
+}
+
+export function levelStars(rec: LevelRecord | undefined, totalFish: number, par: number | null): Stars {
+  if (!rec) return { fish: false, time: false, noHit: false };
+  return { fish: rec.bestFish >= totalFish, time: par !== null && rec.bestTime <= par, noHit: rec.noHit };
+}
+
+export const starCount = (s: Stars): number => Number(s.fish) + Number(s.time) + Number(s.noHit);
+
+/** "★★☆" style string. */
+export const starString = (s: Stars): string => [s.fish, s.time, s.noHit].map((on) => (on ? '★' : '☆')).join('');
 
 /** Formats seconds as m:ss.t */
 export function formatTime(seconds: number): string {
@@ -79,7 +107,8 @@ export function parseProgress(raw: string | null | undefined): Progress {
   if (!levels || typeof levels !== 'object' || Array.isArray(levels)) return out;
   for (const [key, v] of Object.entries(levels)) {
     const r = v as Partial<LevelRecord> | null;
-    if (r && isNum(r.bestFish) && isNum(r.bestTime)) out.levels[key] = { bestFish: Math.floor(r.bestFish), bestTime: r.bestTime };
+    if (r && isNum(r.bestFish) && isNum(r.bestTime))
+      out.levels[key] = { bestFish: Math.floor(r.bestFish), bestTime: r.bestTime, noHit: r.noHit === true };
   }
   return out;
 }

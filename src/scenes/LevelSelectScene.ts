@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { LEVELS } from '../config';
-import { formatTime, isUnlocked } from '../core/progress';
+import { formatTime, isUnlocked, levelStars, starCount, starString } from '../core/progress';
 import { newRun } from '../core/rules';
 import { fishTotal, parseLevel } from '../level/loader';
 import { audio } from '../systems/AudioSystem';
@@ -13,6 +13,7 @@ interface Entry {
   key: string;
   name: string;
   fish: number;
+  par: number | null;
 }
 
 /** Lists the levels with saved records; locked levels cannot be picked. */
@@ -20,6 +21,7 @@ export class LevelSelectScene extends Phaser.Scene {
   private entries: Entry[] = [];
   private rows: Phaser.GameObjects.Text[] = [];
   private status!: Phaser.GameObjects.Text;
+  private starsText!: Phaser.GameObjects.Text;
   private cursor = 0;
   private nav!: MenuNav;
   private leaving = false;
@@ -39,9 +41,9 @@ export class LevelSelectScene extends Phaser.Scene {
     this.entries = LEVELS.map((key, i) => {
       try {
         const level = parseLevel(this.cache.json.get(key));
-        return { key, name: level.name, fish: fishTotal(level) };
+        return { key, name: level.name, fish: fishTotal(level), par: level.par };
       } catch {
-        return { key, name: `Livello ${i + 1}`, fish: 0 };
+        return { key, name: `Livello ${i + 1}`, fish: 0, par: null };
       }
     });
 
@@ -49,8 +51,9 @@ export class LevelSelectScene extends Phaser.Scene {
       .text(width / 2, height * 0.12, 'Seleziona livello', { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
       .setOrigin(0.5);
     this.add
-      .text(width / 2 - 320, height * 0.23, `  ${'#'.padEnd(4)}${'Livello'.padEnd(16)}${'Pesci'.padEnd(10)}Record`, { ...TEXT, fontSize: '22px', color: '#a89cb8' });
-    this.rows = this.entries.map((_, i) => this.add.text(width / 2 - 320, height * 0.3 + i * 40, '', { ...TEXT, fontSize: '22px' }));
+      .text(width / 2 - 400, height * 0.23, `  ${'#'.padEnd(4)}${'Livello'.padEnd(14)}${'Pesci'.padEnd(8)}${'Record'.padEnd(10)}Stelle`, { ...TEXT, fontSize: '22px', color: '#a89cb8' });
+    this.rows = this.entries.map((_, i) => this.add.text(width / 2 - 400, height * 0.3 + i * 40, '', { ...TEXT, fontSize: '22px' }));
+    this.starsText = this.add.text(width / 2, height * 0.72, '', { ...TEXT, fontSize: '16px', color: '#cfc4dc', align: 'center' }).setOrigin(0.5);
     this.status = this.add.text(width / 2, height * 0.8, '', { ...TEXT, fontSize: '18px', color: '#ff9f9f' }).setOrigin(0.5);
     this.add
       .text(width / 2, height * 0.92, 'Su/giù: scegli   Invio / A: gioca   Esc / B: indietro', { ...TEXT, fontSize: '14px', color: '#a89cb8' })
@@ -110,13 +113,21 @@ export class LevelSelectScene extends Phaser.Scene {
       const unlocked = isUnlocked(progress, LEVELS, e.key);
       const rec = progress.levels[e.key];
       const num = `${i + 1}`.padEnd(4);
+      const stars = starString(levelStars(rec, e.fish, e.par));
       const label = unlocked
-        ? `${num}${e.name.padEnd(16)}${(rec ? `${rec.bestFish}/${e.fish}` : `–/${e.fish}`).padEnd(10)}${rec ? formatTime(rec.bestTime) : '–'}`
-        : `${num}${'bloccato'.padEnd(16)}`;
-      const mark = rec ? ' ✓' : '';
+        ? `${num}${e.name.padEnd(14)}${(rec ? `${rec.bestFish}/${e.fish}` : `–/${e.fish}`).padEnd(8)}${(rec ? formatTime(rec.bestTime) : '–').padEnd(10)}${stars}`
+        : `${num}${'bloccato'.padEnd(14)}`;
       this.rows[i]!
-        .setText(`${selected ? '▶ ' : '  '}${label}${mark}`)
+        .setText(`${selected ? '▶ ' : '  '}${label}`)
         .setColor(!unlocked ? '#6f6680' : selected ? '#ffd27f' : '#fff4dc');
     });
+    const e = this.entries[this.cursor]!;
+    const total = this.entries.reduce((n, x) => n + starCount(levelStars(progress.levels[x.key], x.fish, x.par)), 0);
+    const goals = [
+      `★ tutti i ${e.fish} pesci`,
+      e.par !== null ? `★ entro ${formatTime(e.par)}` : null,
+      '★ senza perdere vite',
+    ].filter(Boolean);
+    this.starsText.setText(`${goals.join('    ')}\nStelle totali: ${total} / ${this.entries.length * 3}`);
   }
 }

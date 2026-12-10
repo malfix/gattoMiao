@@ -55,4 +55,6 @@ export interface LevelData {
   platforms?: PlatformDef[];
   /** Tutorial tips shown one after another when the level starts. */
   hints?: string[];
+  /** Target time in seconds for the time star; omitted = no time star. */
+  par?: number;
 }

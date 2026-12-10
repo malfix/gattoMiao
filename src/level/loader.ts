@@ -39,6 +39,8 @@ export interface Level {
   enemies: EnemyDef[];
   platforms: PlatformDef[];
   hints: string[];
+  /** Target time in seconds for the time star, if any. */
+  par: number | null;
 }
 
 /** Every fish in the level: loose ones plus those inside breakables. */
@@ -226,11 +228,17 @@ export function parseLevel(raw: unknown): Level {
     return [v];
   });
 
+  let par: number | null = null;
+  if (raw.par !== undefined) {
+    if (typeof raw.par === 'number' && Number.isFinite(raw.par) && raw.par > 0) par = raw.par;
+    else fail('par: must be a positive number of seconds');
+  }
+
   const total = fishTotal({ fish, breakables });
   if (exit.requires > total) fail(`exit.requires: needs ${exit.requires} fish but the level only has ${total}`);
 
   if (problems.length) throw new LevelError(name, problems);
-  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, hints };
+  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, hints, par };
 }
 
 export type { LevelData };

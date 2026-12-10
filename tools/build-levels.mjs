@@ -27,6 +27,7 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
   ]);
   save(1, {
     name: 'Cucina',
+    par: 35,
     heights,
     tiles: tilesBy(heights, (x, y, h) => (x >= 11 && h >= 3 ? 'shelf' : h === 2 && x < 9 ? 'carpet' : h >= 2 ? 'wood' : x >= 11 ? 'tile' : null)),
     spawn: { x: 1, y: 10 },
@@ -64,6 +65,7 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
   ]);
   save(2, {
     name: 'Salotto',
+    par: 50,
     heights,
     tiles: tilesBy(heights, (x, y, h) => (h >= 5 ? 'shelf' : y >= 6 && x < 6 && h === 2 ? 'carpet' : h >= 2 ? 'wood' : x >= 12 ? 'tile' : null)),
     spawn: { x: 1, y: 12 },
@@ -110,6 +112,7 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
   ]);
   save(3, {
     name: 'Terrazzo',
+    par: 75,
     heights,
     tiles: tilesBy(heights, (x, y, h) => (h >= 4 ? 'shelf' : h >= 2 ? 'wood' : x >= 12 ? 'tile' : null)),
     spawn: { x: 1, y: 14 },

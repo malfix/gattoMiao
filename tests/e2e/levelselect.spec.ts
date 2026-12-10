@@ -27,6 +27,7 @@ test('level select opens on the first unfinished level and starts a run there', 
   const rows = await page.evaluate(() => (window as any).__game.scene.getScene('LevelSelect').rows.map((r: any) => r.text as string));
   expect(rows[0]).toContain('Cucina');
   expect(rows[0]).toContain('4/');
+  expect(rows[0]).toContain('★☆☆'); // all fish; slower than par; old save without noHit
   expect(rows[0]).toContain('1:03.4');
   expect(rows[2]).toContain('bloccato');
   expect((await levelSelect(page)).cursor).toBe(1);

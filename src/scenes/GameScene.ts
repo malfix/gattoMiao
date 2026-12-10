@@ -35,7 +35,7 @@ import { audio } from '../systems/AudioSystem';
 import { InputSystem } from '../systems/InputSystem';
 import { progressStore } from '../systems/progressStore';
 import { catBreed } from '../systems/settings';
-import { formatTime } from '../core/progress';
+import { formatTime, levelStars, starString } from '../core/progress';
 
 interface GameSceneData {
   levelKey: string;
@@ -83,6 +83,8 @@ export class GameScene extends Phaser.Scene {
   private lockedHintCooldown = 0;
   /** Seconds left of hit-stop (simulation frozen, rendering continues). */
   private freeze = 0;
+  /** Lives lost in this level so far (for the no-hit star). */
+  hits = 0;
 
   constructor() {
     super('Game');
@@ -103,6 +105,7 @@ export class GameScene extends Phaser.Scene {
     this.elapsed = 0;
     this.lockedHintCooldown = 0;
     this.freeze = 0;
+    this.hits = 0;
     this.state = undefined;
     this.cat = undefined;
   }
@@ -268,6 +271,7 @@ export class GameScene extends Phaser.Scene {
   hurt(fell = false): void {
     if (this.mode !== 'play' || (!fell && this.invuln > 0)) return;
     audio.play('hurt');
+    this.hits++;
     if (loseLife(this.run) === 'game-over') {
       this.mode = 'dead';
       this.cameras.main.fadeOut(400, 0, 0, 0);
@@ -291,11 +295,15 @@ export class GameScene extends Phaser.Scene {
     this.catView!.hideExtras();
     const sprite = this.catView!.sprite;
     const state = this.state!;
-    const r = progressStore.complete(this.levelKey, { fish: state.fish, time: this.elapsed });
-    this.toast('Livello completato!', 'title');
-    const records = [r.newBestTime && 'tempo', r.newBestFish && 'pesci'].filter(Boolean);
-    const summary = `${formatTime(this.elapsed)}   pesci ${state.fish}/${fishTotal(this.level!)}`;
-    this.toast(records.length ? `Nuovo record (${records.join(' e ')})!  ${summary}` : summary);
+    const level = this.level!;
+    const r = progressStore.complete(this.levelKey, { fish: state.fish, time: this.elapsed, hits: this.hits });
+    // Stars of this run (the saved ones may be more: they accumulate across runs).
+    const run = levelStars({ bestFish: state.fish, bestTime: this.elapsed, noHit: this.hits === 0 }, fishTotal(level), level.par);
+    this.toast(`Livello completato!  ${starString(run)}`, 'title');
+    const records = [r.newBestTime && 'tempo', r.newBestFish && 'pesci', r.newNoHit && 'senza danni'].filter(Boolean);
+    const par = level.par !== null ? ` (obiettivo ${formatTime(level.par)})` : '';
+    const summary = `${formatTime(this.elapsed)}${par}   pesci ${state.fish}/${fishTotal(level)}   colpi ${this.hits}`;
+    this.toast(records.length ? `Nuovo record (${records.join(', ')})!  ${summary}` : summary);
     audio.play('checkpoint');
     this.tweens.add({ targets: sprite, scale: 0, alpha: 0, duration: 500, ease: 'Back.In' });
     this.time.delayedCall(1400, () => {
