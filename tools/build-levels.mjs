@@ -1,4 +1,4 @@
-// Level authoring helper: `node tools/build-levels.mjs` rewrites public/levels/level{1,2,3}.json.
+// Level authoring helper: `node tools/build-levels.mjs` rewrites public/levels/level{1,2,3,4}.json.
 // The JSON files are what the game loads; edit maps here and regenerate, or edit the JSON directly
 // (but then do not regenerate, or your edits are overwritten). `npm test` checks every level is beatable.
 // Map rows: one char per cell, digit = column height, '.' = void.
@@ -141,6 +141,52 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
       { w: 2, d: 1, z: 3, path: [[12, 6], [12, 2]], speed: 1 },
     ],
     hints: ['Le piattaforme ti trasportano: aspettale!', 'Attento a spine e acqua'],
+  });
+}
+
+// ---------------- Level 4: Camera da letto (bouncy cushions)
+// Wardrobe (h5, top-left) and bookcase (h7, right) are +4 above where you stand: only a cushion
+// bounce with jump held + a double jump gets there. From the wardrobe a double jump over a 2-cell
+// gap reaches the high shelf (h7) with the kennel.
+{
+  const heights = parse([
+    '5555..777.......',
+    '5555..777.......',
+    '5555............',
+    '5555.........777',
+    '1111111111111777',
+    '1111111111111777',
+    '1111111111111777',
+    '1111111113333311',
+    '1111222113333311',
+    '1111222113333311',
+    '1111111113333311',
+    '1111111113333311',
+    '1111111111111111',
+    '1111111111111111',
+  ]);
+  save(4, {
+    name: 'Camera da letto',
+    par: 70,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) =>
+      h === 5 ? 'wood' : h >= 7 ? 'shelf' : h === 3 ? 'carpet' : h === 2 ? 'wood' : null,
+    ),
+    spawn: { x: 1, y: 12 },
+    exit: { x: 7, y: 0, requires: 6 },
+    cushions: [{ x: 2, y: 5 }, { x: 13, y: 7 }],
+    fish: [{ x: 1, y: 1 }, { x: 8, y: 1 }, { x: 14, y: 4 }, { x: 10, y: 9 }, { x: 6, y: 13 }, { x: 15, y: 13 }],
+    breakables: [{ x: 3, y: 9, contains: 'fish' }],
+    checkpoints: [{ x: 9, y: 8 }, { x: 0, y: 2 }],
+    hazards: [{ type: 'spikes', x: 6, y: 5 }, { type: 'spikes', x: 7, y: 5 }],
+    enemies: [
+      { type: 'roomba', path: [[4, 12], [8, 12]], speed: 1.5 },
+      { type: 'roomba', path: [[9, 11], [12, 11]], speed: 1.2 },
+    ],
+    hints: [
+      'I cuscini fanno rimbalzare: saltaci sopra!',
+      'Tieni premuto Spazio sul cuscino, poi doppio salto: arrivi in cima all\'armadio',
+    ],
   });
 }
 console.log('levels written');

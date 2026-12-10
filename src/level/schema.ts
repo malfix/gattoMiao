@@ -53,6 +53,8 @@ export interface LevelData {
   hazards?: HazardDef[];
   enemies?: EnemyDef[];
   platforms?: PlatformDef[];
+  /** Bouncy cushions on top of a cell: landing on one throws the cat up (higher with jump held). */
+  cushions?: CellPoint[];
   /** Tutorial tips shown one after another when the level starts. */
   hints?: string[];
   /** Target time in seconds for the time star; omitted = no time star. */

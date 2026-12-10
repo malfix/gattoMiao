@@ -38,6 +38,7 @@ export interface Level {
   hazards: HazardDef[];
   enemies: EnemyDef[];
   platforms: PlatformDef[];
+  cushions: CellPoint[];
   hints: string[];
   /** Target time in seconds for the time star, if any. */
   par: number | null;
@@ -199,6 +200,11 @@ export function parseLevel(raw: unknown): Level {
     return [{ ...p, type: v.type }];
   });
 
+  const cushions: CellPoint[] = list('cushions').flatMap((v, i) => {
+    const p = cell(v, `cushions[${i}]`, { solid: true });
+    return p ? [p] : [];
+  });
+
   const enemies: EnemyDef[] = list('enemies').flatMap((v, i) => {
     const where = `enemies[${i}]`;
     if (!isObj(v)) return void fail(`${where}: must be an object`), [];
@@ -238,7 +244,7 @@ export function parseLevel(raw: unknown): Level {
   if (exit.requires > total) fail(`exit.requires: needs ${exit.requires} fish but the level only has ${total}`);
 
   if (problems.length) throw new LevelError(name, problems);
-  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, hints, par };
+  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, hints, par };
 }
 
 export type { LevelData };

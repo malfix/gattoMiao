@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { INVULN_TIME, KILL_Z, LEVELS, MAX_STEPS_PER_FRAME, STEP } from '../config';
-import { intersects } from '../core/aabb';
+import { intersects, type Box3 } from '../core/aabb';
 import { isDashing, makeCat, NO_INPUT, placeCat, scratchHitbox, updateCat, type Cat } from '../core/cat';
+import { cushionBounce } from '../core/cushion';
 import { entityDepth } from '../core/depth';
 import { heightmapScreenBounds, worldToScreen } from '../core/iso';
 import { bodyBox } from '../core/physics';
@@ -21,6 +22,7 @@ import { CollisionWorld } from '../core/world';
 import { installDebug } from '../debug';
 import { Breakable } from '../entities/Breakable';
 import { CatView } from '../entities/CatView';
+import { Cushion } from '../entities/Cushion';
 import { Checkpoint } from '../entities/Checkpoint';
 import { Exit } from '../entities/Exit';
 import { Fish } from '../entities/Fish';
@@ -70,6 +72,8 @@ export class GameScene extends Phaser.Scene {
   roombas: Roomba[] = [];
   hazards: Hazard[] = [];
   platforms: MovingPlatform[] = [];
+  cushions: Cushion[] = [];
+  private cushionBoxes: Box3[] = [];
   exit?: Exit;
   mode: Mode = 'play';
   /** Seconds of invulnerability left. */
@@ -100,6 +104,8 @@ export class GameScene extends Phaser.Scene {
     this.roombas = [];
     this.hazards = [];
     this.platforms = [];
+    this.cushions = [];
+    this.cushionBoxes = [];
     this.mode = 'play';
     this.invuln = 0;
     this.elapsed = 0;
@@ -143,6 +149,11 @@ export class GameScene extends Phaser.Scene {
     for (const h of level.hazards) this.hazards.push(new Hazard(this, h.type, h.x, h.y, heightAt(level, h.x, h.y)));
     for (const d of level.platforms) this.platforms.push(new MovingPlatform(this, this.world, d));
     for (const d of level.enemies) this.roombas.push(new Roomba(this, this.world, d));
+    for (const p of level.cushions) {
+      const c = this.cellTop(p);
+      this.cushions.push(new Cushion(this, p.x, p.y, c.z));
+    }
+    this.cushionBoxes = this.cushions.map((c) => c.box);
     const e = this.cellTop(level.exit);
     this.exit = new Exit(this, e.x, e.y, e.z, isExitOpen(this.state));
 
@@ -194,6 +205,12 @@ export class GameScene extends Phaser.Scene {
     const view = this.catView!;
     if (this.mode !== 'play') return;
     this.elapsed += STEP;
+    const bounced = cushionBounce(cat, this.cushionBoxes, input.jumpHeld);
+    if (bounced >= 0) {
+      this.cushions[bounced]!.squish();
+      audio.play('boing');
+      ring(this, cat.body.x, cat.body.y, cat.body.z, entityDepth(cat.body.x, cat.body.y, cat.body.z, cat.body.r, 6));
+    }
     if (ev.jumped) audio.play(ev.jumped === 1 ? 'jump' : 'doubleJump');
     if (ev.dashed) audio.play('dash');
     const b = cat.body;

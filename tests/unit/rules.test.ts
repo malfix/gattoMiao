@@ -62,7 +62,8 @@ describe('rules', () => {
 
   it('walks the level list and ends after the last', () => {
     expect(nextLevel(LEVELS, 'level1')).toBe('level2');
-    expect(nextLevel(LEVELS, 'level3')).toBeNull();
+    expect(nextLevel(LEVELS, 'level3')).toBe('level4');
+    expect(nextLevel(LEVELS, LEVELS[LEVELS.length - 1]!)).toBeNull();
     expect(nextLevel(LEVELS, 'unknown')).toBeNull();
   });
 });

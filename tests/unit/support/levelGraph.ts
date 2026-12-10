@@ -2,6 +2,8 @@ import { heightAt, type Level } from '../../../src/level/loader';
 import { maxGap } from './jumpSim';
 
 const key = (x: number, y: number, h: number) => `${x},${y},${h}`;
+/** Height a cushion lets the cat climb (level design rule). */
+const CUSHION_RISE = 4;
 const DIRS = [
   [1, 0],
   [-1, 0],
@@ -59,8 +61,26 @@ export function reachableFrom(level: Level, sx: number, sy: number): Set<string>
   const seen = new Set<string>();
   const queue: [number, number, number][] = [[sx, sy, heightAt(level, sx, sy)]];
   seen.add(key(...queue[0]!));
+  const cushion = new Set(level.cushions.map((c) => `${c.x},${c.y},${heightAt(level, c.x, c.y)}`));
+  const visit = (cx: number, cy: number, hb: number) => {
+    const kk = key(cx, cy, hb);
+    if (!seen.has(kk)) {
+      seen.add(kk);
+      queue.push([cx, cy, hb]);
+    }
+  };
   while (queue.length) {
     const [x, y, h] = queue.shift()!;
+    // Cushion: held bounce + double jump climbs up to CUSHION_RISE onto a cell at most one gap away
+    // (verified in cushion.test.ts). Cells in between must not be taller than the landing.
+    if (cushion.has(key(x, y, h)))
+      for (const [dx, dy] of DIRS)
+        for (let k = 1; k <= 2; k++) {
+          const cx = x + dx * k;
+          const cy = y + dy * k;
+          const between = k === 2 ? heightAt(level, x + dx, y + dy) : 0;
+          for (const hb of at(cx, cy)) if (hb <= h + CUSHION_RISE && between <= hb) visit(cx, cy, hb);
+        }
     for (const [dx, dy] of DIRS) {
       // Highest terrain passed over so far (cells strictly between take-off and landing).
       let between = 0;
@@ -72,11 +92,7 @@ export function reachableFrom(level: Level, sx: number, sy: number): Set<string>
           const gap = k - 1;
           if (between > Math.min(h, hb) && gap > 0) continue; // something taller in the way
           if (gap > maxGap(hb - h)) continue;
-          const kk = key(cx, cy, hb);
-          if (!seen.has(kk)) {
-            seen.add(kk);
-            queue.push([cx, cy, hb]);
-          }
+          visit(cx, cy, hb);
         }
         between = Math.max(between, heightAt(level, cx, cy));
         if (between > h + 2) break;

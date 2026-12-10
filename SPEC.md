@@ -40,6 +40,7 @@ Platform 3D in vista isometrica. Gatto attraversa livelli domestici a più altez
 - **Trappole statiche**: spine (danno), acqua (danno + respawn).
 - **Piattaforme mobili**: si muovono tra waypoint, trasportano il gatto.
 - **Rompibili**: vasi/scatole, graffio li rompe; possono contenere pesci o liberare un passaggio.
+- **Cuscini elastici**: atterrarci (o camminarci sopra) rilancia il gatto in alto: ~2,4 caselle, ~4,5 tenendo premuto il salto. Il rimbalzo restituisce doppio salto e scatto in aria. Regola livelli: dal cuscino si sale fino a +4 su una cella distante al massimo 1 casella di vuoto (rimbalzo tenuto + doppio salto; verificato in `cushion.test.ts`).
 
 ## Contenuti MVP
 - Menu principale (Nuova partita / Seleziona livello / Opzioni) → Livello 1 → 2 → 3 → schermata vittoria. Game over schermata (Invio ricomincia, Esc menu).
@@ -62,7 +63,9 @@ Platform 3D in vista isometrica. Gatto attraversa livelli domestici a più altez
   "hazards":     [{ "type": "spikes", "x": 0, "y": 2 }],
   "enemies":     [{ "type": "roomba", "path": [[0,3],[2,3]], "speed": 1.5 }],
   "platforms":   [{ "w": 1, "d": 1, "z": 2, "path": [[0,1],[0,3]], "speed": 1 }],
-  "hints":       ["Spazio: salta"]
+  "cushions":    [{ "x": 2, "y": 2 }],
+  "hints":       ["Spazio: salta"],
+  "par":         60
 }
 ```
 `z` delle entità omesso = sopra la superficie della cella. `tiles` opzionale = matrice tipo materiale per colore/stile.
@@ -93,3 +96,5 @@ Rotazione camera, mobile/touch, musica, arrampicata, salto sulla testa dei nemic
 - **Razze del gatto**: solo estetiche (stessa hitbox e abilità per tutte). Disegnate da codice per razza × posa, a risoluzione doppia (sprite in scala 0.5) con contorno scuro per staccare dal fondo. Posa scelta da una funzione pura (`core/catPose.ts`): graffio > scatto > aria (salto/caduta) > corsa (frame legati alla distanza percorsa, non al tempo) > fermo (idle + battito di ciglia).
 - **Game feel**: polvere all'atterraggio (proporzionale alla velocità di caduta) e allo stacco, anello sul doppio salto, squash all'atterraggio, scintille su pesci/checkpoint/roomba, hit-stop di 70 ms quando si elimina un roomba, scossa della camera su danno/rottura. L'hit-stop congela la simulazione, non il rendering.
 - **Leggibilità iso**: bordo chiaro sui lati delle colonne che danno su un dislivello, ombra morbida ai piedi delle pareti più alte; in aria (≥ 0,35 sopra la superficie) casella di atterraggio + filo a piombo tratteggiato fino all'ombra; silhouette del gatto sopra il terreno quando una colonna davanti lo copre (`core/occlusion.ts`).
+- **Stelle** (3 per livello): tutti i pesci in una partita, tempo entro `par` (secondi, opzionale nel livello), nessuna vita persa. Pesci e tempo si ricavano dai record salvati (anche salvataggi vecchi); "senza danni" è un flag nuovo nel salvataggio. Si accumulano fra partite diverse.
+- **Livello 4 (Camera da letto)**: introduce i cuscini; armadio e libreria a +4 raggiungibili solo col rimbalzo tenuto + doppio salto.

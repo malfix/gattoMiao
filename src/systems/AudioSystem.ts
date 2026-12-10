@@ -14,7 +14,8 @@ export type Sfx =
   | 'hurt'
   | 'zap'
   | 'win'
-  | 'select';
+  | 'select'
+  | 'boing';
 
 class AudioSystem {
   private ctx?: AudioContext;
@@ -107,6 +108,9 @@ class AudioSystem {
         return;
       case 'select':
         return this.tone('sine', 660, 990, 0.1, 0.4);
+      case 'boing':
+        this.tone('sine', 140, 520, 0.18, 0.5);
+        return this.tone('triangle', 260, 780, 0.22, 0.25, 0.04);
     }
   }
 }

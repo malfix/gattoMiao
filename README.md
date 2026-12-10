@@ -41,7 +41,9 @@ una basta una voce lì; `src/render/catArt.ts` disegna da codice ogni posa (idle
 
 ### Progressi
 
-Completare un livello sblocca il successivo e salva i record (più pesci, miglior tempo) nel browser
+Completare un livello sblocca il successivo e salva i record (più pesci, miglior tempo, senza danni) nel browser.
+Ogni livello ha 3 stelle: tutti i pesci, tempo entro l'obiettivo (`par`), nessuna vita persa; si vedono in Seleziona livello.
+I record sono salvati
 (`localStorage`, chiave `gattoMiao.progress`). Da **Seleziona livello** si riparte da qualsiasi livello sbloccato con 7 vite;
 il Game Over riporta al livello da cui è partita la partita. Per azzerare i progressi: `localStorage.removeItem('gattoMiao.progress')`
 nella console del browser.
@@ -66,7 +68,7 @@ Primo avvio dei test e2e: `npx playwright install chromium`.
 I livelli sono JSON in `public/levels/` (formato in SPEC.md); la mappa è `heights[y][x]`, `0` = vuoto.
 `tools/build-levels.mjs` li genera da mappe ASCII più leggibili: modifica lì e lancia `npm run levels`
 (sovrascrive i JSON). `npm test` controlla per ogni livello: uscita e pesci raggiungibili, nessun blocco
-dai checkpoint, roomba su terreno piatto, piattaforme che non attraversano il terreno.
+dai checkpoint, roomba su terreno piatto, cuscini (fino a +4), piattaforme che non attraversano il terreno.
 
 ## Struttura
 

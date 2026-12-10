@@ -64,7 +64,30 @@ export const TEX = {
   puff: 'puff',
   ring: 'ring',
   guide: 'guide',
+  cushion: 'cushion',
 } as const;
+
+/** Thickness in px of the cushion texture's sides. */
+export const CUSHION_PX = 9;
+
+/**
+ * Puffy cushion seen from above, TILE_W x (TILE_H + CUSHION_PX).
+ * The centre of its top face is at (TILE_W / 2, TILE_H / 2).
+ */
+function drawCushion(g: Phaser.GameObjects.Graphics): void {
+  const V = Phaser.Math.Vector2;
+  const hw = TILE_W / 2;
+  const hh = TILE_H / 2;
+  const k = 0.82; // inset from the tile edge
+  const top = [new V(hw, hh - hh * k), new V(hw + hw * k, hh), new V(hw, hh + hh * k), new V(hw - hw * k, hh)];
+  const down = (p: Phaser.Math.Vector2) => new V(p.x, p.y + CUSHION_PX);
+  g.fillStyle(0x8a5ab0).fillPoints([top[3]!, top[2]!, down(top[2]!), down(top[3]!)], true);
+  g.fillStyle(0x6e4392).fillPoints([top[2]!, top[1]!, down(top[1]!), down(top[2]!)], true);
+  g.fillStyle(0xb98ad8).fillPoints(top, true);
+  g.fillStyle(0xd4b0ee, 0.9).fillEllipse(hw - 4, hh - 2, hw * k * 1.1, hh * k * 0.9);
+  g.fillStyle(0x6e4392).fillCircle(hw, hh, 2.2);
+  g.lineStyle(1.5, 0x4e2c6c, 0.8).strokePoints(top, true);
+}
 
 /** Terrain edge overlays, by edge of the top diamond: back-right, front-right, front-left, back-left. */
 export const EDGES = ['br', 'fr', 'fl', 'bl'] as const;
@@ -274,6 +297,10 @@ export function generatePlaceholderTextures(scene: Phaser.Scene): void {
     g.lineStyle(2, 0xffffff, 0.7).strokePoints([c.t, c.r, c.b, c.l], true);
   }
   g.generateTexture(TEX.guide, TILE_W, TILE_H);
+
+  g.clear();
+  drawCushion(g);
+  g.generateTexture(TEX.cushion, TILE_W, TILE_H + CUSHION_PX);
 
   for (const e of EDGES) {
     g.clear();
