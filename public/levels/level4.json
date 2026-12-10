@@ -125,5 +125,8 @@
       "speed": 1.2
     }
   ],
-  "hints": ["I cuscini fanno rimbalzare: saltaci sopra!", "Tieni premuto Spazio sul cuscino, poi doppio salto: arrivi in cima all'armadio"]
+  "hints": [
+    "I cuscini fanno rimbalzare: saltaci sopra!",
+    "Tieni premuto {jump} sul cuscino, poi doppio salto: arrivi in cima all'armadio"
+  ]
 }

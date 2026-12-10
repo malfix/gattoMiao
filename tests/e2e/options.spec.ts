@@ -40,6 +40,17 @@ const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getIt
 
 const A = 0;
 const Y = 3;
+/** Rows of the controls screen: 8 keyboard actions + reset, then the gamepad section. */
+const FIRST_PAD_ROW = 9;
+const RESET_PAD_ROW = 13;
+
+/** Moves the options cursor down `n` rows (pausing between presses: Phaser drops repeats within a frame). */
+async function down(page: Page, n: number): Promise<void> {
+  for (let i = 0; i < n; i++) {
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(50);
+  }
+}
 
 test('remaps jump from the options screen and the game uses it', async ({ page }) => {
   await installFakePad(page);
@@ -49,7 +60,8 @@ test('remaps jump from the options screen and the game uses it', async ({ page }
   await page.waitForFunction(() => (window as any).__game.scene.isActive('Options'));
   await page.waitForTimeout(100); // let Phaser pick up the pad
 
-  await tap(page, A); // row 0 = Salto → listen
+  await down(page, FIRST_PAD_ROW);
+  await tap(page, A); // gamepad Salto → listen
   await tap(page, Y); // bind it to Y
   await page.screenshot({ path: 'test-results/options-remap.png' });
   expect(await stored(page)).toMatchObject({ jump: [Y], scratch: [2] }); // Y was free: A is now unbound
@@ -77,11 +89,7 @@ test('reset restores the default buttons', async ({ page }) => {
   await openGame(page, 'Menu', '&menu');
   await page.keyboard.press('o');
   await page.waitForFunction(() => (window as any).__game.scene.isActive('Options'));
-  // → "Ripristina predefiniti". Pause between presses: Phaser drops repeats of a key within one frame.
-  for (let i = 0; i < 4; i++) {
-    await page.keyboard.press('ArrowDown');
-    await page.waitForTimeout(50);
-  }
+  await down(page, RESET_PAD_ROW); // → "Ripristina gamepad"
   await page.keyboard.press('Enter');
   // Phaser handles key events on its next frame: wait instead of reading right away.
   await page.waitForFunction(() => localStorage.getItem('gattoMiao.padBindings')?.includes('"jump":[0]'));
@@ -92,6 +100,7 @@ test('without a gamepad the options screen explains why it cannot remap', async 
   const errors = await openGame(page, 'Menu', '&menu');
   await page.keyboard.press('o');
   await page.waitForFunction(() => (window as any).__game.scene.isActive('Options'));
+  await down(page, FIRST_PAD_ROW);
   await page.keyboard.press('Enter');
   await page.waitForFunction(() =>
     ((window as any).__game.scene.getScene('Options').status.text as string).includes('Collega un gamepad'),

@@ -5,7 +5,8 @@ import { newRun } from '../core/rules';
 import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } from '../render/catArt';
 import { audio } from '../systems/AudioSystem';
 import { progressStore } from '../systems/progressStore';
-import { catBreed, padBindings } from '../systems/settings';
+import { catBreed, keyBindings, padBindings } from '../systems/settings';
+import { describeKeys, describeMove } from '../core/keyBindings';
 import { MenuNav } from './menuNav';
 
 /** Standard mapping: Y opens the options from anywhere in the menu. */
@@ -65,7 +66,7 @@ export class MenuScene extends Phaser.Scene {
       { label: 'Nuova partita', run: () => this.startGame() },
       { label: `Seleziona livello  (${done}/${LEVELS.length})`, run: () => this.go('LevelSelect') },
       { label: `Scegli il gatto  (${breed.name})`, run: () => this.go('CatSelect') },
-      { label: 'Opzioni gamepad', run: () => this.go('Options') },
+      { label: 'Comandi (tastiera e gamepad)', run: () => this.go('Options') },
     ];
     this.itemTexts = this.items.map((_, i) =>
       this.add
@@ -76,12 +77,14 @@ export class MenuScene extends Phaser.Scene {
         .on('pointerdown', () => this.activate(i)),
     );
 
+    const k = keyBindings.get();
+    const col = (keys: string, what: string, w: number) => `${keys.padEnd(Math.max(w, keys.length + 2))}${what}`;
     const controls = [
-      'WASD / frecce   muoviti        Spazio  salta (2× doppio salto)',
-      'K / Shift       scatto         J       graffio',
-      'Esc             pausa          M       audio on/off',
+      `${col(describeMove(k), 'muoviti', 18)}   ${col(describeKeys(k, 'jump'), 'salta (2× doppio salto)', 10)}`,
+      `${col(describeKeys(k, 'dash'), 'scatto', 18)}   ${col(describeKeys(k, 'scratch'), 'graffio', 10)}`,
+      `${col(describeKeys(k, 'pause'), 'pausa', 18)}   ${col('M', 'audio on/off', 10)}`,
       this.padLine(),
-      'Menu: L livelli, G gatto, O / Y opzioni',
+      'Menu: L livelli, G gatto, O / Y comandi',
     ];
     this.add
       .text(width / 2, height * 0.85, controls.join('\n'), { ...TEXT, fontSize: '14px', lineSpacing: 3, color: '#cfc4dc' })

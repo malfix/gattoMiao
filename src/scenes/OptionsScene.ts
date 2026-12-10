@@ -1,30 +1,51 @@
 import Phaser from 'phaser';
 import { ACTION_LABELS, PAD_ACTIONS, buttonName, describeAction, isBindable, rebind, type PadAction } from '../core/bindings';
+import { clearKey, KEY_ACTION_LABELS, KEY_ACTIONS, keyName, rebindKey, type KeyAction } from '../core/keyBindings';
 import { audio } from '../systems/AudioSystem';
-import { padBindings } from '../systems/settings';
+import { keyBindings, padBindings } from '../systems/settings';
 import { MenuNav } from './menuNav';
 
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
 const LISTEN_TIMEOUT_MS = 6000;
+const ROW_H = 22;
+const DPAD_LEFT = 14;
+const DPAD_RIGHT = 15;
 
-type Row = { kind: 'action'; action: PadAction } | { kind: 'reset' } | { kind: 'back' };
+type Row =
+  | { kind: 'key'; action: KeyAction }
+  | { kind: 'resetKeys' }
+  | { kind: 'pad'; action: PadAction }
+  | { kind: 'resetPad' }
+  | { kind: 'back' };
 
 const ROWS: Row[] = [
-  ...PAD_ACTIONS.map((action): Row => ({ kind: 'action', action })),
-  { kind: 'reset' },
+  ...KEY_ACTIONS.map((action): Row => ({ kind: 'key', action })),
+  { kind: 'resetKeys' },
+  ...PAD_ACTIONS.map((action): Row => ({ kind: 'pad', action })),
+  { kind: 'resetPad' },
   { kind: 'back' },
 ];
+const FIRST_PAD_ROW = ROWS.findIndex((r) => r.kind === 'pad');
 
-/** Gamepad remapping screen. Opened from the main menu (O / Y). */
+type Listening = { kind: 'key'; action: KeyAction; slot: 0 | 1 } | { kind: 'pad'; action: PadAction } | null;
+
+/**
+ * Controls screen (menu → O / Y): keyboard keys (two slots per action) and gamepad buttons.
+ * Navigation uses fixed keys/buttons (arrows/WASD, Enter, Esc; d-pad, A, B), so a bad remap
+ * can always be undone.
+ */
 export class OptionsScene extends Phaser.Scene {
   private rowTexts: Phaser.GameObjects.Text[] = [];
   private status!: Phaser.GameObjects.Text;
   private padInfo!: Phaser.GameObjects.Text;
   private cursor = 0;
-  /** Action waiting for a button press, if any. */
-  private listening: PadAction | null = null;
+  /** Selected slot (0/1) on keyboard rows. */
+  private slot: 0 | 1 = 0;
+  private listening: Listening = null;
   private listenTimer?: Phaser.Time.TimerEvent;
   private nav!: MenuNav;
+  private navCooldownUntil = 0;
+  private armed = false;
 
   constructor() {
     super('Options');
@@ -33,47 +54,116 @@ export class OptionsScene extends Phaser.Scene {
   create(): void {
     const { width, height } = this.scale;
     this.cursor = 0;
+    this.slot = 0;
     this.listening = null;
     audio.playMusic('menu');
 
     this.add
-      .text(width / 2, height * 0.12, 'Opzioni gamepad', { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
+      .text(width / 2, height * 0.065, 'Comandi', { ...TEXT, fontSize: '36px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 7 })
       .setOrigin(0.5);
-    this.padInfo = this.add.text(width / 2, height * 0.22, '', { ...TEXT, fontSize: '16px', color: '#bfe6ff' }).setOrigin(0.5);
 
-    this.rowTexts = ROWS.map((_, i) =>
-      this.add.text(width / 2 - 220, height * 0.32 + i * 44, '', { ...TEXT, fontSize: '24px' }),
-    );
-    this.status = this.add.text(width / 2, height * 0.83, '', { ...TEXT, fontSize: '18px', color: '#9ff59f', align: 'center' }).setOrigin(0.5);
+    const x = width / 2 - 250;
+    let y = height * 0.13;
+    const header = (label: string, extra = '') => {
+      this.add.text(x, y, label, { ...TEXT, fontSize: '18px', color: '#a89cb8' });
+      if (extra) this.add.text(x + 250, y, extra, { ...TEXT, fontSize: '18px', color: '#a89cb8' });
+      y += ROW_H;
+    };
+    this.rowTexts = [];
+    ROWS.forEach((row, i) => {
+      if (i === 0) header('TASTIERA', 'tasto 1     tasto 2');
+      if (i === FIRST_PAD_ROW) {
+        y += 6;
+        header('GAMEPAD');
+        this.padInfo = this.add.text(x + 120, y - ROW_H, '', { ...TEXT, fontSize: '14px', color: '#bfe6ff' });
+      }
+      if (row.kind === 'back') y += 6;
+      this.rowTexts.push(this.add.text(x, y, '', { ...TEXT, fontSize: '19px' }));
+      y += ROW_H;
+    });
+
+    this.status = this.add.text(width / 2, height * 0.9, '', { ...TEXT, fontSize: '16px', color: '#9ff59f', align: 'center' }).setOrigin(0.5);
     this.add
-      .text(
-        width / 2,
-        height * 0.92,
-        'Su/giù: scegli   Invio / A: cambia   Esc / B: indietro\nIl d-pad resta riservato al movimento',
-        { ...TEXT, fontSize: '14px', color: '#a89cb8', align: 'center' },
-      )
+      .text(width / 2, height * 0.96, 'Su/giù: scegli   ←/→: tasto 1/2   Invio / A: cambia   Canc: svuota   Esc / B: indietro', {
+        ...TEXT,
+        fontSize: '13px',
+        color: '#a89cb8',
+      })
       .setOrigin(0.5);
 
-    // Menu navigation uses fixed buttons, so a bad remap can always be undone.
     this.nav = new MenuNav(this, {
       move: (d) => this.move(d),
       confirm: () => this.confirm(),
       back: () => this.back(),
-      blocked: () => this.listening !== null,
+      // Also briefly after a rebind: Phaser sees the same key press a frame later.
+      blocked: () => this.listening !== null || this.time.now < this.navCooldownUntil,
       padButton: (index) => {
-        if (!this.listening) return false;
-        this.assign(this.listening, index);
-        return true;
+        if (this.listening?.kind === 'pad') {
+          this.assignPad(this.listening.action, index);
+          return true;
+        }
+        if (this.listening) return true; // waiting for a key: ignore the pad
+        if (index === DPAD_LEFT || index === DPAD_RIGHT) {
+          this.setSlot(index === DPAD_LEFT ? 0 : 1);
+          return true;
+        }
+        return false;
       },
     });
+
+    // Raw key presses (by physical code) for rebinding, slot selection and clearing.
+    const onKey = (e: KeyboardEvent) => this.onKey(e);
+    window.addEventListener('keydown', onKey);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('keydown', onKey));
 
     this.refresh();
   }
 
   update(): void {
     const pad = this.nav.pad();
-    this.padInfo.setText(pad ? `Gamepad: ${pad.id.slice(0, 60)}` : 'Nessun gamepad: collegalo e premi un tasto');
+    this.padInfo.setText(pad ? pad.id.slice(0, 48) : 'nessun gamepad collegato');
     this.nav.update();
+  }
+
+  private onKey(e: KeyboardEvent): void {
+    if (e.repeat) return;
+    const l = this.listening;
+    if (l?.kind === 'key') {
+      e.preventDefault();
+      if (!this.armed) return; // the Enter / Space that started listening
+      if (e.code === 'Escape') return; // MenuNav's back() cancels
+      const r = rebindKey(keyBindings.get(), l.action, l.slot, e.code);
+      if (!r.ok) {
+        this.stopListening(r.reason, '#ff9f9f');
+        audio.play('hurt');
+        return;
+      }
+      keyBindings.set(r.bindings);
+      audio.play('pickup');
+      this.stopListening(`${KEY_ACTION_LABELS[l.action]} → ${keyName(e.code)}`);
+      return;
+    }
+    if (l) return;
+    const row = ROWS[this.cursor]!;
+    if (row.kind !== 'key') return;
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.setSlot(0);
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD') this.setSlot(1);
+    else if (e.code === 'Delete' || e.code === 'Backspace') {
+      const r = clearKey(keyBindings.get(), row.action, this.slot);
+      if (r.ok) {
+        keyBindings.set(r.bindings);
+        audio.play('select');
+        this.status.setColor('#9ff59f').setText(`${KEY_ACTION_LABELS[row.action]}: tasto ${this.slot + 1} svuotato`);
+      } else this.status.setColor('#ff9f9f').setText(r.reason);
+      this.refresh();
+    }
+  }
+
+  private setSlot(s: 0 | 1): void {
+    if (ROWS[this.cursor]!.kind !== 'key' || this.slot === s) return;
+    this.slot = s;
+    audio.play('select');
+    this.refresh();
   }
 
   private move(delta: number): void {
@@ -88,24 +178,43 @@ export class OptionsScene extends Phaser.Scene {
     if (this.listening) return;
     const row = ROWS[this.cursor]!;
     audio.unlock();
-    if (row.kind === 'back') return this.back();
-    if (row.kind === 'reset') {
-      padBindings.reset();
-      audio.play('select');
-      this.status.setText('Tasti predefiniti ripristinati');
-      return this.refresh();
+    switch (row.kind) {
+      case 'back':
+        return this.back();
+      case 'resetKeys':
+        keyBindings.reset();
+        audio.play('select');
+        this.status.setColor('#9ff59f').setText('Tasti della tastiera predefiniti ripristinati');
+        return this.refresh();
+      case 'resetPad':
+        padBindings.reset();
+        audio.play('select');
+        this.status.setColor('#9ff59f').setText('Tasti del gamepad predefiniti ripristinati');
+        return this.refresh();
+      case 'key':
+        this.listen({ kind: 'key', action: row.action, slot: this.slot }, `Premi un tasto per «${KEY_ACTION_LABELS[row.action]}» (tasto ${this.slot + 1})  —  Esc annulla`);
+        return;
+      case 'pad':
+        if (!this.nav.pad()) {
+          this.status.setColor('#ff9f9f').setText('Collega un gamepad per cambiare i suoi tasti');
+          return;
+        }
+        this.listen({ kind: 'pad', action: row.action }, `Premi un tasto del gamepad per «${ACTION_LABELS[row.action]}»  —  Esc annulla`);
     }
-    if (!this.nav.pad()) {
-      this.status.setColor('#ff9f9f').setText('Collega un gamepad per cambiare i tasti');
-      return;
-    }
-    this.listening = row.action;
-    this.status.setColor('#9ff59f').setText(`Premi un tasto per «${ACTION_LABELS[row.action]}»  (Esc annulla)`);
+  }
+
+  private listen(l: NonNullable<Listening>, message: string): void {
+    this.listening = l;
+    // Phaser can handle the confirming key synchronously, before our window listener sees that
+    // same press: accept keys only from the next frame on.
+    this.armed = false;
+    this.time.delayedCall(0, () => (this.armed = true));
+    this.status.setColor('#9ff59f').setText(message);
     this.listenTimer = this.time.delayedCall(LISTEN_TIMEOUT_MS, () => this.stopListening('Nessun tasto premuto'));
     this.refresh();
   }
 
-  private assign(action: PadAction, button: number): void {
+  private assignPad(action: PadAction, button: number): void {
     if (!isBindable(button)) {
       this.status.setColor('#ff9f9f').setText(`${buttonName(button)} è riservato al movimento: scegli un altro tasto`);
       return;
@@ -115,11 +224,12 @@ export class OptionsScene extends Phaser.Scene {
     this.stopListening(`${ACTION_LABELS[action]} → ${buttonName(button)}`);
   }
 
-  private stopListening(message: string): void {
+  private stopListening(message: string, color = '#9ff59f'): void {
     this.listenTimer?.remove();
     this.listenTimer = undefined;
     this.listening = null;
-    this.status.setColor('#9ff59f').setText(message);
+    this.navCooldownUntil = this.time.now + 150;
+    this.status.setColor(color).setText(message);
     this.refresh();
   }
 
@@ -130,15 +240,23 @@ export class OptionsScene extends Phaser.Scene {
   }
 
   private refresh(): void {
-    const b = padBindings.get();
+    const keys = keyBindings.get();
+    const pad = padBindings.get();
+    const l = this.listening;
     ROWS.forEach((row, i) => {
       const selected = i === this.cursor;
-      const label =
-        row.kind === 'action'
-          ? `${ACTION_LABELS[row.action].padEnd(10)} ${this.listening === row.action ? '…' : describeAction(b, row.action)}`
-          : row.kind === 'reset'
-            ? 'Ripristina predefiniti'
-            : 'Indietro';
+      let label: string;
+      if (row.kind === 'key') {
+        const cell = (s: 0 | 1) => {
+          const name = l?.kind === 'key' && l.action === row.action && l.slot === s ? '…' : keyName(keys[row.action][s]);
+          return (selected && this.slot === s ? `[${name}]` : ` ${name} `).padEnd(12);
+        };
+        label = `${KEY_ACTION_LABELS[row.action].padEnd(11)}${cell(0)}${cell(1)}`;
+      } else if (row.kind === 'pad') {
+        label = `${ACTION_LABELS[row.action].padEnd(11)} ${l?.kind === 'pad' && l.action === row.action ? '…' : describeAction(pad, row.action)}`;
+      } else if (row.kind === 'resetKeys') label = 'Ripristina tastiera';
+      else if (row.kind === 'resetPad') label = 'Ripristina gamepad';
+      else label = 'Indietro';
       this.rowTexts[i]!.setText(`${selected ? '▶ ' : '  '}${label}`).setColor(selected ? '#ffd27f' : '#fff4dc');
     });
   }

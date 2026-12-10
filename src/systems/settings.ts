@@ -1,4 +1,5 @@
 import { breedById, type Breed } from '../core/breeds';
+import { cloneKeyBindings, DEFAULT_KEY_BINDINGS, parseKeyBindings, serializeKeyBindings, type KeyAction, type KeyBindings } from '../core/keyBindings';
 import {
   DEFAULT_PAD_BINDINGS,
   cloneBindings,
@@ -42,5 +43,26 @@ export const catBreed = {
   set(id: string): void {
     breedId = breedById(id).id;
     storage.set(BREED_KEY, breedId);
+  },
+};
+
+const KEYS_KEY = 'gattoMiao.keyBindings';
+let keys: KeyBindings = parseKeyBindings(storage.get(KEYS_KEY));
+
+/** Current keyboard bindings (KeyboardEvent.code per action slot), persisted in localStorage. */
+export const keyBindings = {
+  get(): Readonly<KeyBindings> {
+    return keys;
+  },
+  set(b: KeyBindings): void {
+    keys = cloneKeyBindings(b);
+    storage.set(KEYS_KEY, serializeKeyBindings(keys));
+  },
+  reset(): void {
+    this.set(cloneKeyBindings(DEFAULT_KEY_BINDINGS));
+  },
+  /** True if `code` is one of the keys of `action`. */
+  is(action: KeyAction, code: string): boolean {
+    return keys[action].includes(code);
   },
 };

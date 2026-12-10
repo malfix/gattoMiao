@@ -97,5 +97,10 @@
       "speed": 1.8
     }
   ],
-  "hints": ["Sali sul divano e poi sulla libreria", "Il vuoto è troppo largo per il doppio salto...", "Salta, doppio salto, poi K (o Shift) per lo scatto!", "J: graffia i robot aspirapolvere"]
+  "hints": [
+    "Sali sul divano e poi sulla libreria",
+    "Il vuoto è troppo largo per il doppio salto...",
+    "Salta, doppio salto, poi {dash} per lo scatto!",
+    "{scratch}: graffia i robot aspirapolvere"
+  ]
 }

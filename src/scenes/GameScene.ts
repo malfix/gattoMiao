@@ -36,7 +36,8 @@ import { TerrainRenderer } from '../render/TerrainRenderer';
 import { audio } from '../systems/AudioSystem';
 import { InputSystem } from '../systems/InputSystem';
 import { progressStore } from '../systems/progressStore';
-import { catBreed } from '../systems/settings';
+import { catBreed, keyBindings } from '../systems/settings';
+import { fillKeyHints } from '../core/keyBindings';
 import { formatTime, levelStars, starString } from '../core/progress';
 
 interface GameSceneData {
@@ -167,7 +168,7 @@ export class GameScene extends Phaser.Scene {
     this.setupCamera(level);
     this.scene.launch('Hud');
     this.time.delayedCall(50, () => this.toast(level.name, 'title'));
-    level.hints.forEach((h, i) => this.time.delayedCall(1600 + i * 2800, () => this.toast(h, 'hint')));
+    level.hints.forEach((h, i) => this.time.delayedCall(1600 + i * 2800, () => this.toast(fillKeyHints(h, keyBindings.get()), 'hint')));
     installDebug(this);
   }
 

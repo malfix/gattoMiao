@@ -2,6 +2,7 @@
 // The JSON files are what the game loads; edit maps here and regenerate, or edit the JSON directly
 // (but then do not regenerate, or your edits are overwritten). `npm test` checks every level is beatable.
 // Map rows: one char per cell, digit = column height, '.' = void.
+// Hints may use {move} {up} {down} {left} {right} {jump} {dash} {scratch} {pause}: the game shows the player's keys.
 import { writeFileSync } from 'node:fs';
 
 const parse = (rows) => rows.map((r) => [...r.replace(/\s/g, '')].map((c) => (c === '.' ? 0 : Number(c))));
@@ -36,9 +37,9 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
     checkpoints: [{ x: 11, y: 5 }],
     breakables: [{ x: 6, y: 9, contains: 'fish' }],
     hints: [
-      'WASD / frecce: muoviti',
-      'Spazio: salta — premi di nuovo in aria per il doppio salto',
-      'J: graffia la cassa!',
+      '{move}: muoviti',
+      '{jump}: salta — premi di nuovo in aria per il doppio salto',
+      '{scratch}: graffia la cassa!',
       'Raccogli 3 pesci per aprire la cuccia',
     ],
   });
@@ -84,8 +85,8 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
     hints: [
       'Sali sul divano e poi sulla libreria',
       'Il vuoto è troppo largo per il doppio salto...',
-      'Salta, doppio salto, poi K (o Shift) per lo scatto!',
-      'J: graffia i robot aspirapolvere',
+      'Salta, doppio salto, poi {dash} per lo scatto!',
+      '{scratch}: graffia i robot aspirapolvere',
     ],
   });
 }
@@ -185,7 +186,7 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
     ],
     hints: [
       'I cuscini fanno rimbalzare: saltaci sopra!',
-      'Tieni premuto Spazio sul cuscino, poi doppio salto: arrivi in cima all\'armadio',
+      'Tieni premuto {jump} sul cuscino, poi doppio salto: arrivi in cima all\'armadio',
     ],
   });
 }

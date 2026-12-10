@@ -1,34 +1,49 @@
 import Phaser from 'phaser';
 import type { CatInput } from '../core/cat';
-import { padBindings } from './settings';
+import { actionOfKey, type KeyAction } from '../core/keyBindings';
+import { keyBindings, padBindings } from './settings';
 
 const DEADZONE = 0.25;
 
 type Action = 'jump' | 'dash' | 'scratch';
+const EDGE_ACTIONS: readonly Action[] = ['jump', 'dash', 'scratch'];
 
 /**
- * Keyboard + gamepad → abstract actions.
+ * Keyboard + gamepad → abstract actions, using the remappable bindings.
+ * Keys are tracked by KeyboardEvent.code with window listeners (not Phaser keys), so releases are
+ * seen even while the game scene is paused and nothing stays stuck after a pause.
  * Edge-triggered actions ("pressed") are latched until consumed by the next physics step,
  * so a quick tap between two steps is never lost.
  */
 export class InputSystem {
-  private keys: Record<string, Phaser.Input.Keyboard.Key>;
+  /** Codes of the keys currently held. */
+  private held = new Set<string>();
   private latched: Record<Action, boolean> = { jump: false, dash: false, scratch: false };
   private prevPad: Record<Action, boolean> = { jump: false, dash: false, scratch: false };
 
   constructor(private scene: Phaser.Scene) {
-    const kb = scene.input.keyboard!;
-    this.keys = kb.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,SPACE,J,K,SHIFT') as Record<string, Phaser.Input.Keyboard.Key>;
-    kb.addCapture('SPACE,UP,DOWN,LEFT,RIGHT');
-    const latch = (key: string, a: Action) => this.keys[key]!.on('down', () => (this.latched[a] = true));
-    latch('SPACE', 'jump');
-    latch('K', 'dash');
-    latch('SHIFT', 'dash');
-    latch('J', 'scratch');
-    // Key objects outlive a scene restart; drop our listeners so they do not pile up.
+    const onDown = (e: KeyboardEvent) => {
+      const action = actionOfKey(keyBindings.get(), e.code);
+      if (!action) return;
+      // Bound keys must not scroll the page or trigger browser shortcuts.
+      if (action !== 'pause') e.preventDefault();
+      this.held.add(e.code);
+      if (!e.repeat && (EDGE_ACTIONS as readonly string[]).includes(action)) this.latched[action as Action] = true;
+    };
+    const onUp = (e: KeyboardEvent) => this.held.delete(e.code);
+    const onBlur = () => this.held.clear();
+    window.addEventListener('keydown', onDown);
+    window.addEventListener('keyup', onUp);
+    window.addEventListener('blur', onBlur);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      for (const k of Object.values(this.keys)) k.removeAllListeners();
+      window.removeEventListener('keydown', onDown);
+      window.removeEventListener('keyup', onUp);
+      window.removeEventListener('blur', onBlur);
     });
+  }
+
+  private isHeld(action: KeyAction): boolean {
+    return keyBindings.get()[action].some((c) => c !== null && this.held.has(c));
   }
 
   private pad(): Phaser.Input.Gamepad.Gamepad | undefined {
@@ -45,7 +60,7 @@ export class InputSystem {
       dash: padBindings.isDown(pad, 'dash'),
       scratch: padBindings.isDown(pad, 'scratch'),
     };
-    for (const k of Object.keys(now) as Action[]) {
+    for (const k of EDGE_ACTIONS) {
       if (now[k] && !this.prevPad[k]) this.latched[k] = true;
     }
     this.prevPad = now;
@@ -53,10 +68,9 @@ export class InputSystem {
 
   /** Current input for one physics step; consumes latched presses. */
   read(): CatInput {
-    const k = this.keys;
-    let mx = (k.D!.isDown || k.RIGHT!.isDown ? 1 : 0) - (k.A!.isDown || k.LEFT!.isDown ? 1 : 0);
-    let my = (k.S!.isDown || k.DOWN!.isDown ? 1 : 0) - (k.W!.isDown || k.UP!.isDown ? 1 : 0);
-    let jumpHeld = k.SPACE!.isDown;
+    let mx = (this.isHeld('right') ? 1 : 0) - (this.isHeld('left') ? 1 : 0);
+    let my = (this.isHeld('down') ? 1 : 0) - (this.isHeld('up') ? 1 : 0);
+    let jumpHeld = this.isHeld('jump');
 
     const pad = this.pad();
     if (pad) {

@@ -65,5 +65,10 @@
       "contains": "fish"
     }
   ],
-  "hints": ["WASD / frecce: muoviti", "Spazio: salta — premi di nuovo in aria per il doppio salto", "J: graffia la cassa!", "Raccogli 3 pesci per aprire la cuccia"]
+  "hints": [
+    "{move}: muoviti",
+    "{jump}: salta — premi di nuovo in aria per il doppio salto",
+    "{scratch}: graffia la cassa!",
+    "Raccogli 3 pesci per aprire la cuccia"
+  ]
 }
