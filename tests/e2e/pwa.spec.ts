@@ -4,7 +4,7 @@ test('manifest and icons are served', async ({ page, request }) => {
   await page.goto('/');
   const href = await page.locator('link[rel="manifest"]').getAttribute('href');
   const manifest = await (await request.get(href!)).json();
-  expect(manifest).toMatchObject({ name: 'gattoMiao', display: 'fullscreen', orientation: 'landscape', start_url: './' });
+  expect(manifest).toMatchObject({ name: 'gattoMiao', display: 'standalone', orientation: 'landscape', start_url: './' });
   for (const icon of manifest.icons as { src: string }[]) expect((await request.get(icon.src)).status(), icon.src).toBe(200);
 });
 

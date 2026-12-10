@@ -27,8 +27,8 @@ export const touchInput = {
 };
 
 /** Likely a touch-first device (phone/tablet): show the controls before the first touch. */
-export const isTouchDevice = (): boolean =>
-  typeof window !== 'undefined' && navigator.maxTouchPoints > 0 && window.matchMedia?.('(pointer: coarse)').matches === true;
+// Coarse primary pointer only: Safari can report maxTouchPoints = 0 while still being a touch device.
+export const isTouchDevice = (): boolean => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true;
 
 /** Button names used in hints while playing with touch, in the current language. */
 export const touchLabels = (): Record<string, string> => {
