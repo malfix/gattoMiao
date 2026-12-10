@@ -42,6 +42,45 @@ const IDLE_FRAME_TIME = 0.55;
 const BLINK_PERIOD = 3.3;
 const BLINK_TIME = 0.13;
 
+/**
+ * Drawn views of the cat. The other three of the eight screen directions are mirror images:
+ * side ↔ facing left, front34 ↔ down-left, back34 ↔ up-left.
+ */
+export type CatViewName = 'side' | 'front34' | 'front' | 'back34' | 'back';
+export const CAT_VIEWS: readonly CatViewName[] = ['side', 'front34', 'front', 'back34', 'back'];
+
+export interface ViewChoice {
+  view: CatViewName;
+  /** Mirror horizontally (the drawings face right). */
+  flip: boolean;
+}
+
+/** Screen octants clockwise from "right" (screen y grows downwards). */
+const OCTANTS: ViewChoice[] = [
+  { view: 'side', flip: false }, // →
+  { view: 'front34', flip: false }, // ↘
+  { view: 'front', flip: false }, // ↓
+  { view: 'front34', flip: true }, // ↙
+  { view: 'side', flip: true }, // ←
+  { view: 'back34', flip: true }, // ↖
+  { view: 'back', flip: false }, // ↑
+  { view: 'back34', flip: false }, // ↗
+];
+
+/**
+ * Which drawing shows a world-space facing direction. The facing is projected to the screen
+ * (iso 2:1: x - y across, (x + y) / 2 down) and snapped to the nearest of eight directions,
+ * so the 8 movement directions of the controls map one-to-one onto the drawings.
+ */
+export function viewFor(facingX: number, facingY: number): ViewChoice {
+  const sx = facingX - facingY;
+  const sy = (facingX + facingY) / 2;
+  if (Math.abs(sx) < 1e-9 && Math.abs(sy) < 1e-9) return OCTANTS[0]!;
+  const a = Math.atan2(sy, sx);
+  const i = ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
+  return OCTANTS[i]!;
+}
+
 export function choosePose(s: PoseInput): Pose {
   if (s.scratching) return { name: 'scratch', frame: 0 };
   if (s.dashing) return { name: 'dash', frame: 0 };

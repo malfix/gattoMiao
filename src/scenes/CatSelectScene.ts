@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { BREEDS } from '../core/breeds';
-import type { PoseName } from '../core/catPose';
-import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catHeadKey, catTextureKey, ensureCatTextures } from '../render/catArt';
+import type { CatViewName, PoseName } from '../core/catPose';
+import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catHeadKey, catTextureKey, ensureCatHead, ensureCatTextures } from '../render/catArt';
 import { TEX } from '../render/placeholders';
 import { audio } from '../systems/AudioSystem';
 import { catBreed } from '../systems/settings';
@@ -13,22 +13,45 @@ const PREVIEW_SCALE = 4;
 /** Preview frame time, ms. */
 const FRAME_MS = 110;
 
-/** Preview loop: [pose, frame, how many preview frames to hold]. */
-const SHOWREEL: [PoseName, number, number][] = [
-  ['idle', 0, 6],
-  ['idle', 1, 6],
-  ['blink', 0, 1],
-  ['idle', 0, 4],
-  ...[0, 1, 2].flatMap((): [PoseName, number, number][] => [0, 1, 2, 3].map((f): [PoseName, number, number] => ['run', f, 1])),
-  ['jump', 0, 3],
-  ['fall', 0, 3],
-  ['idle', 0, 4],
-  ['scratch', 0, 3],
-  ['idle', 0, 4],
-  ['dash', 0, 3],
-  ['idle', 1, 4],
+interface ReelFrame {
+  pose: PoseName;
+  frame: number;
+  view: CatViewName;
+  flip: boolean;
+}
+
+/** The 8 screen directions clockwise from "right", as drawn view + mirror. */
+const TURNTABLE: [CatViewName, boolean][] = [
+  ['side', false],
+  ['front34', false],
+  ['front', false],
+  ['front34', true],
+  ['side', true],
+  ['back34', true],
+  ['back', false],
+  ['back34', false],
 ];
-const REEL = SHOWREEL.flatMap(([p, f, n]) => Array.from({ length: n }, () => [p, f] as const));
+
+/** Preview loop: idle and moves from the side, then a run turning through all 8 directions. */
+const REEL: ReelFrame[] = [
+  ...([
+    ['idle', 0, 6],
+    ['idle', 1, 6],
+    ['blink', 0, 1],
+    ['idle', 0, 4],
+    ['jump', 0, 3],
+    ['fall', 0, 3],
+    ['idle', 0, 3],
+    ['scratch', 0, 3],
+    ['idle', 0, 3],
+    ['dash', 0, 3],
+  ] as [PoseName, number, number][]).flatMap(([pose, frame, n]) =>
+    Array.from({ length: n }, (): ReelFrame => ({ pose, frame, view: 'side', flip: false })),
+  ),
+  ...TURNTABLE.flatMap(([view, flip]) =>
+    [0, 1, 2, 3, 0, 1, 2, 3].map((frame): ReelFrame => ({ pose: 'run', frame, view, flip })),
+  ),
+];
 
 /** Breed picker. Opened from the main menu (G). Enter / A saves, Esc / B goes back unchanged. */
 export class CatSelectScene extends Phaser.Scene {
@@ -51,7 +74,8 @@ export class CatSelectScene extends Phaser.Scene {
     this.reelIndex = 0;
     const saved = catBreed.get().id;
     this.cursor = Math.max(0, BREEDS.findIndex((b) => b.id === saved));
-    for (const b of BREEDS) ensureCatTextures(this, b.id);
+    for (const b of BREEDS) ensureCatHead(this, b.id);
+    ensureCatTextures(this, BREEDS[this.cursor]!.id);
 
     this.add
       .text(width / 2, height * 0.09, 'Scegli il gatto', { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
@@ -103,6 +127,7 @@ export class CatSelectScene extends Phaser.Scene {
     if (this.leaving || i === this.cursor) return;
     this.cursor = i;
     this.reelIndex = 0;
+    ensureCatTextures(this, BREEDS[i]!.id);
     audio.play('select');
     this.refresh();
     // Little hop so the change is noticed.
@@ -130,9 +155,9 @@ export class CatSelectScene extends Phaser.Scene {
   }
 
   private tick(): void {
-    const [pose, frame] = REEL[this.reelIndex % REEL.length]!;
+    const r = REEL[this.reelIndex % REEL.length]!;
     this.reelIndex++;
-    this.preview.setTexture(catTextureKey(BREEDS[this.cursor]!.id, pose, frame));
+    this.preview.setTexture(catTextureKey(BREEDS[this.cursor]!.id, r.pose, r.frame, r.view)).setFlipX(r.flip);
   }
 
   private refresh(): void {

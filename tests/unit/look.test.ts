@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BREEDS, DEFAULT_BREED_ID, breedById } from '../../src/core/breeds';
-import { choosePose, POSE_FRAMES, RUN_STRIDE, type PoseInput } from '../../src/core/catPose';
+import { choosePose, POSE_FRAMES, RUN_STRIDE, viewFor, type PoseInput } from '../../src/core/catPose';
+import { inputToWorld } from '../../src/core/iso';
 import { isOccluded } from '../../src/core/occlusion';
 
 describe('breeds', () => {
@@ -49,6 +50,30 @@ describe('choosePose', () => {
       const p = choosePose({ ...base, time: t, speed: t % 2, runDistance: t * 3 });
       expect(p.frame).toBeLessThan(POSE_FRAMES[p.name]);
     }
+  });
+});
+
+describe('viewFor', () => {
+  // Screen input directions (what the player presses) → expected drawing.
+  const cases: [string, number, number, string, boolean][] = [
+    ['right', 1, 0, 'side', false],
+    ['down-right', 1, 1, 'front34', false],
+    ['down', 0, 1, 'front', false],
+    ['down-left', -1, 1, 'front34', true],
+    ['left', -1, 0, 'side', true],
+    ['up-left', -1, -1, 'back34', true],
+    ['up', 0, -1, 'back', false],
+    ['up-right', 1, -1, 'back34', false],
+  ];
+  for (const [name, ix, iy, view, flip] of cases)
+    it(`pressing ${name} shows ${view}${flip ? ' (mirrored)' : ''}`, () => {
+      const l = Math.hypot(ix, iy);
+      const w = inputToWorld(ix / l, iy / l);
+      expect(viewFor(w.x, w.y)).toEqual({ view, flip });
+    });
+
+  it('is stable for a zero vector', () => {
+    expect(viewFor(0, 0).view).toBe('side');
   });
 });
 

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { Breed } from '../core/breeds';
 import { isDashing, type Cat } from '../core/cat';
-import { choosePose, type Pose } from '../core/catPose';
+import { choosePose, viewFor, type Pose } from '../core/catPose';
 import { entityDepth } from '../core/depth';
 import { worldToScreen } from '../core/iso';
 import { isOccluded } from '../core/occlusion';
@@ -115,15 +115,13 @@ export class CatView {
     // A paw hits the ground on run frames 0 and 2: small puff.
     if (this.pose.name === 'run' && this.pose.frame % 2 === 0 && (prevPose.name !== 'run' || prevPose.frame !== this.pose.frame))
       dust(this.scene, b.x - cat.facingX * 0.15, b.y - cat.facingY * 0.15, b.z, entityDepth(b.x, b.y, b.z, b.r, 4), 0.05);
-    const key = catTextureKey(this.breed.id, this.pose.name, this.pose.frame);
+    // One of 8 screen directions: 5 drawn views, 3 of them mirrored.
+    const dir = viewFor(cat.facingX, cat.facingY);
+    const key = catTextureKey(this.breed.id, this.pose.name, this.pose.frame, dir.view);
 
     const p = worldToScreen(b.x, b.y, b.z);
     const depth = entityDepth(b.x, b.y, b.z, b.r);
-    this.sprite.setTexture(key).setPosition(p.x, p.y + 2).setDepth(depth).setAlpha(this.alpha);
-
-    // Face left/right by the screen-space x of the facing direction; keep last when ~vertical.
-    const sdx = cat.facingX - cat.facingY;
-    if (Math.abs(sdx) > 0.2) this.sprite.setFlipX(sdx < 0);
+    this.sprite.setTexture(key).setFlipX(dir.flip).setPosition(p.x, p.y + 2).setDepth(depth).setAlpha(this.alpha);
 
     // Stretch when rising fast, squash when falling, squash hard on landing.
     let sx = 1;
