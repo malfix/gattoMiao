@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { breedBlurb, breedName, t } from '../core/i18n';
 import { BREEDS } from '../core/breeds';
 import type { CatViewName, PoseName } from '../core/catPose';
 import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catHeadKey, catTextureKey, ensureCatHead, ensureCatTextures } from '../render/catArt';
@@ -79,7 +80,7 @@ export class CatSelectScene extends Phaser.Scene {
     ensureCatTextures(this, BREEDS[this.cursor]!.id);
 
     this.add
-      .text(width / 2, height * 0.09, 'Scegli il gatto', { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
+      .text(width / 2, height * 0.09, t('cats.title'), { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
       .setOrigin(0.5);
 
     const top = height * 0.2;
@@ -106,7 +107,7 @@ export class CatSelectScene extends Phaser.Scene {
       .text(px, height * 0.77, '', { ...TEXT, fontSize: '17px', color: '#cfc4dc', align: 'center', wordWrap: { width: width * 0.48 } })
       .setOrigin(0.5, 0);
     this.add
-      .text(width / 2, height * 0.95, 'Su/giù: scegli   Invio / A: conferma   Esc / B: indietro', { ...TEXT, fontSize: '14px', color: '#a89cb8' })
+      .text(width / 2, height * 0.95, t('cats.help'), { ...TEXT, fontSize: '14px', color: '#a89cb8' })
       .setOrigin(0.5);
 
     this.time.addEvent({ delay: FRAME_MS, loop: true, callback: () => this.tick() });
@@ -164,14 +165,14 @@ export class CatSelectScene extends Phaser.Scene {
 
   private refresh(): void {
     const saved = catBreed.get().id;
-    this.rows.forEach((t, i) => {
+    this.rows.forEach((row, i) => {
       const b = BREEDS[i]!;
       const selected = i === this.cursor;
-      t.setText(`${selected ? '▶ ' : '  '}${b.name}${b.id === saved ? '  ✓' : ''}`).setColor(selected ? '#ffd27f' : '#fff4dc');
+      row.setText(`${selected ? '▶ ' : '  '}${breedName(b)}${b.id === saved ? '  ✓' : ''}`).setColor(selected ? '#ffd27f' : '#fff4dc');
     });
     const b = BREEDS[this.cursor]!;
-    this.nameText.setText(b.name);
-    this.blurbText.setText(b.blurb);
+    this.nameText.setText(breedName(b));
+    this.blurbText.setText(breedBlurb(b));
     this.preview.setScale(this.previewScale());
     this.tick();
   }

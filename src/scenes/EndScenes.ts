@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { newRun, type RunState } from '../core/rules';
 import { audio } from '../systems/AudioSystem';
+import { t } from '../core/i18n';
 
 const TITLE = { fontFamily: 'monospace', fontSize: '56px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 };
 const BODY = { fontFamily: 'monospace', fontSize: '22px', color: '#fff4dc' };
@@ -44,15 +45,20 @@ abstract class EndScene extends Phaser.Scene {
       this.input.on('pointerdown', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => (over.includes(menuButton) ? menu() : go()));
     });
     const menuButton = this.add
-      .text(width / 2, height * 0.88, '[ Menu ]', { ...BODY, color: '#cfc4dc' })
+      .text(width / 2, height * 0.88, t('end.menu'), { ...BODY, color: '#cfc4dc' })
       .setOrigin(0.5)
       .setInteractive({ useHandCursor: true });
   }
 }
 
 export class GameOverScene extends EndScene {
-  protected title = 'Game Over';
-  protected prompt = 'Invio: ricomincia   Esc: menu';
+  // Getters, not fields: the language can change while the game runs.
+  protected get title() {
+    return t('end.gameOver');
+  }
+  protected get prompt() {
+    return t('end.gameOverPrompt');
+  }
   constructor() {
     super('GameOver');
   }
@@ -63,13 +69,17 @@ export class GameOverScene extends EndScene {
     this.scene.start('Game', { levelKey: run.startLevel });
   }
   protected lines(): string[] {
-    return ['Il gatto ha finito le sue 7 vite.'];
+    return [t('end.gameOverText')];
   }
 }
 
 export class WinScene extends EndScene {
-  protected title = 'Hai vinto!';
-  protected prompt = 'Premi Invio per tornare al menu';
+  protected get title() {
+    return t('end.win');
+  }
+  protected get prompt() {
+    return t('end.winPrompt');
+  }
   constructor() {
     super('Win');
   }
@@ -81,6 +91,6 @@ export class WinScene extends EndScene {
     this.scene.start('Menu');
   }
   protected lines(run: RunState | undefined): string[] {
-    return ['Il gatto è a casa, nella sua cuccia.', `Pesci raccolti: ${run?.totalFish ?? 0}   Vite rimaste: ${run?.lives ?? 0}`];
+    return [t('end.winText'), t('end.winStats', { fish: run?.totalFish ?? 0, lives: run?.lives ?? 0 })];
   }
 }

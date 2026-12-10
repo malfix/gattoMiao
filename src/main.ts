@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import type { Voice } from './core/music';
 import { renderMusic } from './systems/AudioSystem';
+import { applyDocumentLanguage } from './systems/documentLanguage';
+import './systems/settings'; // applies the saved / browser language before any scene runs
 import { BootScene } from './scenes/BootScene';
 import { GameOverScene, WinScene } from './scenes/EndScenes';
 import { GameScene } from './scenes/GameScene';
@@ -10,6 +12,8 @@ import { LevelSelectScene } from './scenes/LevelSelectScene';
 import { MenuScene } from './scenes/MenuScene';
 import { OptionsScene } from './scenes/OptionsScene';
 import { CatSelectScene } from './scenes/CatSelectScene';
+
+applyDocumentLanguage();
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

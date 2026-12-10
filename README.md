@@ -6,6 +6,10 @@ Platform 3D in vista isometrica (Phaser 3 + TypeScript). Un gatto attraversa la 
 
 Ogni push su `main` ripubblica il gioco su GitHub Pages (`.github/workflows/deploy.yml`: test unitari, build, deploy).
 
+## Lingue
+
+Italiano e inglese: al primo avvio segue la lingua del browser, poi si cambia dal menu (**Lingua / Language**, salvata in `localStorage`, chiave `gattoMiao.lang`). I testi sono in `src/core/i18n.ts`; i nomi e i suggerimenti dei livelli in italiano stanno nei file dei livelli, quelli inglesi in `LEVELS_EN`. `npm test` controlla che le due lingue abbiano le stesse chiavi e gli stessi segnaposto.
+
 ## Telefono, tablet, offline
 
 - **Touch**: su telefoni e tablet compaiono una levetta (metà sinistra dello schermo) e i pulsanti SALTO, SCATTO, GRAFFIO e ❚❚. Si gioca in orizzontale.

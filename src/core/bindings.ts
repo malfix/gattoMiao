@@ -3,16 +3,14 @@
  * Each action owns one or more buttons; a button belongs to at most one action.
  */
 
+import { t } from './i18n';
+
 export const PAD_ACTIONS = ['jump', 'dash', 'scratch', 'pause'] as const;
 export type PadAction = (typeof PAD_ACTIONS)[number];
 export type PadBindings = Record<PadAction, number[]>;
 
-export const ACTION_LABELS: Record<PadAction, string> = {
-  jump: 'Salto',
-  dash: 'Scatto',
-  scratch: 'Graffio',
-  pause: 'Pausa',
-};
+/** Action name in the current language. */
+export const padActionLabel = (a: PadAction): string => t(`action.${a}`);
 
 /** Xbox labels for the standard mapping. */
 export const BUTTON_NAMES: Record<number, string> = {
@@ -28,10 +26,6 @@ export const BUTTON_NAMES: Record<number, string> = {
   9: 'Menu',
   10: 'L3',
   11: 'R3',
-  12: 'D-pad su',
-  13: 'D-pad giù',
-  14: 'D-pad sx',
-  15: 'D-pad dx',
   16: 'Xbox',
 };
 
@@ -53,7 +47,10 @@ export const cloneBindings = (b: Readonly<PadBindings>): PadBindings => ({
   pause: [...b.pause],
 });
 
-export const buttonName = (index: number): string => BUTTON_NAMES[index] ?? `Tasto ${index}`;
+const DPAD = { 12: 'pad.up', 13: 'pad.down', 14: 'pad.left', 15: 'pad.right' } as const;
+
+export const buttonName = (index: number): string =>
+  index in DPAD ? t(DPAD[index as keyof typeof DPAD]) : (BUTTON_NAMES[index] ?? t('pad.button', { n: index }));
 
 export const describeAction = (b: Readonly<PadBindings>, action: PadAction): string =>
   b[action].map(buttonName).join(' / ');

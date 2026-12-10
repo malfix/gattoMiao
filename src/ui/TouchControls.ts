@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { t } from '../core/i18n';
 import { isTouchDevice, touchInput } from '../systems/touchInput';
 
 /** Stick travel in px for full speed. */
@@ -43,9 +44,9 @@ export class TouchControls {
     scene.input.addPointer(3); // up to 4 simultaneous touches
     this.stickBase = scene.add.circle(0, 0, STICK_RADIUS, 0xffffff, 0.12).setStrokeStyle(3, 0xffffff, 0.35).setDepth(DEPTH).setVisible(false);
     this.stickKnob = scene.add.circle(0, 0, 28, 0xffffff, 0.45).setDepth(DEPTH).setVisible(false);
-    this.addButton('jump', w - 88, h - 88, 50, 'SALTO');
-    this.addButton('dash', w - 200, h - 62, 38, 'SCATTO');
-    this.addButton('scratch', w - 126, h - 196, 38, 'GRAFFIO');
+    this.addButton('jump', w - 88, h - 88, 50, t('touch.jump'));
+    this.addButton('dash', w - 200, h - 62, 38, t('touch.dash'));
+    this.addButton('scratch', w - 126, h - 196, 38, t('touch.scratch'));
     this.addButton('pause', w - 40, 70, 24, '❚❚');
 
     scene.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.down(p));

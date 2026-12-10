@@ -7,6 +7,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     ...devices['Desktop Chrome'],
+    // Most assertions read Italian UI text; i18n.spec.ts switches to English explicitly.
+    locale: 'it-IT',
   },
   webServer: {
     command: 'npm run build && npm run preview',

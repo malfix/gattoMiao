@@ -4,21 +4,15 @@
  * A key belongs to at most one slot, and every action always keeps at least one key.
  */
 
+import { t } from './i18n';
+
 export const KEY_ACTIONS = ['up', 'down', 'left', 'right', 'jump', 'dash', 'scratch', 'pause'] as const;
 export type KeyAction = (typeof KEY_ACTIONS)[number];
 export type KeySlots = [string | null, string | null];
 export type KeyBindings = Record<KeyAction, KeySlots>;
 
-export const KEY_ACTION_LABELS: Record<KeyAction, string> = {
-  up: 'Su',
-  down: 'Giù',
-  left: 'Sinistra',
-  right: 'Destra',
-  jump: 'Salto',
-  dash: 'Scatto',
-  scratch: 'Graffio',
-  pause: 'Pausa',
-};
+/** Action name in the current language. */
+export const keyActionLabel = (a: KeyAction): string => t(`action.${a}`);
 
 export const DEFAULT_KEY_BINDINGS: Readonly<KeyBindings> = Object.freeze({
   up: ['KeyW', 'ArrowUp'],
@@ -42,22 +36,16 @@ export const isBindableKey = (code: string): boolean => typeof code === 'string'
 export const cloneKeyBindings = (b: Readonly<KeyBindings>): KeyBindings =>
   Object.fromEntries(KEY_ACTIONS.map((a) => [a, [...b[a]] as KeySlots])) as KeyBindings;
 
+/** Keys whose name depends on the language (see core/i18n.ts). */
+const TRANSLATED = ['Space', 'Enter', 'ShiftLeft', 'ShiftRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'CapsLock'] as const;
+
 const NAMED: Record<string, string> = {
-  Space: 'Spazio',
-  Enter: 'Invio',
   Escape: 'Esc',
   Backspace: 'Backspace',
-  ShiftLeft: 'Shift sx',
-  ShiftRight: 'Shift dx',
-  ControlLeft: 'Ctrl sx',
-  ControlRight: 'Ctrl dx',
-  AltLeft: 'Alt sx',
-  AltRight: 'Alt dx',
   ArrowUp: '↑',
   ArrowDown: '↓',
   ArrowLeft: '←',
   ArrowRight: '→',
-  CapsLock: 'Bloc Maiusc',
   Comma: ',',
   Period: '.',
   Slash: '/',
@@ -74,6 +62,7 @@ const NAMED: Record<string, string> = {
 /** Short label for a KeyboardEvent.code. */
 export function keyName(code: string | null): string {
   if (!code) return '—';
+  if ((TRANSLATED as readonly string[]).includes(code)) return t(`key.${code as (typeof TRANSLATED)[number]}`);
   if (NAMED[code]) return NAMED[code]!;
   if (/^Key[A-Z]$/.test(code)) return code.slice(3);
   if (/^Digit\d$/.test(code)) return code.slice(5);
@@ -101,7 +90,7 @@ export type RebindResult = { ok: true; bindings: KeyBindings } | { ok: false; re
  * had in that slot (a swap); refused when that would leave some action with no key at all.
  */
 export function rebindKey(b: Readonly<KeyBindings>, action: KeyAction, slot: 0 | 1, code: string): RebindResult {
-  if (!isBindableKey(code)) return { ok: false, reason: `${keyName(code)} non si può assegnare` };
+  if (!isBindableKey(code)) return { ok: false, reason: t('controls.notBindable', { key: keyName(code) }) };
   const out = cloneKeyBindings(b);
   const previous = out[action][slot];
   for (const a of KEY_ACTIONS)
@@ -110,7 +99,7 @@ export function rebindKey(b: Readonly<KeyBindings>, action: KeyAction, slot: 0 |
   // Same key in both slots of one action (swap within the action) is fine as a single key.
   if (out[action][0] === out[action][1]) out[action][1 - slot] = null;
   const empty = KEY_ACTIONS.find((a) => out[a][0] === null && out[a][1] === null);
-  if (empty) return { ok: false, reason: `${keyName(code)} è l'unico tasto di «${KEY_ACTION_LABELS[empty]}»` };
+  if (empty) return { ok: false, reason: t('controls.onlyKey', { key: keyName(code), action: keyActionLabel(empty) }) };
   return { ok: true, bindings: out };
 }
 
@@ -119,7 +108,7 @@ export function clearKey(b: Readonly<KeyBindings>, action: KeyAction, slot: 0 | 
   const out = cloneKeyBindings(b);
   out[action][slot] = null;
   if (out[action][0] === null && out[action][1] === null)
-    return { ok: false, reason: `«${KEY_ACTION_LABELS[action]}» deve avere almeno un tasto` };
+    return { ok: false, reason: t('controls.needOneKey', { action: keyActionLabel(action) }) };
   return { ok: true, bindings: out };
 }
 

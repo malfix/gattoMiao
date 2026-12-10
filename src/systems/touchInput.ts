@@ -1,3 +1,5 @@
+import { t } from '../core/i18n';
+
 /**
  * State of the on-screen touch controls (written by ui/TouchControls, read by InputSystem).
  * Edge-triggered presses are latched until the next physics step consumes them.
@@ -28,15 +30,18 @@ export const touchInput = {
 export const isTouchDevice = (): boolean =>
   typeof window !== 'undefined' && navigator.maxTouchPoints > 0 && window.matchMedia?.('(pointer: coarse)').matches === true;
 
-/** Button names used in hints while playing with touch. */
-export const TOUCH_LABELS: Record<string, string> = {
-  move: 'la levetta a sinistra',
-  up: 'la levetta',
-  down: 'la levetta',
-  left: 'la levetta',
-  right: 'la levetta',
-  jump: 'il pulsante SALTO',
-  dash: 'il pulsante SCATTO',
-  scratch: 'il pulsante GRAFFIO',
-  pause: 'il pulsante ❚❚',
+/** Button names used in hints while playing with touch, in the current language. */
+export const touchLabels = (): Record<string, string> => {
+  const stick = t('touch.hint.stick');
+  return {
+    move: t('touch.hint.move'),
+    up: stick,
+    down: stick,
+    left: stick,
+    right: stick,
+    jump: t('touch.hint.jump'),
+    dash: t('touch.hint.dash'),
+    scratch: t('touch.hint.scratch'),
+    pause: t('touch.hint.pause'),
+  };
 };

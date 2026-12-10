@@ -5,7 +5,9 @@ import { newRun } from '../core/rules';
 import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } from '../render/catArt';
 import { audio } from '../systems/AudioSystem';
 import { progressStore } from '../systems/progressStore';
-import { catBreed, keyBindings, padBindings } from '../systems/settings';
+import { catBreed, keyBindings, language, padBindings } from '../systems/settings';
+import { breedName, t } from '../core/i18n';
+import { applyDocumentLanguage } from '../systems/documentLanguage';
 import { describeKeys, describeMove } from '../core/keyBindings';
 import { MenuNav } from './menuNav';
 
@@ -63,14 +65,15 @@ export class MenuScene extends Phaser.Scene {
 
     const done = Object.keys(progressStore.get().levels).filter((k) => (LEVELS as readonly string[]).includes(k)).length;
     this.items = [
-      { label: 'Nuova partita', run: () => this.startGame() },
-      { label: `Seleziona livello  (${done}/${LEVELS.length})`, run: () => this.go('LevelSelect') },
-      { label: `Scegli il gatto  (${breed.name})`, run: () => this.go('CatSelect') },
-      { label: 'Comandi (tastiera e gamepad)', run: () => this.go('Options') },
+      { label: t('menu.newGame'), run: () => this.startGame() },
+      { label: t('menu.levels', { done, total: LEVELS.length }), run: () => this.go('LevelSelect') },
+      { label: t('menu.cat', { breed: breedName(breed) }), run: () => this.go('CatSelect') },
+      { label: t('menu.controls'), run: () => this.go('Options') },
+      { label: t('menu.language'), run: () => this.toggleLanguage() },
     ];
     this.itemTexts = this.items.map((_, i) =>
       this.add
-        .text(width / 2, height * 0.5 + i * 36, '', { ...TEXT, fontSize: '26px' })
+        .text(width / 2, height * 0.47 + i * 32, '', { ...TEXT, fontSize: '24px' })
         .setOrigin(0.5)
         .setInteractive({ useHandCursor: true })
         .on('pointerover', () => this.select(i))
@@ -80,11 +83,11 @@ export class MenuScene extends Phaser.Scene {
     const k = keyBindings.get();
     const col = (keys: string, what: string, w: number) => `${keys.padEnd(Math.max(w, keys.length + 2))}${what}`;
     const controls = [
-      `${col(describeMove(k), 'muoviti', 18)}   ${col(describeKeys(k, 'jump'), 'salta (2× doppio salto)', 10)}`,
-      `${col(describeKeys(k, 'dash'), 'scatto', 18)}   ${col(describeKeys(k, 'scratch'), 'graffio', 10)}`,
-      `${col(describeKeys(k, 'pause'), 'pausa', 18)}   ${col('M', 'audio on/off', 10)}`,
+      `${col(describeMove(k), t('menu.move'), 18)}   ${col(describeKeys(k, 'jump'), t('menu.jump'), 10)}`,
+      `${col(describeKeys(k, 'dash'), t('menu.dash'), 18)}   ${col(describeKeys(k, 'scratch'), t('menu.scratch'), 10)}`,
+      `${col(describeKeys(k, 'pause'), t('menu.pause'), 18)}   ${col('M', t('menu.audio'), 10)}`,
       this.padLine(),
-      'Menu: L livelli, G gatto, O / Y comandi',
+      t('menu.shortcuts'),
     ];
     this.add
       .text(width / 2, height * 0.85, controls.join('\n'), { ...TEXT, fontSize: '14px', lineSpacing: 3, color: '#cfc4dc' })
@@ -143,17 +146,29 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private refresh(): void {
-    this.itemTexts.forEach((t, i) => {
+    this.itemTexts.forEach((text, i) => {
       const selected = i === this.cursor;
-      t.setText(selected ? `▶ ${this.items[i]!.label} ◀` : this.items[i]!.label).setColor(selected ? '#ffd27f' : '#fff4dc');
+      text.setText(selected ? `▶ ${this.items[i]!.label} ◀` : this.items[i]!.label).setColor(selected ? '#ffd27f' : '#fff4dc');
     });
   }
 
   private padLine(): string {
     const b = padBindings.get();
-    return (
-      `Gamepad: stick, ${describeAction(b, 'jump')} salto, ${describeAction(b, 'dash')} scatto, ` +
-      `${describeAction(b, 'scratch')} graffio, ${describeAction(b, 'pause')} pausa`
-    );
+    return t('menu.pad', {
+      jump: describeAction(b, 'jump'),
+      dash: describeAction(b, 'dash'),
+      scratch: describeAction(b, 'scratch'),
+      pause: describeAction(b, 'pause'),
+    });
+  }
+
+  /** Switches Italian ↔ English and redraws the menu. */
+  private toggleLanguage(): void {
+    if (this.leaving) return;
+    audio.unlock();
+    audio.play('select');
+    language.set(language.get() === 'it' ? 'en' : 'it');
+    applyDocumentLanguage();
+    this.scene.restart();
   }
 }
