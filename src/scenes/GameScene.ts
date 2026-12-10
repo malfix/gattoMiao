@@ -86,6 +86,8 @@ export class GameScene extends Phaser.Scene {
   private accumulator = 0;
   private stepCount = 0;
   private lockedHintCooldown = 0;
+  /** Debug/tests: simulation advances only through advance(), never with real time. */
+  manualClock = false;
   /** Seconds left of hit-stop (simulation frozen, rendering continues). */
   private freeze = 0;
   /** Lives lost in this level so far (for the no-hit star). */
@@ -174,22 +176,47 @@ export class GameScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     if (!this.cat || !this.world || !this.controls) return;
-    this.controls.poll();
     const dt = delta / 1000;
-    if (this.freeze > 0) {
-      this.freeze = Math.max(0, this.freeze - dt);
-      return;
+    if (!this.manualClock) {
+      this.controls.poll();
+      if (this.freeze > 0) {
+        this.freeze = Math.max(0, this.freeze - dt);
+        return;
+      }
+      this.accumulator = Math.min(this.accumulator + dt, STEP * MAX_STEPS_PER_FRAME);
+      while (this.accumulator >= STEP) {
+        this.accumulator -= STEP;
+        this.fixedUpdate();
+      }
     }
-    this.accumulator = Math.min(this.accumulator + dt, STEP * MAX_STEPS_PER_FRAME);
-    while (this.accumulator >= STEP) {
-      this.accumulator -= STEP;
-      this.fixedUpdate();
-    }
+    this.render(dt);
+  }
+
+  private render(dt: number): void {
     for (const p of this.platforms) p.render();
     if (this.mode === 'exiting') return; // the exit tween owns the sprite now
     // Blink while invulnerable.
     this.catView!.setAlpha(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0 ? 0.3 : 1);
-    this.catView!.sync(this.cat, this.world, Math.min(dt, 0.1));
+    this.catView!.sync(this.cat!, this.world!, Math.min(dt, 0.1));
+  }
+
+  /**
+   * Test hook (manual clock): runs exactly `seconds` of simulation now, independent of frame rate,
+   * using the keys currently held. Hit-stop counts down in simulated time.
+   */
+  advance(seconds: number): void {
+    // Like the real loop: nothing moves while the scene is paused.
+    if (!this.cat || !this.controls || !this.sys.isActive()) return;
+    const n = Math.round(seconds / STEP);
+    for (let i = 0; i < n; i++) {
+      this.controls.poll();
+      if (this.freeze > 0) {
+        this.freeze = Math.max(0, this.freeze - STEP);
+        continue;
+      }
+      this.fixedUpdate();
+    }
+    this.render(0);
   }
 
   private fixedUpdate(): void {

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { catState, openGame, teleport, waitGrounded } from './helpers';
+import { catState, openGame, sim, teleport, waitGrounded } from './helpers';
 
 /** Installs a fake standard-mapping Xbox pad behind navigator.getGamepads(). */
 async function installFakePad(page: Page): Promise<void> {
@@ -74,11 +74,18 @@ test('remaps jump from the options screen and the game uses it', async ({ page }
   await teleport(page, 2.5, 10.5, 1);
   const start = await waitGrounded(page);
 
-  await tap(page, A); // A is unbound now: no jump
+  // Phaser reads the pad once per (real) frame; the press is then consumed by simulated steps.
+  await setButton(page, A, true); // A is unbound now: no jump
+  await page.waitForTimeout(50);
+  await sim(page, 0.15);
+  await setButton(page, A, false);
+  await page.waitForTimeout(50);
+  await sim(page, 0.3);
   expect((await catState(page)).z).toBeCloseTo(start.z, 3);
 
   await setButton(page, Y, true);
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(50);
+  await sim(page, 0.15);
   expect((await catState(page)).z).toBeGreaterThan(start.z + 0.3);
   await setButton(page, Y, false);
   expect(errors).toEqual([]);

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { catState, hold, openGame, teleport } from './helpers';
+import { catState, hold, openGame, sim, teleport, waitGrounded } from './helpers';
 
 const isActive = (page: Page, key: string) =>
   page.waitForFunction((k) => (window as any).__game.scene.isActive(k), key, { timeout: 15_000 });
@@ -7,7 +7,7 @@ const isActive = (page: Page, key: string) =>
 /** Breaks every fish crate with a real scratch, collects every fish, then enters the kennel. */
 async function clearLevel(page: Page, shot: string): Promise<void> {
   await page.waitForFunction(() => (window as any).__gatto?.scene.state && (window as any).__gatto.scene.mode === 'play');
-  await page.waitForTimeout(300);
+  await sim(page, 0.3);
   await page.screenshot({ path: `test-results/${shot}.png` });
 
   const crates = await page.evaluate(() =>
@@ -17,21 +17,21 @@ async function clearLevel(page: Page, shot: string): Promise<void> {
   );
   for (const c of crates) {
     await teleport(page, c.x - 0.8, c.y, c.z);
-    await page.waitForTimeout(80);
+    await sim(page, 0.08);
     await page.evaluate(() => {
       const cat = (window as any).__gatto.scene.cat;
       cat.facingX = 1;
       cat.facingY = 0;
     });
     await page.keyboard.press('j');
-    await page.waitForTimeout(150);
+    await sim(page, 0.15);
   }
   const fish = await page.evaluate(() =>
     (window as any).__gatto.scene.fish.filter((f: any) => !f.collected).map((f: any) => ({ x: f.x, y: f.y, z: f.z })),
   );
   for (const f of fish) {
     await teleport(page, f.x, f.y, f.z);
-    await page.waitForTimeout(80);
+    await sim(page, 0.08);
   }
   const st = await page.evaluate(() => (window as any).__gatto.scene.state);
   expect(st.fish).toBeGreaterThanOrEqual(st.required);
@@ -40,6 +40,7 @@ async function clearLevel(page: Page, shot: string): Promise<void> {
     return { x: x.x, y: x.y, z: x.z };
   });
   await teleport(page, e.x, e.y, e.z);
+  await sim(page, 0.1);
 }
 
 test('menu starts the game with a fresh run', async ({ page }) => {
@@ -55,7 +56,7 @@ test('menu starts the game with a fresh run', async ({ page }) => {
 
 test('Esc pauses and resumes the game', async ({ page }) => {
   await openGame(page);
-  await page.waitForFunction(() => (window as any).__gatto.cat().grounded);
+  await waitGrounded(page);
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => (window as any).__game.scene.isPaused('Game'));
   await page.screenshot({ path: 'test-results/pause.png' });

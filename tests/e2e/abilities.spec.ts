@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { catState, hold, openGame, teleport, waitGrounded } from './helpers';
+import { catState, hold, openGame, teleport, waitGrounded, sim } from './helpers';
 
 type Scene = {
   breakables: { broken: boolean; def: { x: number; y: number } }[];
@@ -25,7 +25,7 @@ test('scratching the crate breaks it and drops a fish', async ({ page }) => {
   const fishBefore = s.fish.length;
 
   await page.keyboard.press('j');
-  await page.waitForTimeout(150);
+  await sim(page, 0.15);
   await page.screenshot({ path: 'test-results/scratch.png' });
   s = await scene(page);
   expect(s.breakables[0]!.broken).toBe(true);
@@ -50,10 +50,10 @@ test('dash covers about two tiles', async ({ page }) => {
   await teleport(page, 1.5, 5.5, 1);
   await waitGrounded(page);
   await hold(page, ['d', 's'], 30); // face +x
-  await page.waitForTimeout(300); // come to rest
+  await sim(page, 0.3); // come to rest
   const x0 = (await catState(page)).x;
   await page.keyboard.press('k');
-  await page.waitForTimeout(500);
+  await sim(page, 0.5);
   const dx = (await catState(page)).x - x0;
   expect(dx).toBeGreaterThan(1.8);
   expect(dx).toBeLessThan(2.8);

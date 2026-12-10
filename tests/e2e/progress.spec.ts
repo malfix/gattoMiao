@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openGame, teleport, waitGrounded } from './helpers';
+import { openGame, teleport, waitGrounded, sim } from './helpers';
 
 interface Snapshot {
   levelKey: string;
@@ -36,13 +36,13 @@ test('collecting the required fish opens the kennel and finishes level 1', async
 
   // Locked exit first: touching it does not complete the level.
   await teleport(page, 12.5, 0.5, 4);
-  await page.waitForTimeout(200);
+  await sim(page, 0.2);
   expect((await snap(page)).complete).toBe(false);
 
   // Fish at (4,3) on the table (h=3), (3,7) on the chair (h=2), (12,10) on the floor.
   for (const [x, y, z] of [[4.5, 3.5, 3], [3.5, 7.5, 2], [12.5, 10.5, 1]] as const) {
     await teleport(page, x, y, z);
-    await page.waitForTimeout(120);
+    await sim(page, 0.12);
   }
   let s = await snap(page);
   expect(s.fish).toBe(3);
@@ -50,7 +50,7 @@ test('collecting the required fish opens the kennel and finishes level 1', async
   await page.screenshot({ path: 'test-results/hud-open.png' });
 
   await teleport(page, 12.5, 0.5, 4);
-  await page.waitForTimeout(200);
+  await sim(page, 0.2);
   expect((await snap(page)).complete).toBe(true);
 
   // Next level loads (Game scene restarted with level2), lives carried over.
@@ -65,11 +65,11 @@ test('a checkpoint becomes the respawn point and a fall costs a life', async ({ 
   await openGame(page);
   await waitGrounded(page);
   await teleport(page, 11.5, 5.5, 1); // checkpoint bowl at (11,5)
-  await page.waitForTimeout(150);
+  await sim(page, 0.15);
   expect((await snap(page)).checkpointId).toBe(0);
 
   await teleport(page, 9.6, 8.5, 1.2); // over the void
-  await page.waitForTimeout(1200);
+  await sim(page, 1.2);
   const cat = await waitGrounded(page);
   const s = await snap(page);
   expect(s.lives).toBe(6);

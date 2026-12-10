@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { catState, openGame, teleport, waitGrounded } from './helpers';
+import { catState, openGame, sim, teleport, waitGrounded } from './helpers';
 
 const KEYS = 'gattoMiao.keyBindings';
 const isActive = (page: Page, key: string) => page.waitForFunction((k) => (window as any).__game.scene.isActive(k), key);
@@ -29,11 +29,11 @@ test('rebinds jump to Z from the controls screen and the game uses it', async ({
   await openGame(page);
   await teleport(page, 2.5, 10.5, 1);
   const start = await waitGrounded(page);
-  await press(page, 'Space');
-  await page.waitForTimeout(100);
+  await page.keyboard.press('Space');
+  await sim(page, 0.3);
   expect((await catState(page)).z).toBeCloseTo(start.z, 3);
   await page.keyboard.down('z');
-  await page.waitForTimeout(150);
+  await sim(page, 0.15);
   expect((await catState(page)).z).toBeGreaterThan(start.z + 0.3);
   await page.keyboard.up('z');
   expect(errors).toEqual([]);
@@ -63,7 +63,7 @@ test('binding Space to scratch swaps it with J; Delete clears a secondary key', 
 test('pause menu: restart the level, then quit to the main menu', async ({ page }) => {
   const errors = await openGame(page);
   await waitGrounded(page);
-  await page.waitForTimeout(600);
+  await sim(page, 0.6);
   const before = await page.evaluate(() => (window as any).__gatto.scene.elapsed as number);
   expect(before).toBeGreaterThan(0.3);
 
