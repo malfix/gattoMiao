@@ -3,7 +3,7 @@ import { INVULN_TIME, KILL_Z, LEVELS, MAX_STEPS_PER_FRAME, STEP } from '../confi
 import { intersects } from '../core/aabb';
 import { isDashing, makeCat, NO_INPUT, placeCat, scratchHitbox, updateCat, type Cat } from '../core/cat';
 import { entityDepth } from '../core/depth';
-import { heightmapScreenBounds } from '../core/iso';
+import { heightmapScreenBounds, worldToScreen } from '../core/iso';
 import { bodyBox } from '../core/physics';
 import {
   activateCheckpoint,
@@ -29,11 +29,12 @@ import { MovingPlatform } from '../entities/MovingPlatform';
 import { Roomba } from '../entities/Roomba';
 import { fishTotal, heightAt, LevelError, parseLevel, type Level } from '../level/loader';
 import type { CellPoint } from '../level/schema';
-import { afterimage, scratchFx } from '../render/effects';
+import { afterimage, dust, ring, scratchFx, sparkle } from '../render/effects';
 import { TerrainRenderer } from '../render/TerrainRenderer';
 import { audio } from '../systems/AudioSystem';
 import { InputSystem } from '../systems/InputSystem';
 import { progressStore } from '../systems/progressStore';
+import { catBreed } from '../systems/settings';
 import { formatTime } from '../core/progress';
 
 interface GameSceneData {
@@ -52,6 +53,8 @@ type Mode = 'play' | 'exiting' | 'dead';
 const CAMERA_PADDING = 96;
 const CAMERA_LERP = 0.12;
 const LOCKED_HINT_COOLDOWN = 2;
+/** Hit-stop after scratching an enemy, seconds: the world freezes briefly to sell the impact. */
+const HITSTOP_KILL = 0.07;
 
 export class GameScene extends Phaser.Scene {
   level?: Level;
@@ -78,6 +81,8 @@ export class GameScene extends Phaser.Scene {
   private accumulator = 0;
   private stepCount = 0;
   private lockedHintCooldown = 0;
+  /** Seconds left of hit-stop (simulation frozen, rendering continues). */
+  private freeze = 0;
 
   constructor() {
     super('Game');
@@ -97,6 +102,7 @@ export class GameScene extends Phaser.Scene {
     this.invuln = 0;
     this.elapsed = 0;
     this.lockedHintCooldown = 0;
+    this.freeze = 0;
     this.state = undefined;
     this.cat = undefined;
   }
@@ -138,7 +144,7 @@ export class GameScene extends Phaser.Scene {
     this.exit = new Exit(this, e.x, e.y, e.z, isExitOpen(this.state));
 
     this.cat = makeCat(spawn.x, spawn.y, spawn.z);
-    this.catView = new CatView(this);
+    this.catView = new CatView(this, catBreed.get(), level.heights);
     this.catView.sync(this.cat, this.world);
     this.controls = new InputSystem(this);
 
@@ -152,16 +158,21 @@ export class GameScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     if (!this.cat || !this.world || !this.controls) return;
     this.controls.poll();
-    this.accumulator = Math.min(this.accumulator + delta / 1000, STEP * MAX_STEPS_PER_FRAME);
+    const dt = delta / 1000;
+    if (this.freeze > 0) {
+      this.freeze = Math.max(0, this.freeze - dt);
+      return;
+    }
+    this.accumulator = Math.min(this.accumulator + dt, STEP * MAX_STEPS_PER_FRAME);
     while (this.accumulator >= STEP) {
       this.accumulator -= STEP;
       this.fixedUpdate();
     }
     for (const p of this.platforms) p.render();
     if (this.mode === 'exiting') return; // the exit tween owns the sprite now
-    this.catView!.sync(this.cat, this.world);
     // Blink while invulnerable.
-    this.catView!.sprite.setAlpha(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0 ? 0.35 : 1);
+    this.catView!.setAlpha(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0 ? 0.3 : 1);
+    this.catView!.sync(this.cat, this.world, Math.min(dt, 0.1));
   }
 
   private fixedUpdate(): void {
@@ -182,6 +193,11 @@ export class GameScene extends Phaser.Scene {
     this.elapsed += STEP;
     if (ev.jumped) audio.play(ev.jumped === 1 ? 'jump' : 'doubleJump');
     if (ev.dashed) audio.play('dash');
+    const b = cat.body;
+    const fxDepth = entityDepth(b.x, b.y, b.z, b.r, 6);
+    if (ev.jumped === 1) dust(this, b.x, b.y, b.z, fxDepth, 0.35);
+    if (ev.jumped === 2) ring(this, b.x, b.y, b.z, fxDepth);
+    if (ev.dashed && b.grounded) dust(this, b.x - cat.facingX * 0.3, b.y - cat.facingY * 0.3, b.z, fxDepth, 0.5);
     if (ev.scratched) audio.play('scratch');
 
     // Scratch vs crates.
@@ -192,12 +208,17 @@ export class GameScene extends Phaser.Scene {
         if (br.broken || !intersects(hb, br.solid.box)) continue;
         br.break();
         audio.play('break');
+        this.cameras.main.shake(90, 0.003);
         if (br.def.contains === 'fish') this.fish.push(new Fish(this, br.x, br.y, br.z, true));
       }
       for (const r of this.roombas)
         if (!r.dead && intersects(hb, r.hitbox)) {
           r.kill();
           audio.play('zap');
+          this.freeze = HITSTOP_KILL;
+          this.cameras.main.shake(120, 0.005);
+          const rp = r.sprite.getCenter();
+          sparkle(this, rp.x, rp.y, r.sprite.depth + 1, 0xff8a5a, 12, 34);
         }
     }
     if (isDashing(cat) && this.stepCount % 3 === 0) afterimage(this, view.sprite);
@@ -208,6 +229,7 @@ export class GameScene extends Phaser.Scene {
       if (f.collected || !intersects(catBox, f.hitbox)) continue;
       f.collect();
       audio.play('pickup');
+      sparkle(this, f.sprite.x, f.sprite.y, f.sprite.depth + 1, 0x9fe8ff);
       if (collectFish(state)) {
         audio.play('open');
         this.exit!.open();
@@ -221,6 +243,8 @@ export class GameScene extends Phaser.Scene {
         for (const other of this.checkpoints) if (other !== cp) other.deactivate();
         cp.activate();
         audio.play('checkpoint');
+        const cpp = worldToScreen(cp.x, cp.y, cp.z);
+        sparkle(this, cpp.x, cpp.y - 6, fxDepth + 1, 0x9ff59f, 14, 36);
         this.toast('Checkpoint!');
       }
     }
@@ -255,13 +279,16 @@ export class GameScene extends Phaser.Scene {
     }
     const c = this.state!.checkpoint;
     placeCat(this.cat!, c.x, c.y, c.z);
+    this.catView!.reset();
     this.invuln = INVULN_TIME;
     this.cameras.main.flash(150, 255, 120, 120);
+    this.cameras.main.shake(200, 0.008);
     this.toast('Miao!');
   }
 
   private completeLevel(): void {
     this.mode = 'exiting';
+    this.catView!.hideExtras();
     const sprite = this.catView!.sprite;
     const state = this.state!;
     const r = progressStore.complete(this.levelKey, { fish: state.fish, time: this.elapsed });
@@ -294,6 +321,7 @@ export class GameScene extends Phaser.Scene {
   /** Debug/test helper. */
   teleport(x: number, y: number, z: number): void {
     placeCat(this.cat!, x, y, z);
+    this.catView!.reset();
     this.catView!.sync(this.cat!, this.world!);
   }
 

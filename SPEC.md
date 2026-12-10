@@ -90,3 +90,6 @@ Rotazione camera, mobile/touch, musica, arrampicata, salto sulla testa dei nemic
 
   Un vuoto di 6 celle con 2 di discesa richiede lo scatto (usato in Salotto). `npm test` verifica che ogni livello sia completabile con queste regole.
 
+- **Razze del gatto**: solo estetiche (stessa hitbox e abilità per tutte). Disegnate da codice per razza × posa, a risoluzione doppia (sprite in scala 0.5) con contorno scuro per staccare dal fondo. Posa scelta da una funzione pura (`core/catPose.ts`): graffio > scatto > aria (salto/caduta) > corsa (frame legati alla distanza percorsa, non al tempo) > fermo (idle + battito di ciglia).
+- **Game feel**: polvere all'atterraggio (proporzionale alla velocità di caduta) e allo stacco, anello sul doppio salto, squash all'atterraggio, scintille su pesci/checkpoint/roomba, hit-stop di 70 ms quando si elimina un roomba, scossa della camera su danno/rottura. L'hit-stop congela la simulazione, non il rendering.
+- **Leggibilità iso**: bordo chiaro sui lati delle colonne che danno su un dislivello, ombra morbida ai piedi delle pareti più alte; in aria (≥ 0,35 sopra la superficie) casella di atterraggio + filo a piombo tratteggiato fino all'ombra; silhouette del gatto sopra il terreno quando una colonna davanti lo copre (`core/occlusion.ts`).

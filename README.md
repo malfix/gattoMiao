@@ -25,11 +25,19 @@ npm run build        # build di produzione in dist/
 | Pausa | Esc | Start (Menu) |
 | Audio on/off | M | — |
 | Seleziona livello (dal menu) | L | — |
+| Scegli il gatto (dal menu) | G | — |
 | Opzioni gamepad (dal menu) | O | Y |
 
 I tasti del gamepad sono rimappabili dalla schermata **Opzioni** (menu → O / Y): scegli l'azione, premi A o Invio, poi il nuovo tasto.
 La configurazione è salvata nel browser (`localStorage`, chiave `gattoMiao.padBindings`). Il d-pad resta riservato al movimento;
 nella schermata opzioni A conferma e B torna indietro sempre, qualunque sia la mappatura.
+
+### Razza del gatto
+
+Dal menu **Scegli il gatto** (G): 8 razze (rosso tigrato, nero, siamese, tuxedo, calico, certosino, Maine Coon,
+Scottish Fold). Cambia solo l'aspetto, non le abilità. Salvata in `localStorage`, chiave `gattoMiao.breed`.
+Le razze sono dati in `src/core/breeds.ts` (colori, mantello, orecchie, coda, pelo lungo, taglia): per aggiungerne
+una basta una voce lì; `src/render/catArt.ts` disegna da codice ogni posa (idle, corsa, salto, caduta, scatto, graffio).
 
 ### Progressi
 

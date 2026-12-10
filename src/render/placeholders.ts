@@ -48,7 +48,6 @@ function drawCube(g: Phaser.GameObjects.Graphics, color: number, sideH: number =
 }
 
 export const TEX = {
-  cat: 'cat',
   shadow: 'shadow',
   crate: 'crate',
   fish: 'fish',
@@ -58,12 +57,50 @@ export const TEX = {
   bowlActive: 'bowl-active',
   kennelLocked: 'kennel-locked',
   kennelOpen: 'kennel-open',
-  catHead: 'cat-head',
   roomba: 'roomba',
   spikes: 'spikes',
   water: 'water',
   slab: 'slab',
+  puff: 'puff',
+  ring: 'ring',
+  guide: 'guide',
 } as const;
+
+/** Terrain edge overlays, by edge of the top diamond: back-right, front-right, front-left, back-left. */
+export const EDGES = ['br', 'fr', 'fl', 'bl'] as const;
+export type Edge = (typeof EDGES)[number];
+/** Light rim along an edge whose neighbour is lower (ledge). */
+export const rimKey = (e: Edge) => `rim-${e}`;
+/** Soft shadow along an edge whose neighbour is higher (ambient occlusion at the foot of a wall). */
+export const aoKey = (e: Edge) => `ao-${e}`;
+
+/** Diamond corners of a tile top, in texture px (origin = top corner at (TILE_W / 2, 0)). */
+function corners() {
+  const V = Phaser.Math.Vector2;
+  return { t: new V(TILE_W / 2, 0), r: new V(TILE_W, TILE_H / 2), b: new V(TILE_W / 2, TILE_H), l: new V(0, TILE_H / 2) };
+}
+
+function edgeEnds(e: Edge): [Phaser.Math.Vector2, Phaser.Math.Vector2] {
+  const c = corners();
+  return e === 'br' ? [c.t, c.r] : e === 'fr' ? [c.r, c.b] : e === 'fl' ? [c.b, c.l] : [c.l, c.t];
+}
+
+function drawRim(g: Phaser.GameObjects.Graphics, e: Edge): void {
+  const [a, b] = edgeEnds(e);
+  const ctr = new Phaser.Math.Vector2(TILE_W / 2, TILE_H / 2);
+  // Inset 1.5px towards the centre so the line sits on the top face.
+  const ia = a.clone().lerp(ctr, 0.06);
+  const ib = b.clone().lerp(ctr, 0.06);
+  g.lineStyle(2, 0xffffff, 0.5).lineBetween(ia.x, ia.y, ib.x, ib.y);
+}
+
+function drawAo(g: Phaser.GameObjects.Graphics, e: Edge): void {
+  const [a, b] = edgeEnds(e);
+  const ctr = new Phaser.Math.Vector2(TILE_W / 2, TILE_H / 2);
+  for (const [k, alpha] of [[0.42, 0.08], [0.26, 0.1], [0.12, 0.12]] as const) {
+    g.fillStyle(0x000000, alpha).fillPoints([a, b, b.clone().lerp(ctr, k), a.clone().lerp(ctr, k)], true);
+  }
+}
 
 /** Thickness in px of the moving-platform slab texture (= 0.25 world units). */
 export const SLAB_PX = TILE_Z / 4;
@@ -144,15 +181,6 @@ function drawKennel(g: Phaser.GameObjects.Graphics, open: boolean): void {
   }
 }
 
-/** HUD life icon, 24x22. */
-function drawCatHead(g: Phaser.GameObjects.Graphics): void {
-  g.fillStyle(0xf0a040).fillCircle(12, 13, 9);
-  g.fillTriangle(3, 9, 5, 0, 11, 5);
-  g.fillTriangle(13, 5, 19, 0, 21, 9);
-  g.fillStyle(0x1d1a24).fillCircle(8.5, 12, 1.6).fillCircle(15.5, 12, 1.6);
-  g.fillStyle(0xe05a7a).fillCircle(12, 16, 1.4);
-}
-
 /** Small fish, 26x14, centred. */
 function drawFish(g: Phaser.GameObjects.Graphics): void {
   g.fillStyle(0x4fc3f7).fillEllipse(11, 7, 18, 10);
@@ -168,35 +196,6 @@ function drawClaw(g: Phaser.GameObjects.Graphics): void {
   for (let i = 0; i < 3; i++) g.lineBetween(4 + i * 8, 4, 10 + i * 8, 24);
 }
 
-/** Side-view cat facing right, 40x34, feet at bottom centre. */
-function drawCat(g: Phaser.GameObjects.Graphics): void {
-  const fur = 0xf0a040;
-  const dark = 0xb86a20;
-  // tail
-  g.lineStyle(5, dark).beginPath();
-  g.moveTo(9, 22);
-  g.lineTo(4, 14);
-  g.lineTo(6, 6);
-  g.strokePath();
-  // legs
-  g.fillStyle(dark);
-  g.fillRect(11, 26, 4, 8);
-  g.fillRect(25, 26, 4, 8);
-  // body
-  g.fillStyle(fur).fillEllipse(19, 22, 24, 13);
-  // head + ears
-  g.fillCircle(30, 13, 8);
-  g.fillTriangle(24, 9, 26, 1, 30, 7);
-  g.fillTriangle(31, 7, 35, 1, 37, 10);
-  // stripes
-  g.lineStyle(2, dark);
-  g.lineBetween(15, 16, 13, 22);
-  g.lineBetween(20, 16, 19, 22);
-  // eye + nose
-  g.fillStyle(0x1d1a24).fillCircle(33, 12, 1.6);
-  g.fillStyle(0xe05a7a).fillCircle(37.5, 15, 1.3);
-}
-
 /** Generates every placeholder texture. Call once in BootScene. */
 export function generatePlaceholderTextures(scene: Phaser.Scene): void {
   const g = scene.make.graphics({}, false);
@@ -205,10 +204,6 @@ export function generatePlaceholderTextures(scene: Phaser.Scene): void {
     drawCube(g, MATERIAL_COLORS[m]);
     g.generateTexture(blockKey(m), TILE_W, TILE_H + TILE_Z);
   }
-
-  g.clear();
-  drawCat(g);
-  g.generateTexture(TEX.cat, 40, 34);
 
   g.clear();
   g.fillStyle(0x000000, 1).fillEllipse(16, 8, 32, 16);
@@ -249,10 +244,6 @@ export function generatePlaceholderTextures(scene: Phaser.Scene): void {
   g.generateTexture(TEX.kennelOpen, 56, 58);
 
   g.clear();
-  drawCatHead(g);
-  g.generateTexture(TEX.catHead, 24, 22);
-
-  g.clear();
   drawRoomba(g);
   g.generateTexture(TEX.roomba, 44, 26);
 
@@ -264,6 +255,34 @@ export function generatePlaceholderTextures(scene: Phaser.Scene): void {
   diamond(g, 0x3a8fd8, 0.85);
   diamond(g, 0x7cc4ff, 0.6, 0.35);
   g.generateTexture(TEX.water, TILE_W, TILE_H);
+
+  // Soft round puff (dust): concentric discs with rising alpha.
+  g.clear();
+  for (let i = 0; i < 5; i++) g.fillStyle(0xffffff, 0.22).fillCircle(8, 8, 8 - i * 1.6);
+  g.generateTexture(TEX.puff, 16, 16);
+
+  // Flat ring seen in iso (double-jump shockwave).
+  g.clear();
+  g.lineStyle(3, 0xffffff, 0.9).strokeEllipse(24, 12, 44, 20);
+  g.generateTexture(TEX.ring, 48, 24);
+
+  // Landing target: tile outline.
+  g.clear();
+  {
+    const c = corners();
+    g.fillStyle(0xffffff, 0.14).fillPoints([c.t, c.r, c.b, c.l], true);
+    g.lineStyle(2, 0xffffff, 0.7).strokePoints([c.t, c.r, c.b, c.l], true);
+  }
+  g.generateTexture(TEX.guide, TILE_W, TILE_H);
+
+  for (const e of EDGES) {
+    g.clear();
+    drawRim(g, e);
+    g.generateTexture(rimKey(e), TILE_W, TILE_H);
+    g.clear();
+    drawAo(g, e);
+    g.generateTexture(aoKey(e), TILE_W, TILE_H);
+  }
 
   g.clear();
   drawCube(g, 0xe0c068, SLAB_PX);

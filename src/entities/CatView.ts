@@ -1,47 +1,188 @@
 import Phaser from 'phaser';
-import type { Cat } from '../core/cat';
+import type { Breed } from '../core/breeds';
+import { isDashing, type Cat } from '../core/cat';
+import { choosePose, type Pose } from '../core/catPose';
 import { entityDepth } from '../core/depth';
 import { worldToScreen } from '../core/iso';
+import { isOccluded } from '../core/occlusion';
 import type { CollisionWorld } from '../core/world';
+import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } from '../render/catArt';
+import { dust } from '../render/effects';
 import { TEX } from '../render/placeholders';
 
 const SHADOW_ALPHA = 0.35;
+/** Show the landing guide when the feet are at least this high above the surface below. */
+const GUIDE_MIN_HEIGHT = 0.35;
+/** Above everything in the world: the silhouette shows through terrain. */
+const SILHOUETTE_DEPTH = 1e7;
+const SILHOUETTE_COLOR = 0xffd27f;
+/** Landing squash duration, s. */
+const LAND_SQUASH_TIME = 0.14;
+/** Fall speed (tiles/s) that maps to a full-strength landing. */
+const HARD_LANDING_VZ = 14;
 
-/** Renders a Cat: sprite + drop shadow on the surface beneath it. */
+/**
+ * Renders a Cat: animated sprite for the chosen breed, drop shadow, landing guide while airborne,
+ * a silhouette when terrain hides it, and landing / running dust.
+ */
 export class CatView {
   readonly sprite: Phaser.GameObjects.Image;
   readonly shadow: Phaser.GameObjects.Image;
+  private readonly guideTile: Phaser.GameObjects.Image;
+  private readonly guideLine: Phaser.GameObjects.Graphics;
+  private readonly silhouette: Phaser.GameObjects.Image;
+  private readonly baseScale: number;
+  private time = 0;
+  private runDistance = 0;
+  private pose: Pose = { name: 'idle', frame: 0 };
+  private wasGrounded = true;
+  /** Lowest vz seen while airborne, for landing strength. */
+  private airVz = 0;
+  private squash = 0;
+  private squashStrength = 0;
+  private alpha = 1;
 
-  constructor(scene: Phaser.Scene) {
+  constructor(
+    private scene: Phaser.Scene,
+    private breed: Breed,
+    private heights: number[][],
+  ) {
+    ensureCatTextures(scene, breed.id);
+    this.baseScale = CAT_DISPLAY_SCALE * breed.size;
     this.shadow = scene.add.image(0, 0, TEX.shadow).setAlpha(SHADOW_ALPHA);
-    this.sprite = scene.add.image(0, 0, TEX.cat).setOrigin(0.5, 1);
+    this.guideTile = scene.add.image(0, 0, TEX.guide).setOrigin(0.5, 0).setVisible(false);
+    this.guideLine = scene.add.graphics().setVisible(false);
+    this.sprite = scene.add.image(0, 0, catTextureKey(breed.id, 'idle')).setOrigin(0.5, CAT_ORIGIN_Y).setScale(this.baseScale);
+    this.silhouette = scene.add
+      .image(0, 0, catTextureKey(breed.id, 'idle'))
+      .setOrigin(0.5, CAT_ORIGIN_Y)
+      .setTintFill(SILHOUETTE_COLOR)
+      .setDepth(SILHOUETTE_DEPTH)
+      .setVisible(false);
   }
 
-  sync(cat: Cat, world: CollisionWorld): void {
+  /** Invulnerability blink etc. */
+  setAlpha(a: number): void {
+    this.alpha = a;
+  }
+
+  /** Hides the helpers (guide, silhouette, shadow), e.g. while the exit animation plays. */
+  hideExtras(): void {
+    this.guideTile.setVisible(false);
+    this.guideLine.setVisible(false);
+    this.silhouette.setVisible(false);
+    this.shadow.setVisible(false);
+  }
+
+  /** Called on respawn/teleport: no landing effects for the snap. */
+  reset(): void {
+    this.wasGrounded = true;
+    this.airVz = 0;
+    this.squash = 0;
+  }
+
+  sync(cat: Cat, world: CollisionWorld, dt = 0): void {
     const b = cat.body;
+    const speed = Math.hypot(b.vx, b.vy);
+    this.time += dt;
+    if (b.grounded) this.runDistance += speed * dt;
+
+    // --- landing: squash + dust scaled by impact speed
+    if (!b.grounded) this.airVz = Math.min(this.airVz, b.vz);
+    if (b.grounded && !this.wasGrounded) {
+      const k = Phaser.Math.Clamp(-this.airVz / HARD_LANDING_VZ, 0, 1);
+      if (k > 0.25) {
+        this.squash = LAND_SQUASH_TIME;
+        this.squashStrength = k;
+        dust(this.scene, b.x, b.y, b.z, entityDepth(b.x, b.y, b.z, b.r, 6), k);
+      }
+      this.airVz = 0;
+    }
+    this.wasGrounded = b.grounded;
+    this.squash = Math.max(0, this.squash - dt);
+
+    // --- pose
+    const prevPose = this.pose;
+    this.pose = choosePose({
+      grounded: b.grounded,
+      vz: b.vz,
+      speed,
+      dashing: isDashing(cat),
+      scratching: cat.scratchTimer > 0,
+      runDistance: this.runDistance,
+      time: this.time,
+    });
+    // A paw hits the ground on run frames 0 and 2: small puff.
+    if (this.pose.name === 'run' && this.pose.frame % 2 === 0 && (prevPose.name !== 'run' || prevPose.frame !== this.pose.frame))
+      dust(this.scene, b.x - cat.facingX * 0.15, b.y - cat.facingY * 0.15, b.z, entityDepth(b.x, b.y, b.z, b.r, 4), 0.05);
+    const key = catTextureKey(this.breed.id, this.pose.name, this.pose.frame);
+
     const p = worldToScreen(b.x, b.y, b.z);
-    this.sprite.setPosition(p.x, p.y + 2).setDepth(entityDepth(b.x, b.y, b.z, b.r));
+    const depth = entityDepth(b.x, b.y, b.z, b.r);
+    this.sprite.setTexture(key).setPosition(p.x, p.y + 2).setDepth(depth).setAlpha(this.alpha);
 
     // Face left/right by the screen-space x of the facing direction; keep last when ~vertical.
     const sdx = cat.facingX - cat.facingY;
     if (Math.abs(sdx) > 0.2) this.sprite.setFlipX(sdx < 0);
 
-    // Stretch when rising fast, squash when falling.
-    const s = Phaser.Math.Clamp(b.vz / 30, -0.12, 0.15);
-    this.sprite.setScale(1 - s * 0.6, 1 + s);
+    // Stretch when rising fast, squash when falling, squash hard on landing.
+    let sx = 1;
+    let sy = 1;
+    if (this.squash > 0) {
+      const t = this.squash / LAND_SQUASH_TIME;
+      const s = 0.28 * this.squashStrength * Math.sin(t * Math.PI);
+      sx = 1 + s;
+      sy = 1 - s;
+    } else if (!b.grounded) {
+      const s = Phaser.Math.Clamp(b.vz / 30, -0.1, 0.12);
+      sx = 1 - s * 0.6;
+      sy = 1 + s;
+    }
+    this.sprite.setScale(this.baseScale * sx, this.baseScale * sy);
 
+    // --- shadow + landing guide
     const ground = world.surfaceBelow(b.x, b.y, b.z, b.r);
     if (ground === null) {
       this.shadow.setVisible(false);
+      this.guideTile.setVisible(false);
+      this.guideLine.setVisible(false);
     } else {
       const gp = worldToScreen(b.x, b.y, ground);
       const k = Phaser.Math.Clamp(1 - (b.z - ground) / 4, 0.4, 1);
+      const groundDepth = entityDepth(b.x, b.y, ground, b.r, 1);
       this.shadow
         .setVisible(true)
         .setPosition(gp.x, gp.y)
         .setScale(k * 0.9)
         .setAlpha(SHADOW_ALPHA * k)
-        .setDepth(entityDepth(b.x, b.y, ground, b.r, 1));
+        .setDepth(groundDepth);
+
+      const high = !b.grounded && b.z - ground > GUIDE_MIN_HEIGHT;
+      this.guideTile.setVisible(high);
+      this.guideLine.setVisible(high);
+      if (high) {
+        const cx = Math.floor(b.x);
+        const cy = Math.floor(b.y);
+        const tp = worldToScreen(cx, cy, ground);
+        const pulse = 0.55 + 0.25 * Math.sin(this.time * 14);
+        this.guideTile.setPosition(tp.x, tp.y).setDepth(groundDepth - 0.5).setAlpha(pulse);
+        // Dotted plumb line from the feet to the shadow.
+        const g = this.guideLine.clear().setDepth(groundDepth + 0.5);
+        g.fillStyle(0xffffff, 0.55);
+        for (let y = p.y + 6; y < gp.y - 2; y += 7) g.fillRect(p.x - 1, y, 2, 3.5);
+      }
     }
+
+    // --- silhouette when terrain in front covers the cat
+    const front = Math.floor(b.x + b.r - 1e-6) + Math.floor(b.y + b.r - 1e-6);
+    const hidden = isOccluded(this.heights, b.x, b.y, b.z, front);
+    this.silhouette.setVisible(hidden);
+    if (hidden)
+      this.silhouette
+        .setTexture(key)
+        .setPosition(this.sprite.x, this.sprite.y)
+        .setFlipX(this.sprite.flipX)
+        .setScale(this.sprite.scaleX, this.sprite.scaleY)
+        .setAlpha(0.45 * this.alpha);
   }
 }

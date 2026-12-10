@@ -4,7 +4,8 @@ import { formatTime } from '../core/progress';
 import { isExitOpen } from '../core/rules';
 import { TEX } from '../render/placeholders';
 import { audio } from '../systems/AudioSystem';
-import { padBindings } from '../systems/settings';
+import { catBreed, padBindings } from '../systems/settings';
+import { CAT_DISPLAY_SCALE, catHeadKey, ensureCatTextures } from '../render/catArt';
 import { GAME_EVENTS, type GameScene, type ToastKind } from './GameScene';
 
 const FONT = { fontFamily: 'monospace', fontSize: '20px', color: '#fff4dc', stroke: '#1d1a24', strokeThickness: 4 };
@@ -33,7 +34,9 @@ export class HudScene extends Phaser.Scene {
   create(): void {
     this.lastFish = -1;
     this.prevStart = false;
-    this.add.image(24, 26, TEX.catHead).setScale(1.2);
+    const breed = catBreed.get();
+    ensureCatTextures(this, breed.id);
+    this.add.image(24, 26, catHeadKey(breed.id)).setScale(CAT_DISPLAY_SCALE * 1.1);
     this.livesText = this.add.text(44, 14, '', FONT);
     this.fishIcon = this.add.image(126, 26, TEX.fish).setScale(1.1);
     this.fishText = this.add.text(146, 14, '', FONT);
@@ -46,7 +49,7 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setAlpha(0);
     this.titleText = this.add
-      .text(width / 2, height / 3, '', { ...FONT, fontSize: '40px', color: '#ffd27f', strokeThickness: 6 })
+      .text(width / 2, height * 0.2, '', { ...FONT, fontSize: '40px', color: '#ffd27f', strokeThickness: 6 })
       .setOrigin(0.5)
       .setAlpha(0);
 
@@ -99,7 +102,7 @@ export class HudScene extends Phaser.Scene {
 
   private showToast(text: string, kind: ToastKind): void {
     const t = kind === 'title' ? this.titleText : kind === 'hint' ? this.hintText : this.toastText;
-    const hold = kind === 'title' ? 1400 : kind === 'hint' ? 2400 : 1100;
+    const hold = kind === 'title' ? 1000 : kind === 'hint' ? 2400 : 1100;
     this.tweens.killTweensOf(t);
     t.setText(text).setAlpha(1).setScale(kind === 'title' ? 0.8 : 1);
     this.tweens.add({ targets: t, scale: 1, duration: 200, ease: 'Back.Out' });

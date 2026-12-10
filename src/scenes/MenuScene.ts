@@ -2,10 +2,10 @@ import Phaser from 'phaser';
 import { LEVELS } from '../config';
 import { describeAction } from '../core/bindings';
 import { newRun } from '../core/rules';
-import { TEX } from '../render/placeholders';
+import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } from '../render/catArt';
 import { audio } from '../systems/AudioSystem';
 import { progressStore } from '../systems/progressStore';
-import { padBindings } from '../systems/settings';
+import { catBreed, padBindings } from '../systems/settings';
 import { MenuNav } from './menuNav';
 
 /** Standard mapping: Y opens the options from anywhere in the menu. */
@@ -36,13 +36,34 @@ export class MenuScene extends Phaser.Scene {
     this.add
       .text(width / 2, height * 0.16, 'gattoMiao', { ...TEXT, fontSize: '72px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 10 })
       .setOrigin(0.5);
-    const cat = this.add.image(width / 2, height * 0.35, TEX.cat).setScale(3);
-    this.tweens.add({ targets: cat, y: cat.y - 18, duration: 450, yoyo: true, repeat: -1, ease: 'Quad.Out' });
+    const breed = catBreed.get();
+    ensureCatTextures(this, breed.id);
+    const cat = this.add
+      .image(width / 2, height * 0.38, catTextureKey(breed.id, 'idle'))
+      .setOrigin(0.5, CAT_ORIGIN_Y)
+      .setScale(CAT_DISPLAY_SCALE * 2.6 * breed.size);
+    // Hop in place every so often: jump pose going up, fall pose coming down, idle in between.
+    const baseY = cat.y;
+    const hop = () => {
+      cat.setTexture(catTextureKey(breed.id, 'jump'));
+      this.tweens.add({
+        targets: cat,
+        y: baseY - 22,
+        duration: 380,
+        ease: 'Quad.Out',
+        onComplete: () => {
+          cat.setTexture(catTextureKey(breed.id, 'fall'));
+          this.tweens.add({ targets: cat, y: baseY, duration: 380, ease: 'Quad.In', onComplete: () => cat.setTexture(catTextureKey(breed.id, 'idle')) });
+        },
+      });
+    };
+    this.time.addEvent({ delay: 1600, loop: true, callback: hop });
 
     const done = Object.keys(progressStore.get().levels).filter((k) => (LEVELS as readonly string[]).includes(k)).length;
     this.items = [
       { label: 'Nuova partita', run: () => this.startGame() },
       { label: `Seleziona livello  (${done}/${LEVELS.length})`, run: () => this.go('LevelSelect') },
+      { label: `Scegli il gatto  (${breed.name})`, run: () => this.go('CatSelect') },
       { label: 'Opzioni gamepad', run: () => this.go('Options') },
     ];
     this.itemTexts = this.items.map((_, i) =>
@@ -59,7 +80,7 @@ export class MenuScene extends Phaser.Scene {
       'K / Shift       scatto         J       graffio',
       'Esc             pausa          M       audio on/off',
       this.padLine(),
-      'Menu: L livelli, O / Y opzioni',
+      'Menu: L livelli, G gatto, O / Y opzioni',
     ];
     this.add
       .text(width / 2, height * 0.85, controls.join('\n'), { ...TEXT, fontSize: '14px', lineSpacing: 3, color: '#cfc4dc' })
@@ -77,6 +98,7 @@ export class MenuScene extends Phaser.Scene {
     });
     this.input.keyboard?.on('keydown-O', () => this.go('Options'));
     this.input.keyboard?.on('keydown-L', () => this.go('LevelSelect'));
+    this.input.keyboard?.on('keydown-G', () => this.go('CatSelect'));
     this.refresh();
   }
 
@@ -108,7 +130,7 @@ export class MenuScene extends Phaser.Scene {
     );
   }
 
-  private go(scene: 'LevelSelect' | 'Options'): void {
+  private go(scene: 'LevelSelect' | 'Options' | 'CatSelect'): void {
     if (this.leaving) return;
     this.leaving = true;
     audio.unlock();

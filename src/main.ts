@@ -7,6 +7,7 @@ import { HudScene } from './scenes/HudScene';
 import { LevelSelectScene } from './scenes/LevelSelectScene';
 import { MenuScene } from './scenes/MenuScene';
 import { OptionsScene } from './scenes/OptionsScene';
+import { CatSelectScene } from './scenes/CatSelectScene';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -17,7 +18,7 @@ const game = new Phaser.Game({
   pixelArt: false,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { gamepad: true },
-  scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, GameScene, HudScene, WinScene, GameOverScene],
+  scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, GameScene, HudScene, WinScene, GameOverScene],
 });
 
 if (new URLSearchParams(window.location.search).has('debug')) {
