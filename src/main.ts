@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
+import type { Voice } from './core/music';
+import { renderMusic } from './systems/AudioSystem';
 import { BootScene } from './scenes/BootScene';
 import { GameOverScene, WinScene } from './scenes/EndScenes';
 import { GameScene } from './scenes/GameScene';
@@ -23,4 +25,44 @@ const game = new Phaser.Game({
 
 if (new URLSearchParams(window.location.search).has('debug')) {
   (window as unknown as { __game: Phaser.Game }).__game = game;
+  // Offline music render for tests / listening: stats + a 16-bit WAV as base64.
+  (window as unknown as { __music: unknown }).__music = {
+    async render(themeId: string, seconds: number, only?: Voice) {
+      const buf = await renderMusic(themeId, seconds, only);
+      const d = buf.getChannelData(0);
+      let peak = 0;
+      let sum = 0;
+      for (const v of d) {
+        peak = Math.max(peak, Math.abs(v));
+        sum += v * v;
+      }
+      return { peak, rms: Math.sqrt(sum / d.length), wav: toWavBase64(d, buf.sampleRate) };
+    },
+  };
+}
+
+function toWavBase64(samples: Float32Array, rate: number): string {
+  const bytes = new DataView(new ArrayBuffer(44 + samples.length * 2));
+  const str = (o: number, t: string) => [...t].forEach((c, i) => bytes.setUint8(o + i, c.charCodeAt(0)));
+  str(0, 'RIFF');
+  bytes.setUint32(4, 36 + samples.length * 2, true);
+  str(8, 'WAVEfmt ');
+  bytes.setUint32(16, 16, true);
+  bytes.setUint16(20, 1, true); // PCM
+  bytes.setUint16(22, 1, true); // mono
+  bytes.setUint32(24, rate, true);
+  bytes.setUint32(28, rate * 2, true);
+  bytes.setUint16(32, 2, true);
+  bytes.setUint16(34, 16, true);
+  str(36, 'data');
+  bytes.setUint32(40, samples.length * 2, true);
+  // Normalise to -1 dBFS for listening: in-game the music is much quieter (master × music volume).
+  let peak = 1e-9;
+  for (const v of samples) peak = Math.max(peak, Math.abs(v));
+  const k = 0.89 / peak;
+  samples.forEach((v, i) => bytes.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v * k)) * 32767, true));
+  let bin = '';
+  const u8 = new Uint8Array(bytes.buffer);
+  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode(...u8.subarray(i, i + 0x8000));
+  return btoa(bin);
 }
