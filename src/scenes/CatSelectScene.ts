@@ -5,7 +5,7 @@ import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catHeadKey, catTextureKey, ensureCatHe
 import { TEX } from '../render/placeholders';
 import { audio } from '../systems/AudioSystem';
 import { catBreed } from '../systems/settings';
-import { MenuNav } from './menuNav';
+import { addBackButton, MenuNav } from './menuNav';
 
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
 const ROW_H = 38;
@@ -111,6 +111,7 @@ export class CatSelectScene extends Phaser.Scene {
 
     this.time.addEvent({ delay: FRAME_MS, loop: true, callback: () => this.tick() });
 
+    addBackButton(this, () => this.leave());
     this.nav = new MenuNav(this, {
       move: (d) => this.select((this.cursor + d + BREEDS.length) % BREEDS.length),
       confirm: () => this.confirm(),

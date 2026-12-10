@@ -5,7 +5,7 @@ import { newRun } from '../core/rules';
 import { fishTotal, parseLevel } from '../level/loader';
 import { audio } from '../systems/AudioSystem';
 import { progressStore } from '../systems/progressStore';
-import { MenuNav } from './menuNav';
+import { addBackButton, MenuNav } from './menuNav';
 
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
 
@@ -53,7 +53,13 @@ export class LevelSelectScene extends Phaser.Scene {
       .setOrigin(0.5);
     this.add
       .text(width / 2 - 400, height * 0.23, `  ${'#'.padEnd(4)}${'Livello'.padEnd(14)}${'Pesci'.padEnd(8)}${'Record'.padEnd(10)}Stelle`, { ...TEXT, fontSize: '22px', color: '#a89cb8' });
-    this.rows = this.entries.map((_, i) => this.add.text(width / 2 - 400, height * 0.3 + i * 40, '', { ...TEXT, fontSize: '22px' }));
+    // Touch / mouse: tap a row to select it, tap the selected row to play.
+    this.rows = this.entries.map((_, i) =>
+      this.add
+        .text(width / 2 - 400, height * 0.3 + i * 40, '', { ...TEXT, fontSize: '22px' })
+        .setInteractive({ useHandCursor: true })
+        .on('pointerdown', () => (i === this.cursor ? this.play() : this.move(i - this.cursor))),
+    );
     this.starsText = this.add.text(width / 2, height * 0.72, '', { ...TEXT, fontSize: '16px', color: '#cfc4dc', align: 'center' }).setOrigin(0.5);
     this.status = this.add.text(width / 2, height * 0.8, '', { ...TEXT, fontSize: '18px', color: '#ff9f9f' }).setOrigin(0.5);
     this.add
@@ -65,6 +71,7 @@ export class LevelSelectScene extends Phaser.Scene {
     const firstOpen = this.entries.findIndex((e) => !(e.key in progress.levels));
     this.cursor = firstOpen >= 0 ? firstOpen : this.entries.length - 1;
 
+    addBackButton(this, () => this.back());
     this.nav = new MenuNav(this, {
       move: (d) => this.move(d),
       confirm: () => this.play(),

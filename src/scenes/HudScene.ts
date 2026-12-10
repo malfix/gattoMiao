@@ -7,6 +7,7 @@ import { audio } from '../systems/AudioSystem';
 import { catBreed, keyBindings, padBindings } from '../systems/settings';
 import { describeKeys } from '../core/keyBindings';
 import { MenuNav } from './menuNav';
+import { TouchControls } from '../ui/TouchControls';
 import { CAT_DISPLAY_SCALE, catHeadKey, ensureCatTextures } from '../render/catArt';
 import { GAME_EVENTS, type GameScene, type ToastKind } from './GameScene';
 
@@ -26,6 +27,7 @@ export class HudScene extends Phaser.Scene {
   private pauseTexts: Phaser.GameObjects.Text[] = [];
   private pauseCursor = 0;
   private nav!: MenuNav;
+  private touch!: TouchControls;
   private lastFish = -1;
   private prevStart = false;
 
@@ -86,6 +88,7 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0.5);
     this.pauseLayer = this.add.container(0, 0, [shade, title, ...this.pauseTexts, help]).setVisible(false);
     this.pauseCursor = 0;
+    this.touch = new TouchControls(this, () => this.togglePause(), () => this.paused);
     this.nav = new MenuNav(this, {
       move: (d) => this.selectPause((this.pauseCursor + d + this.pauseItems.length) % this.pauseItems.length),
       confirm: () => this.pauseItems[this.pauseCursor]!.run(),
@@ -140,6 +143,7 @@ export class HudScene extends Phaser.Scene {
       audio.duckMusic(false);
     } else if (game.mode === 'play') {
       this.scene.pause('Game');
+      this.touch.releaseAll();
       for (const t of [this.titleText, this.hintText, this.toastText]) {
         this.tweens.killTweensOf(t);
         t.setAlpha(0);

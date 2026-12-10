@@ -1,5 +1,13 @@
 import Phaser from 'phaser';
 
+/** Tappable "‹ Indietro" in the top-left corner (touch screens have no Esc / B). */
+export function addBackButton(scene: Phaser.Scene, onBack: () => void): Phaser.GameObjects.Text {
+  return scene.add
+    .text(16, 14, '‹ Indietro', { fontFamily: 'monospace', fontSize: '20px', color: '#cfc4dc', backgroundColor: '#00000044', padding: { x: 8, y: 4 } })
+    .setInteractive({ useHandCursor: true })
+    .on('pointerdown', onBack);
+}
+
 /** Fixed menu buttons (standard mapping), independent of the gameplay remap so menus always work. */
 export const NAV_BUTTONS = { confirm: 0, back: 1, start: 9, up: 12, down: 13 } as const;
 const STICK_THRESHOLD = 0.5;

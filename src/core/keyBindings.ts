@@ -162,9 +162,14 @@ export function describeMove(b: Readonly<KeyBindings>): string {
     .join(' / ');
 }
 
-/** Replaces {move} and {<action>} in a hint with the player's current keys. */
-export function fillKeyHints(text: string, b: Readonly<KeyBindings>): string {
-  return text.replace(/\{(\w+)\}/g, (m, name: string) =>
-    name === 'move' ? describeMove(b) : (KEY_ACTIONS as readonly string[]).includes(name) ? describeKeys(b, name as KeyAction) : m,
-  );
+/**
+ * Replaces {move} and {<action>} in a hint with the player's current keys, or with `labels`
+ * (e.g. touch button names) when given; a hint starting with a placeholder is capitalised.
+ */
+export function fillKeyHints(text: string, b: Readonly<KeyBindings>, labels?: Readonly<Record<string, string>>): string {
+  const out = text.replace(/\{(\w+)\}/g, (m, name: string) => {
+    if (labels) return labels[name] ?? m;
+    return name === 'move' ? describeMove(b) : (KEY_ACTIONS as readonly string[]).includes(name) ? describeKeys(b, name as KeyAction) : m;
+  });
+  return out.charAt(0).toUpperCase() + out.slice(1);
 }

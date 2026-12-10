@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { CatInput } from '../core/cat';
 import { actionOfKey, type KeyAction } from '../core/keyBindings';
 import { keyBindings, padBindings } from './settings';
+import { touchInput } from './touchInput';
 
 const DEADZONE = 0.25;
 
@@ -9,7 +10,7 @@ type Action = 'jump' | 'dash' | 'scratch';
 const EDGE_ACTIONS: readonly Action[] = ['jump', 'dash', 'scratch'];
 
 /**
- * Keyboard + gamepad → abstract actions, using the remappable bindings.
+ * Keyboard + gamepad + touch → abstract actions, using the remappable bindings.
  * Keys are tracked by KeyboardEvent.code with window listeners (not Phaser keys), so releases are
  * seen even while the game scene is paused and nothing stays stuck after a pause.
  * Edge-triggered actions ("pressed") are latched until consumed by the next physics step,
@@ -86,6 +87,14 @@ export class InputSystem {
       jumpHeld ||= padBindings.isDown(pad, 'jump');
     }
 
+    // On-screen touch controls.
+    if (touchInput.moveX !== 0 || touchInput.moveY !== 0) {
+      mx = touchInput.moveX;
+      my = touchInput.moveY;
+    }
+    jumpHeld ||= touchInput.jumpHeld;
+    const tap = touchInput.consume();
+
     const len = Math.hypot(mx, my);
     if (len > 1) {
       mx /= len;
@@ -94,10 +103,10 @@ export class InputSystem {
     const out: CatInput = {
       moveX: mx,
       moveY: my,
-      jumpPressed: this.latched.jump,
+      jumpPressed: this.latched.jump || tap.jump,
       jumpHeld,
-      dashPressed: this.latched.dash,
-      scratchPressed: this.latched.scratch,
+      dashPressed: this.latched.dash || tap.dash,
+      scratchPressed: this.latched.scratch || tap.scratch,
     };
     this.latched.jump = this.latched.dash = this.latched.scratch = false;
     return out;

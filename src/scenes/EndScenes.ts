@@ -40,7 +40,13 @@ abstract class EndScene extends Phaser.Scene {
       this.input.gamepad?.on('down', (_p: Phaser.Input.Gamepad.Gamepad, b: Phaser.Input.Gamepad.Button) =>
         b.index === 1 ? menu() : go(),
       );
+      // Touch / mouse: tap to continue, or the "Menu" button.
+      this.input.on('pointerdown', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => (over.includes(menuButton) ? menu() : go()));
     });
+    const menuButton = this.add
+      .text(width / 2, height * 0.88, '[ Menu ]', { ...BODY, color: '#cfc4dc' })
+      .setOrigin(0.5)
+      .setInteractive({ useHandCursor: true });
   }
 }
 

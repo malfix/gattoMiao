@@ -3,7 +3,7 @@ import { ACTION_LABELS, PAD_ACTIONS, buttonName, describeAction, isBindable, reb
 import { clearKey, KEY_ACTION_LABELS, KEY_ACTIONS, keyName, rebindKey, type KeyAction } from '../core/keyBindings';
 import { audio } from '../systems/AudioSystem';
 import { keyBindings, padBindings } from '../systems/settings';
-import { MenuNav } from './menuNav';
+import { addBackButton, MenuNav } from './menuNav';
 
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
 const LISTEN_TIMEOUT_MS = 6000;
@@ -91,6 +91,7 @@ export class OptionsScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
+    addBackButton(this, () => this.back());
     this.nav = new MenuNav(this, {
       move: (d) => this.move(d),
       confirm: () => this.confirm(),
