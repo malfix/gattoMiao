@@ -131,6 +131,8 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     const level = this.level;
+    audio.playMusic(this.levelKey);
+    audio.duckMusic(false);
     this.terrain = new TerrainRenderer(this, level);
     this.world = new CollisionWorld(level.heights);
 

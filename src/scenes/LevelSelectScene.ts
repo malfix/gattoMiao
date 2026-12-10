@@ -38,6 +38,7 @@ export class LevelSelectScene extends Phaser.Scene {
   create(): void {
     const { width, height } = this.scale;
     this.leaving = false;
+    audio.playMusic('menu');
     this.entries = LEVELS.map((key, i) => {
       try {
         const level = parseLevel(this.cache.json.get(key));

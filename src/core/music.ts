@@ -1,0 +1,120 @@
+/**
+ * Procedural background music: each theme is composed into a short loop of note events on a
+ * 16th-note grid. Pure and deterministic (seeded), so it is testable and every theme always
+ * sounds the same; systems/AudioSystem.ts plays the events.
+ */
+
+export type Voice = 'bass' | 'arp' | 'lead' | 'kick' | 'hat';
+
+export interface NoteEvent {
+  /** 16th-note index within the loop. */
+  step: number;
+  voice: Voice;
+  /** MIDI note number (melodic voices only). */
+  midi?: number;
+  /** Length in 16th notes. */
+  len: number;
+  /** 0..1 */
+  vel: number;
+}
+
+export interface Theme {
+  id: string;
+  /** MIDI note of the tonic (e.g. 60 = C4). */
+  root: number;
+  /** Semitone offsets of the scale degrees from the root. */
+  scale: number[];
+  /** Chord per bar, as a 0-based scale degree (triads built in the scale). */
+  chords: number[];
+  bpm: number;
+  /** 'soft' drops the kick and thins the hats (calm themes). */
+  drums: 'full' | 'soft';
+  seed: number;
+}
+
+export interface Loop {
+  theme: Theme;
+  /** Loop length in 16th notes. */
+  steps: number;
+  events: NoteEvent[];
+}
+
+export const STEPS_PER_BAR = 16;
+
+const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+const MINOR = [0, 2, 3, 5, 7, 8, 10];
+const DORIAN = [0, 2, 3, 5, 7, 9, 10];
+
+/** One theme for the menus and one per level (keys match level keys). */
+export const THEMES: Record<string, Theme> = {
+  menu: { id: 'menu', root: 60, scale: MAJOR, chords: [0, 5, 3, 4], bpm: 96, drums: 'soft', seed: 11 },
+  level1: { id: 'level1', root: 65, scale: MAJOR, chords: [0, 3, 5, 4], bpm: 112, drums: 'full', seed: 21 },
+  level2: { id: 'level2', root: 67, scale: MAJOR, chords: [0, 4, 5, 3], bpm: 118, drums: 'full', seed: 37 },
+  level3: { id: 'level3', root: 62, scale: DORIAN, chords: [0, 6, 5, 6], bpm: 126, drums: 'full', seed: 53 },
+  level4: { id: 'level4', root: 57, scale: MINOR, chords: [0, 5, 2, 6], bpm: 92, drums: 'soft', seed: 71 },
+};
+
+/** MIDI note of scale degree `d` (may be negative or ≥ 7: wraps into other octaves). */
+export function degreeToMidi(theme: Pick<Theme, 'root' | 'scale'>, d: number): number {
+  const n = theme.scale.length;
+  const oct = Math.floor(d / n);
+  return theme.root + 12 * oct + theme.scale[((d % n) + n) % n]!;
+}
+
+export const midiToHz = (m: number): number => 440 * 2 ** ((m - 69) / 12);
+
+/** Small seeded PRNG (mulberry32). */
+function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Composes a theme into a loop: bass + arpeggio + melody + drums, one bar per chord. */
+export function composeLoop(theme: Theme): Loop {
+  const rand = rng(theme.seed);
+  const events: NoteEvent[] = [];
+  const bars = theme.chords.length;
+
+  // Melody rhythm: one 1-bar pattern of onsets, reused every bar so the tune is catchy.
+  const onsets = [0, 3, 6, 8, 10, 12, 14].filter((_, i) => i === 0 || rand() < 0.7);
+
+  theme.chords.forEach((deg, bar) => {
+    const at = bar * STEPS_PER_BAR;
+    const chord = [deg, deg + 2, deg + 4];
+
+    // Bass: root on the beat, fifth before the next bar.
+    events.push({ step: at, voice: 'bass', midi: degreeToMidi(theme, deg - 14), len: 6, vel: 0.9 });
+    events.push({ step: at + 8, voice: 'bass', midi: degreeToMidi(theme, deg - 14), len: 4, vel: 0.7 });
+    events.push({ step: at + 12, voice: 'bass', midi: degreeToMidi(theme, deg + 4 - 14), len: 4, vel: 0.6 });
+
+    // Arpeggio: chord tones going up and down on 8th notes, an octave below the melody.
+    const arp = [0, 1, 2, 1, 0, 1, 2, 1];
+    arp.forEach((k, i) => events.push({ step: at + i * 2, voice: 'arp', midi: degreeToMidi(theme, chord[k]! - 7), len: 2, vel: i % 4 === 0 ? 0.8 : 0.5 }));
+
+    // Melody: chord tones on strong steps, scale neighbours elsewhere; the last bar resolves to the tonic.
+    onsets.forEach((s, i) => {
+      const next = onsets[i + 1] ?? STEPS_PER_BAR;
+      const last = bar === bars - 1 && i === onsets.length - 1;
+      const strong = s % 4 === 0;
+      const d = last ? 7 : strong ? chord[Math.floor(rand() * 3)]! + (rand() < 0.5 ? 7 : 0) : deg + Math.floor(rand() * 9);
+      events.push({ step: at + s, voice: 'lead', midi: degreeToMidi(theme, d), len: Math.max(1, Math.min(next - s, 4)), vel: strong ? 0.9 : 0.65 });
+    });
+
+    // Drums.
+    for (let s = 0; s < STEPS_PER_BAR; s++) {
+      if (theme.drums === 'full' && (s === 0 || s === 8 || (s === 10 && bar % 2 === 1))) events.push({ step: at + s, voice: 'kick', len: 1, vel: 1 });
+      if (theme.drums === 'full' ? s % 2 === 0 : s === 4 || s === 12) events.push({ step: at + s, voice: 'hat', len: 1, vel: s % 4 === 2 ? 0.6 : 0.35 });
+    }
+  });
+
+  return { theme, steps: bars * STEPS_PER_BAR, events: events.sort((a, b) => a.step - b.step) };
+}
+
+/** Seconds per 16th note. */
+export const stepSeconds = (bpm: number): number => 60 / bpm / 4;

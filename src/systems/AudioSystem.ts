@@ -1,5 +1,7 @@
+import { composeLoop, midiToHz, stepSeconds, THEMES, type Loop, type NoteEvent } from '../core/music';
+
 /**
- * Tiny synthesized SFX via Web Audio (no audio files).
+ * Tiny synthesized SFX and procedural music (core/music.ts) via Web Audio (no audio files).
  * The AudioContext is created lazily and resumed on the first user gesture (browser autoplay rules).
  */
 export type Sfx =
@@ -17,10 +19,30 @@ export type Sfx =
   | 'select'
   | 'boing';
 
+const MUSIC_VOLUME = 0.55;
+/** Music volume while the game is paused. */
+const MUSIC_DUCKED = 0.18;
+/** How far ahead notes are scheduled, s; the scheduler runs every SCHEDULE_MS. */
+const LOOKAHEAD = 0.15;
+const SCHEDULE_MS = 25;
+
 class AudioSystem {
   private ctx?: AudioContext;
   private master?: GainNode;
   muted = false;
+
+  // --- music
+  private musicBus?: GainNode;
+  private noiseBuf?: AudioBuffer;
+  /** Theme requested by the current scene (starts once audio is unlocked). */
+  private wantTheme: string | null = null;
+  private loop?: Loop;
+  /** Events per 16th-note step of the current loop. */
+  private byStep: NoteEvent[][] = [];
+  private step = 0;
+  private nextTime = 0;
+  private timer?: ReturnType<typeof setInterval>;
+  private ducked = false;
 
   /** Call from a user-gesture handler (keydown/click) to unlock audio. */
   unlock(): void {
@@ -30,8 +52,110 @@ class AudioSystem {
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.25;
       this.master.connect(this.ctx.destination);
+      this.musicBus = this.ctx.createGain();
+      this.musicBus.gain.value = MUSIC_VOLUME;
+      this.musicBus.connect(this.master);
+      if (this.wantTheme) this.startMusic();
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume();
+  }
+
+  /** Plays a theme from core/music.ts (by id; unknown ids use the menu theme). No-op if already playing. */
+  playMusic(id: string): void {
+    if (this.wantTheme === id && this.timer) return;
+    this.wantTheme = id;
+    this.startMusic();
+  }
+
+  stopMusic(): void {
+    this.wantTheme = null;
+    if (this.timer) clearInterval(this.timer);
+    this.timer = undefined;
+  }
+
+  /** Lowers the music (pause menu) or restores it. */
+  duckMusic(on: boolean): void {
+    this.ducked = on;
+    const ctx = this.ctx;
+    if (ctx && this.musicBus) this.musicBus.gain.setTargetAtTime(on ? MUSIC_DUCKED : MUSIC_VOLUME, ctx.currentTime, 0.08);
+  }
+
+  private startMusic(): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.wantTheme) return;
+    this.loop = composeLoop(THEMES[this.wantTheme] ?? THEMES.menu!);
+    this.byStep = Array.from({ length: this.loop.steps }, () => []);
+    for (const e of this.loop.events) this.byStep[e.step]!.push(e);
+    this.step = 0;
+    this.nextTime = ctx.currentTime + 0.05;
+    this.duckMusic(this.ducked);
+    if (!this.timer) this.timer = setInterval(() => this.schedule(), SCHEDULE_MS);
+  }
+
+  private schedule(): void {
+    const ctx = this.ctx;
+    const loop = this.loop;
+    if (!ctx || !loop || ctx.state !== 'running') return;
+    // Background tabs throttle timers: skip what was missed instead of playing it all at once.
+    if (this.nextTime < ctx.currentTime - 0.1) this.nextTime = ctx.currentTime + 0.05;
+    const dt = stepSeconds(loop.theme.bpm);
+    while (this.nextTime < ctx.currentTime + LOOKAHEAD) {
+      for (const e of this.byStep[this.step]!) this.voice(e, this.nextTime, dt);
+      this.step = (this.step + 1) % loop.steps;
+      this.nextTime += dt;
+    }
+  }
+
+  private voice(e: NoteEvent, t: number, dt: number): void {
+    const ctx = this.ctx!;
+    const out = this.musicBus!;
+    const dur = e.len * dt;
+    if (e.voice === 'hat') {
+      if (!this.noiseBuf) {
+        const n = Math.floor(ctx.sampleRate * 0.05);
+        this.noiseBuf = ctx.createBuffer(1, n, ctx.sampleRate);
+        const d = this.noiseBuf.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      const f = ctx.createBiquadFilter();
+      f.type = 'highpass';
+      f.frequency.value = 7000;
+      const g = ctx.createGain();
+      g.gain.value = 0.16 * e.vel;
+      src.connect(f).connect(g).connect(out);
+      src.start(t);
+      return;
+    }
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    let node: AudioNode = osc;
+    let peak: number;
+    if (e.voice === 'kick') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(130, t);
+      osc.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+      peak = 0.7 * e.vel;
+    } else {
+      osc.frequency.value = midiToHz(e.midi!);
+      osc.type = e.voice === 'bass' ? 'triangle' : e.voice === 'arp' ? 'square' : 'triangle';
+      peak = e.voice === 'bass' ? 0.45 * e.vel : e.voice === 'arp' ? 0.05 * e.vel : 0.2 * e.vel;
+      if (e.voice === 'arp') {
+        const f = ctx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.value = 1500;
+        osc.connect(f);
+        node = f;
+      }
+    }
+    const end = e.voice === 'kick' ? t + 0.15 : t + dur * 0.95;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, end);
+    node.connect(g).connect(out);
+    osc.start(t);
+    osc.stop(end + 0.02);
   }
 
   toggleMute(): boolean {

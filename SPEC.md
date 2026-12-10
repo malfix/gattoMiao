@@ -47,7 +47,8 @@ Platform 3D in vista isometrica. Gatto attraversa livelli domestici a più altez
 - L1 tutorial (movimento, salto, pesci, uscita); L2 dash + rompibili + roomba; L3 piattaforme mobili + trappole + tutto insieme.
 - HUD: vite, pesci raccolti / richiesti, tempo.
 - Grafica placeholder generata da codice (cubi iso colorati, sagome semplici). Sostituibile con sprite in futuro.
-- SFX generati via Web Audio (salto, miao al danno, graffio, pickup, dash, porta aperta). Niente musica.
+- SFX generati via Web Audio (salto, miao al danno, graffio, pickup, dash, porta aperta, boing dei cuscini).
+- Musica procedurale (`core/music.ts`): un tema per i menu e uno per livello (tonalità, scala, giro di accordi, tempo), composto in un loop deterministico di basso, arpeggio, melodia e percussioni; suonato da `AudioSystem` con scheduler a lookahead. Parte al primo input (regole autoplay), si abbassa in pausa, si ferma nelle schermate finali, M silenzia tutto.
 
 ## Formato livelli (JSON nostro; convertitore Tiled in futuro)
 ```json
@@ -71,7 +72,7 @@ Platform 3D in vista isometrica. Gatto attraversa livelli domestici a più altez
 `z` delle entità omesso = sopra la superficie della cella. `tiles` opzionale = matrice tipo materiale per colore/stile.
 
 ## Fuori scope MVP
-Rotazione camera, mobile/touch, musica, arrampicata, salto sulla testa dei nemici, editor Tiled.
+Rotazione camera, mobile/touch, arrampicata, salto sulla testa dei nemici, editor Tiled.
 
 ## Decisioni emerse durante lo sviluppo
 - **Facing**: segue la velocità quando il gatto si muove (un tasto rilasciato un frame prima dell'altro non lo fa girare), l'input quando è fermo.

@@ -33,6 +33,7 @@ export class MenuScene extends Phaser.Scene {
     const { width, height } = this.scale;
     this.cursor = 0;
     this.leaving = false;
+    audio.playMusic('menu');
     this.add
       .text(width / 2, height * 0.16, 'gattoMiao', { ...TEXT, fontSize: '72px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 10 })
       .setOrigin(0.5);

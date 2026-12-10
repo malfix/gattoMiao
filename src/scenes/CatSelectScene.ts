@@ -72,6 +72,7 @@ export class CatSelectScene extends Phaser.Scene {
     const { width, height } = this.scale;
     this.leaving = false;
     this.reelIndex = 0;
+    audio.playMusic('menu');
     const saved = catBreed.get().id;
     this.cursor = Math.max(0, BREEDS.findIndex((b) => b.id === saved));
     for (const b of BREEDS) ensureCatHead(this, b.id);

@@ -34,6 +34,7 @@ export class OptionsScene extends Phaser.Scene {
     const { width, height } = this.scale;
     this.cursor = 0;
     this.listening = null;
+    audio.playMusic('menu');
 
     this.add
       .text(width / 2, height * 0.12, 'Opzioni gamepad', { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })

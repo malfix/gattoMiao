@@ -75,9 +75,11 @@ export class HudScene extends Phaser.Scene {
     if (this.paused) {
       this.scene.resume('Game');
       this.pauseLayer.setVisible(false);
+      audio.duckMusic(false);
     } else if (game.mode === 'play') {
       this.scene.pause('Game');
       this.pauseLayer.setVisible(true);
+      audio.duckMusic(true);
     }
   }
 

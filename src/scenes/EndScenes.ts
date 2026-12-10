@@ -14,6 +14,7 @@ abstract class EndScene extends Phaser.Scene {
   protected abstract next(): void;
 
   create(): void {
+    audio.stopMusic();
     const { width, height } = this.scale;
     const run = this.registry.get('run') as RunState | undefined;
     this.add.text(width / 2, height / 3, this.title, TITLE).setOrigin(0.5);

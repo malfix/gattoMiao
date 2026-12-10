@@ -23,7 +23,7 @@ npm run build        # build di produzione in dist/
 | Scatto | K / Shift | B / RB |
 | Graffio | J | X |
 | Pausa | Esc | Start (Menu) |
-| Audio on/off | M | — |
+| Audio on/off (effetti e musica) | M | — |
 | Seleziona livello (dal menu) | L | — |
 | Scegli il gatto (dal menu) | G | — |
 | Opzioni gamepad (dal menu) | O | Y |
@@ -79,7 +79,7 @@ src/
   level/      schema e validazione dei livelli
   entities/   oggetti di gioco (logica + sprite): gatto, casse, pesci, roomba, piattaforme...
   render/     texture placeholder generate da codice, terreno, effetti
-  systems/    input (tastiera + gamepad), audio sintetizzato (Web Audio)
+  systems/    input (tastiera + gamepad), audio sintetizzato (Web Audio): effetti e musica
   scenes/     Boot, Menu, Game, Hud, Win, GameOver
 tests/unit/   Vitest      tests/e2e/   Playwright      tools/   editor livelli
 ```
