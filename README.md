@@ -6,6 +6,12 @@ Platform 3D in vista isometrica (Phaser 3 + TypeScript). Un gatto attraversa la 
 
 Ogni push su `main` ripubblica il gioco su GitHub Pages (`.github/workflows/deploy.yml`: test unitari, build, deploy).
 
+## Telefono, tablet, offline
+
+- **Touch**: su telefoni e tablet compaiono una levetta (metà sinistra dello schermo) e i pulsanti SALTO, SCATTO, GRAFFIO e ❚❚. Si gioca in orizzontale.
+- **Installabile**: dal browser «Aggiungi a schermata Home» / «Installa app». Dopo la prima visita il gioco funziona anche **offline** (service worker generato a ogni build da `tools/serviceWorker.ts`, che mette in cache l'intera build; gli aggiornamenti arrivano al primo avvio online).
+- Icone: `public/icons/icon.svg`; dopo averla modificata `node tools/build-icons.mjs` rigenera i PNG.
+
 ## Avvio
 
 ```bash

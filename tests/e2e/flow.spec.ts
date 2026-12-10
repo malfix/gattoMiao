@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { catState, hold, openGame, sim, teleport, waitGrounded } from './helpers';
+import { catState, hold, openGame, sim, teleport, waitGrounded, pressUntilScene } from './helpers';
 
 const isActive = (page: Page, key: string) =>
   page.waitForFunction((k) => (window as any).__game.scene.isActive(k), key, { timeout: 15_000 });
@@ -72,7 +72,12 @@ test('Esc pauses and resumes the game', async ({ page }) => {
 test('full run: level 1 → 2 → 3 → 4 → win screen → menu', async ({ page }) => {
   test.setTimeout(60_000);
   const errors = await openGame(page);
-  for (const [key, shot] of [['level1', 'run-level1'], ['level2', 'run-level2'], ['level3', 'run-level3'], ['level4', 'run-level4']] as const) {
+  for (const [key, shot] of [
+    ['level1', 'run-level1'],
+    ['level2', 'run-level2'],
+    ['level3', 'run-level3'],
+    ['level4', 'run-level4'],
+  ] as const) {
     await page.waitForFunction((k) => (window as any).__gatto?.scene.levelKey === k, key);
     await clearLevel(page, shot);
     await page.waitForFunction(() => (window as any).__gatto.scene.state?.complete === true);
@@ -86,8 +91,6 @@ test('full run: level 1 → 2 → 3 → 4 → win screen → menu', async ({ pag
     expect(rec.bestFish).toBeGreaterThan(0);
     expect(rec.bestTime).toBeGreaterThan(0);
   }
-  await page.waitForTimeout(500);
-  await page.keyboard.press('Enter');
-  await isActive(page, 'Menu');
+  await pressUntilScene(page, 'Enter', 'Menu');
   expect(errors).toEqual([]);
 });

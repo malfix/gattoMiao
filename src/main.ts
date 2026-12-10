@@ -23,6 +23,11 @@ const game = new Phaser.Game({
   scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, GameScene, HudScene, WinScene, GameOverScene],
 });
 
+// Offline play / installable app. Not in debug: tests intercept requests that a worker would bypass.
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !new URLSearchParams(window.location.search).has('debug')) {
+  window.addEventListener('load', () => void navigator.serviceWorker.register('./sw.js'));
+}
+
 if (new URLSearchParams(window.location.search).has('debug')) {
   (window as unknown as { __game: Phaser.Game }).__game = game;
   // Offline music render for tests / listening: stats + a 16-bit WAV as base64.

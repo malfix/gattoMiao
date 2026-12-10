@@ -51,14 +51,30 @@ export async function sim(page: Page, seconds: number): Promise<void> {
   else await page.waitForTimeout(seconds * 1000);
 }
 
-/** Advances the simulation in 1/60 s slices until `done(cat)` holds (at most `max` s). */
+/**
+ * Advances the simulation in 1/60 s slices until `done(cat)` holds (at most `max` s).
+ * The loop runs inside the page in one call (fast on a loaded machine), so `done` must be a
+ * self-contained function of the cat state (no outer variables).
+ */
 export async function simUntil(page: Page, done: (c: CatState) => boolean, max = 3): Promise<CatState> {
-  for (let t = 0; t <= max; t += 1 / 60) {
-    const c = await catState(page);
-    if (done(c)) return c;
-    await sim(page, 1 / 60);
+  if (!(await isManual(page))) {
+    await page.waitForFunction(`(${done.toString()})(window.__gatto.cat())`, undefined, { timeout: max * 1000 + 5000 });
+    return catState(page);
   }
-  throw new Error('simUntil: condition not reached');
+  const ok = await page.evaluate(
+    ([src, max]) => {
+      const g = (window as DebugWindow).__gatto!;
+      const f = (0, eval)(`(${src})`) as (c: CatState) => boolean;
+      for (let t = 0; t <= max; t += 1 / 60) {
+        if (f(g.cat())) return true;
+        g.advance(1 / 60);
+      }
+      return f(g.cat());
+    },
+    [done.toString(), max] as const,
+  );
+  if (!ok) throw new Error(`simUntil: ${done.toString()} not reached in ${max} s`);
+  return catState(page);
 }
 
 /** Holds keys for `ms` milliseconds of game time. */
@@ -80,3 +96,16 @@ export async function useFixtureLevel(page: Page, fixturePath: string): Promise<
 }
 
 export const lives = (page: Page) => page.evaluate(() => (window as any).__gatto.scene.run.lives as number);
+
+/**
+ * Presses `key` until scene `sceneKey` is active. End screens ignore input for their first 400 ms
+ * of game time, which on a loaded machine is longer than 400 ms of real time.
+ */
+export async function pressUntilScene(page: Page, key: string, sceneKey: string, tries = 20): Promise<void> {
+  for (let i = 0; i < tries; i++) {
+    if (await page.evaluate((k) => (window as DebugWindow).__game!.scene.isActive(k), sceneKey)) return;
+    await page.keyboard.press(key);
+    await page.waitForTimeout(250);
+  }
+  throw new Error(`pressUntilScene: ${sceneKey} never became active`);
+}

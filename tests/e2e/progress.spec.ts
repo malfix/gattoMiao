@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openGame, teleport, waitGrounded, sim } from './helpers';
+import { openGame, teleport, waitGrounded, sim, pressUntilScene } from './helpers';
 
 interface Snapshot {
   levelKey: string;
@@ -27,8 +27,7 @@ const snap = (page: Page): Promise<Snapshot> =>
     };
   });
 
-const activeScene = (page: Page, key: string) =>
-  page.waitForFunction((k) => (window as any).__game.scene.isActive(k), key);
+const activeScene = (page: Page, key: string) => page.waitForFunction((k) => (window as any).__game.scene.isActive(k), key);
 
 test('collecting the required fish opens the kennel and finishes level 1', async ({ page }) => {
   const errors = await openGame(page);
@@ -40,7 +39,11 @@ test('collecting the required fish opens the kennel and finishes level 1', async
   expect((await snap(page)).complete).toBe(false);
 
   // Fish at (4,3) on the table (h=3), (3,7) on the chair (h=2), (12,10) on the floor.
-  for (const [x, y, z] of [[4.5, 3.5, 3], [3.5, 7.5, 2], [12.5, 10.5, 1]] as const) {
+  for (const [x, y, z] of [
+    [4.5, 3.5, 3],
+    [3.5, 7.5, 2],
+    [12.5, 10.5, 1],
+  ] as const) {
     await teleport(page, x, y, z);
     await sim(page, 0.12);
   }
@@ -86,9 +89,7 @@ test('losing all 7 lives shows Game Over; Enter starts a fresh run', async ({ pa
   });
   await activeScene(page, 'GameOver');
   await page.screenshot({ path: 'test-results/game-over.png' });
-  await page.waitForTimeout(500); // input is ignored briefly so held keys do not skip the screen
-  await page.keyboard.press('Enter');
-  await activeScene(page, 'Game');
+  await pressUntilScene(page, 'Enter', 'Game'); // input is ignored briefly so held keys do not skip the screen
   await page.waitForFunction(() => (window as any).__gatto.scene.state);
   const s = await snap(page);
   expect(s.levelKey).toBe('level1');
