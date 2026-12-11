@@ -4,6 +4,7 @@ import { entityDepth } from '../core/depth';
 import { worldToScreen } from '../core/iso';
 import { makeSolid, type CollisionWorld, type Solid } from '../core/world';
 import type { BreakableDef } from '../level/schema';
+import { tex } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
 
 /** Edge length of a breakable crate, in tiles. */
@@ -33,7 +34,7 @@ export class Breakable {
     // The unit-cube texture scaled down projects exactly onto the smaller box (projection is linear).
     const top = worldToScreen(def.x + m, def.y + m, this.z + CRATE_SIZE);
     this.sprite = scene.add
-      .image(top.x, top.y, TEX.crate)
+      .image(top.x, top.y, ...tex(scene, TEX.crate))
       .setOrigin(0.5, 0)
       .setScale(CRATE_SIZE)
       .setDepth(entityDepth(this.x, this.y, this.z, CRATE_SIZE / 2, 4));

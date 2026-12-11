@@ -1,5 +1,5 @@
 {
-  "name": "Cucina",
+  "name": "Il prato",
   "par": 35,
   "heights": [
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 4, 4, 4],
@@ -16,18 +16,18 @@
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1]
   ],
   "tiles": [
-    [null, null, null, null, null, null, null, null, null, null, null, "shelf", "shelf", "shelf"],
-    [null, null, null, null, null, null, null, null, null, null, null, "shelf", "shelf", "shelf"],
-    [null, null, "carpet", "wood", "wood", "wood", null, null, null, null, null, "shelf", "shelf", "shelf"],
-    [null, null, "carpet", "wood", "wood", "wood", null, null, null, null, null, "wood", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile"],
-    [null, null, null, "carpet", "carpet", null, null, null, null, null, null, "tile", "tile", "tile"],
-    [null, null, null, "carpet", "carpet", null, null, null, null, null, null, "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile"]
+    [null, null, null, null, null, null, null, null, "sabbia", null, null, "roccia", "roccia", "roccia"],
+    [null, null, null, null, null, null, null, null, "sabbia", null, null, "roccia", "roccia", "roccia"],
+    [null, null, "fiorito", "lastre", "lastre", "lastre", null, null, "sabbia", null, null, "roccia", "roccia", "roccia"],
+    [null, null, "fiorito", "lastre", "lastre", "lastre", null, null, "sabbia", null, null, "lastre", "ciottoli", "ciottoli"],
+    ["sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sabbia", null, "ciottoli", "ciottoli", "ciottoli"],
+    ["sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sabbia", null, "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, null, null, null, null, "sabbia", null, null, "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, "fiorito", "fiorito", null, null, null, "sabbia", null, null, "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, "fiorito", "fiorito", null, null, null, "sabbia", null, null, "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, null, null, null, null, "sabbia", null, null, "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, null, null, null, null, "sabbia", null, null, "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, null, null, null, null, "sabbia", null, null, "ciottoli", "ciottoli", "ciottoli"]
   ],
   "spawn": {
     "x": 1,
@@ -68,7 +68,7 @@
   "hints": [
     "{move}: muoviti",
     "{jump}: salta — premi di nuovo in aria per il doppio salto",
-    "{scratch}: graffia la cassa!",
+    "{scratch}: graffia la cassetta!",
     "Raccogli 3 pesci per aprire la cuccia"
   ]
 }

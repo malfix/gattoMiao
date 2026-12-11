@@ -1,8 +1,10 @@
 import {
+  ENEMY_TYPES,
   MATERIALS,
   type BreakableDef,
   type CellPoint,
   type EnemyDef,
+  type EnemyType,
   type EntityPoint,
   type ExitDef,
   type HazardDef,
@@ -54,7 +56,7 @@ export function heightAt(level: Level, cx: number, cy: number): number {
 }
 
 function defaultMaterial(h: number): Material {
-  return h <= 1 ? 'floor' : 'wood';
+  return h <= 1 ? 'prato' : 'roccia';
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
@@ -208,8 +210,10 @@ export function parseLevel(raw: unknown): Level {
   const enemies: EnemyDef[] = list('enemies').flatMap((v, i) => {
     const where = `enemies[${i}]`;
     if (!isObj(v)) return void fail(`${where}: must be an object`), [];
-    if (v.type !== 'roomba') fail(`${where}.type: must be "roomba"`);
-    return [{ type: 'roomba' as const, path: path(v.path, where), speed: speed(v, where) }];
+    const type: EnemyType | null =
+      v.type === 'roomba' ? 'granchio' : (ENEMY_TYPES as readonly unknown[]).includes(v.type) ? (v.type as EnemyType) : null;
+    if (!type) fail(`${where}.type: must be one of ${ENEMY_TYPES.join(', ')}`);
+    return [{ type: type ?? 'granchio', path: path(v.path, where), speed: speed(v, where) }];
   });
 
   const platforms: PlatformDef[] = list('platforms').flatMap((v, i) => {

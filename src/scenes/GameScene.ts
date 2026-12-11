@@ -54,6 +54,8 @@ export const GAME_EVENTS = {
 type Mode = 'play' | 'exiting' | 'dead';
 
 const CAMERA_PADDING = 96;
+/** Deep water, behind the repeating water background (visible only during camera shake). */
+const WATER_COLOR = '#22657e';
 const CAMERA_LERP = 0.12;
 const LOCKED_HINT_COOLDOWN = 2;
 /** Hit-stop after scratching an enemy, seconds: the world freezes briefly to sell the impact. */
@@ -149,7 +151,7 @@ export class GameScene extends Phaser.Scene {
       const c = this.cellTop(p);
       this.checkpoints.push(new Checkpoint(this, i, c.x, c.y, c.z));
     });
-    for (const h of level.hazards) this.hazards.push(new Hazard(this, h.type, h.x, h.y, heightAt(level, h.x, h.y)));
+    for (const h of level.hazards) this.hazards.push(new Hazard(this, h.type, h.x, h.y, heightAt(level, h.x, h.y), level.materials[h.y]![h.x]!));
     for (const d of level.platforms) this.platforms.push(new MovingPlatform(this, this.world, d));
     for (const d of level.enemies) this.roombas.push(new Roomba(this, this.world, d));
     for (const p of level.cushions) {
@@ -176,6 +178,7 @@ export class GameScene extends Phaser.Scene {
     if (!this.cat || !this.world || !this.controls) return;
     this.controls.poll();
     const dt = delta / 1000;
+    this.terrain?.update(dt);
     if (this.freeze > 0) {
       this.freeze = Math.max(0, this.freeze - dt);
       return;
@@ -370,6 +373,8 @@ export class GameScene extends Phaser.Scene {
       h = cam.height;
     }
     cam.setBounds(x, y, w, h);
+    cam.setBackgroundColor(WATER_COLOR);
+    this.terrain?.addWaterBackground(x, y, w, h);
     cam.startFollow(this.catView!.sprite, true, CAMERA_LERP, CAMERA_LERP, 0, 20);
   }
 

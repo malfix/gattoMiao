@@ -1,6 +1,6 @@
 # gattoMiao
 
-Platform 3D in vista isometrica (Phaser 3 + TypeScript). Un gatto attraversa la casa, raccoglie pesci, evita roomba e trappole e torna alla sua cuccia. Specifica completa: [SPEC.md](SPEC.md).
+Platform 3D in vista isometrica (Phaser 3 + TypeScript). Un gatto attraversa isole di prato, rocce e sentieri circondate dall'acqua, raccoglie pesci, evita granchi, ricci, rane e trappole e torna alla sua cuccia. Specifica completa: [SPEC.md](SPEC.md).
 
 **▶ Gioca online: https://malfix.github.io/gattoMiao/**
 
@@ -65,10 +65,10 @@ Primo avvio dei test e2e: `npx playwright install chromium`.
 
 ## Livelli
 
-I livelli sono JSON in `public/levels/` (formato in SPEC.md); la mappa è `heights[y][x]`, `0` = vuoto.
+I livelli sono JSON in `public/levels/` (formato in SPEC.md); la mappa è `heights[y][x]`, `0` = acqua (caduta).
 `tools/build-levels.mjs` li genera da mappe ASCII più leggibili: modifica lì e lancia `npm run levels`
 (sovrascrive i JSON). `npm test` controlla per ogni livello: uscita e pesci raggiungibili, nessun blocco
-dai checkpoint, roomba su terreno piatto, cuscini (fino a +4), piattaforme che non attraversano il terreno.
+dai checkpoint, nemici su terreno piatto, funghi elastici (fino a +4), piattaforme che non attraversano il terreno.
 
 ## Struttura
 
@@ -77,8 +77,8 @@ src/
   core/       logica pura, senza Phaser (testabile): proiezione iso, AABB 3D, collisioni,
               fisica, controller del gatto, pattuglie, regole, ordinamento di profondità
   level/      schema e validazione dei livelli
-  entities/   oggetti di gioco (logica + sprite): gatto, casse, pesci, roomba, piattaforme...
-  render/     texture placeholder generate da codice, terreno, effetti
+  entities/   oggetti di gioco (logica + sprite): gatto, cassette, pesci, nemici, zattere...
+  render/     grafica disegnata da codice su Canvas 2D (outdoorArt, catArt), atlante texture, terreno e acqua, effetti
   systems/    input (tastiera + gamepad), audio sintetizzato (Web Audio): effetti e musica
   scenes/     Boot, Menu, Game, Hud, Win, GameOver
 tests/unit/   Vitest      tests/e2e/   Playwright      tools/   editor livelli

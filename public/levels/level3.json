@@ -1,5 +1,5 @@
 {
-  "name": "Terrazzo",
+  "name": "Il ruscello",
   "par": 75,
   "heights": [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4],
@@ -20,22 +20,22 @@
     [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1]
   ],
   "tiles": [
-    [null, null, null, null, null, null, null, null, null, "shelf", "shelf", "shelf", "shelf", "shelf", "shelf", "shelf"],
-    [null, null, null, null, null, null, null, null, null, "shelf", "shelf", "shelf", "shelf", "shelf", "shelf", "shelf"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "wood", "wood", "wood", "wood"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "wood", "wood", "wood", "wood"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "wood", "wood"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "wood"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"]
+    [null, null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia", "roccia", "roccia", "roccia", "roccia"],
+    [null, null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia", "roccia", "roccia", "roccia", "roccia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    ["sabbia", "sabbia", "sabbia", null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, "sabbia", null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    ["sabbia", "sabbia", "sabbia", null, null, null, null, null, null, null, null, null, "assi", "assi", "assi", "assi"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "assi", "assi", "assi", "assi"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "assi", "assi"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "assi"],
+    ["sabbia", "sabbia", "sabbia", "sabbia", "sabbia", null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, "sabbia", null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, "sabbia", null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, "sabbia", null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, "sabbia", null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli"]
   ],
   "spawn": {
     "x": 1,
@@ -120,7 +120,7 @@
   ],
   "enemies": [
     {
-      "type": "roomba",
+      "type": "granchio",
       "path": [
         [12, 15],
         [15, 15],
@@ -129,7 +129,7 @@
       "speed": 1.6
     },
     {
-      "type": "roomba",
+      "type": "rana",
       "path": [
         [9, 0],
         [9, 1]
@@ -159,5 +159,5 @@
       "speed": 1
     }
   ],
-  "hints": ["Le piattaforme ti trasportano: aspettale!", "Attento a spine e acqua"]
+  "hints": ["Le zattere ti trasportano: aspettale!", "Attento a rovi, cardi e fango"]
 }

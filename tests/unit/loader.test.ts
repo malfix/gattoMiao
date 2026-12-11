@@ -31,7 +31,7 @@ describe('parseLevel', () => {
     expect(l.depth).toBe(2);
     expect(l.checkpoints).toEqual([]);
     expect(l.enemies).toEqual([]);
-    expect(l.materials[0]).toEqual(['floor', 'floor', 'wood']);
+    expect(l.materials[0]).toEqual(['prato', 'prato', 'roccia']);
   });
 
   it('reads heights as heights[y][x]', () => {
@@ -42,10 +42,10 @@ describe('parseLevel', () => {
   });
 
   it('applies tile materials, keeping defaults for null', () => {
-    const l = parseLevel({ ...minimal(), tiles: [[null, 'carpet', null], [null, null, 'shelf']] });
-    expect(l.materials[0]![1]).toBe('carpet');
-    expect(l.materials[1]![2]).toBe('shelf');
-    expect(l.materials[1]![0]).toBe('floor');
+    const l = parseLevel({ ...minimal(), tiles: [[null, 'fiorito', null], [null, null, 'muschio']] });
+    expect(l.materials[0]![1]).toBe('fiorito');
+    expect(l.materials[1]![2]).toBe('muschio');
+    expect(l.materials[1]![0]).toBe('prato');
   });
 
   it('rejects ragged heights', () => {
@@ -89,6 +89,15 @@ describe('parseLevel', () => {
         expect.stringContaining('enemies[0].path'),
         expect.stringContaining('platforms[0].w'),
       ]),
+    );
+  });
+
+  it('reads enemy types, accepting the old "roomba" as a crab', () => {
+    const enemies = (type: string) => parseLevel({ ...minimal(), enemies: [{ type, path: [[0, 0], [1, 0]], speed: 1 }] }).enemies;
+    expect(enemies('riccio')[0]!.type).toBe('riccio');
+    expect(enemies('roomba')[0]!.type).toBe('granchio');
+    expect(problemsOf({ ...minimal(), enemies: [{ type: 'drago', path: [[0, 0], [1, 0]], speed: 1 }] })).toContainEqual(
+      expect.stringContaining('enemies[0].type'),
     );
   });
 

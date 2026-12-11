@@ -1,0 +1,244 @@
+import Phaser from 'phaser';
+import { TILE_H, TILE_W, TILE_Z } from '../config';
+import { ENEMY_TYPES, type EnemyType } from '../level/schema';
+import { makeCanvas, penSprite, poly, type Ctx, type Pt } from './canvasKit';
+import {
+  BLOCK_PAD,
+  BLOCK_TEX_H,
+  DECO_H,
+  DECO_W,
+  drawBlock,
+  drawBowl,
+  drawBrambles,
+  drawCrate,
+  drawDeco,
+  drawEnemy,
+  drawFish,
+  drawFoam,
+  drawKennel,
+  drawMud,
+  drawMushroom,
+  drawRaft,
+  drawThistles,
+  drawWater,
+  drawWaterRect,
+  ENEMY_FEET_Y,
+  ENEMY_FRAMES,
+  ENEMY_H,
+  ENEMY_W,
+  HAZARD_PAD,
+  MUSHROOM_PX,
+  WATER_FRAMES,
+  type BlockKind,
+  type DecoKind,
+  type Edge,
+  type Wet,
+} from './outdoorArt';
+
+/**
+ * Outdoor textures live as frames of a few large canvas "atlas" pages rather than one texture
+ * each: the renderer then batches hundreds of terrain and water sprites into a handful of draw
+ * calls. A frame is referenced by a TexRef, spread into `add.image(x, y, ...ref)` / `setTexture(...ref)`.
+ */
+export type TexRef = [key: string, frame: string];
+
+const PAGE_SIZE = 2048;
+/** Empty px between frames, so linear filtering never bleeds a neighbour in. */
+const GAP = 2;
+
+interface Page {
+  tex: Phaser.Textures.CanvasTexture;
+  ctx: Ctx;
+  x: number;
+  y: number;
+  rowH: number;
+  dirty: boolean;
+}
+interface Atlas {
+  pages: Page[];
+  frames: Map<string, TexRef>;
+}
+const atlases = new WeakMap<Phaser.Textures.TextureManager, Atlas>();
+
+function atlasOf(scene: Phaser.Scene): Atlas {
+  let a = atlases.get(scene.textures);
+  if (!a) {
+    a = { pages: [], frames: new Map() };
+    atlases.set(scene.textures, a);
+  }
+  return a;
+}
+
+function newPage(scene: Phaser.Scene, a: Atlas): Page {
+  const key = `outdoor-atlas-${a.pages.length}`;
+  const tex = scene.textures.createCanvas(key, PAGE_SIZE, PAGE_SIZE)!;
+  const page = { tex, ctx: tex.getContext(), x: 0, y: 0, rowH: 0, dirty: true };
+  a.pages.push(page);
+  return page;
+}
+
+/** Draws a frame into the atlas (once per name) and returns its reference. */
+function addFrame(scene: Phaser.Scene, name: string, w: number, h: number, draw: (c: Ctx) => void): TexRef {
+  const a = atlasOf(scene);
+  const known = a.frames.get(name);
+  if (known) return known;
+  const W = Math.ceil(w);
+  const H = Math.ceil(h);
+  let page = a.pages[a.pages.length - 1] ?? newPage(scene, a);
+  if (page.x + W > PAGE_SIZE) {
+    page.x = 0;
+    page.y += page.rowH + GAP;
+    page.rowH = 0;
+  }
+  if (page.y + H > PAGE_SIZE) page = newPage(scene, a);
+  const c = page.ctx;
+  c.save();
+  c.translate(page.x, page.y);
+  c.beginPath();
+  c.rect(0, 0, W, H);
+  c.clip();
+  draw(c);
+  c.restore();
+  page.tex.add(name, 0, page.x, page.y, W, H);
+  page.x += W + GAP;
+  page.rowH = Math.max(page.rowH, H);
+  page.dirty = true;
+  const ref: TexRef = [page.tex.key, name];
+  a.frames.set(name, ref);
+  return ref;
+}
+
+/** Uploads atlas pages that changed since the last call (after generating a batch of frames). */
+export function flushAtlas(scene: Phaser.Scene): void {
+  for (const p of atlasOf(scene).pages)
+    if (p.dirty) {
+      p.tex.refresh();
+      p.dirty = false;
+    }
+}
+
+/** Reference to an atlas frame generated earlier. */
+export function tex(scene: Phaser.Scene, name: string): TexRef {
+  const ref = atlasOf(scene).frames.get(name);
+  if (!ref) throw new Error(`outdoor texture "${name}" was not generated`);
+  return ref;
+}
+
+/** Frame names of the fixed outdoor textures. */
+export const OUT = {
+  fish: 'fish',
+  crate: 'crate',
+  bowl: 'bowl',
+  bowlActive: 'bowl-active',
+  kennelLocked: 'kennel-locked',
+  kennelOpen: 'kennel-open',
+  slab: 'slab',
+  cushion: 'cushion',
+  brambles: 'hazard-rovi',
+  thistles: 'hazard-cardi',
+  mud: 'hazard-fango',
+} as const;
+
+/** Enemy sprites are drawn at 2× and shown at half scale. */
+export const ENEMY_RES = 2;
+export const ENEMY_ORIGIN_Y = ENEMY_FEET_Y / ENEMY_H;
+export const enemyKey = (type: EnemyType, frame: number) => `enemy-${type}-${frame}`;
+
+export const waterKey = (frame: number, shallow: boolean) => `water-${shallow ? 'shallow' : 'deep'}-${frame}`;
+/** 64 × 32 repeating rectangle of deep water: a standalone texture, for the background TileSprite. */
+export const waterRectKey = (frame: number) => `water-rect-${frame}`;
+export const foamKey = (edge: Edge, frame: number) => `foam-${edge}-${frame}`;
+export const decoKey = (kind: DecoKind, variant: number) => `deco-${kind}-${variant}`;
+export const DECO_VARIANTS = 3;
+export const DECO_KINDS: readonly DecoKind[] = ['ciuffo', 'fiori', 'felce', 'canne', 'sassi', 'ninfee'];
+
+/** Terrain edge overlays, by edge of the top diamond: back-right, front-right, front-left, back-left. */
+export const EDGES: readonly Edge[] = ['br', 'fr', 'fl', 'bl'];
+/** Light rim along an edge whose neighbour is lower (ledge). */
+export const rimKey = (e: Edge) => `rim-${e}`;
+/** Soft shadow along an edge whose neighbour is higher (ambient occlusion at the foot of a wall). */
+export const aoKey = (e: Edge) => `ao-${e}`;
+
+/** Texture origin y that puts a block's top-face corner at the image position. */
+export const BLOCK_ORIGIN_Y = BLOCK_PAD / BLOCK_TEX_H;
+/** Texture origin y that puts a hazard's tile corner at the image position. */
+export const HAZARD_ORIGIN_Y = HAZARD_PAD / (TILE_H + HAZARD_PAD);
+export { MUSHROOM_PX };
+
+export const blockKey = (kind: BlockKind, variant: number, wet: Wet) => `block-${kind}-${variant}-${wet.L ? 'w' : 'd'}${wet.R ? 'w' : 'd'}`;
+
+/** Draws a block on first use (there are many material × variant × wet combinations). Call flushAtlas after a batch. */
+export function ensureBlockTexture(scene: Phaser.Scene, kind: BlockKind, variant: number, wet: Wet): TexRef {
+  return addFrame(scene, blockKey(kind, variant, wet), TILE_W, BLOCK_TEX_H, (c) => {
+    c.translate(0, BLOCK_PAD);
+    drawBlock(c, kind, variant, wet);
+  });
+}
+
+const CORNER: Record<'t' | 'r' | 'b' | 'l', Pt> = { t: [TILE_W / 2, 0], r: [TILE_W, TILE_H / 2], b: [TILE_W / 2, TILE_H], l: [0, TILE_H / 2] };
+const EDGE_ENDS: Record<Edge, [Pt, Pt]> = { br: [CORNER.t, CORNER.r], fr: [CORNER.r, CORNER.b], fl: [CORNER.b, CORNER.l], bl: [CORNER.l, CORNER.t] };
+const lerp = (a: Pt, b: Pt, k: number): Pt => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+const CENTRE: Pt = [TILE_W / 2, TILE_H / 2];
+
+function drawRim(c: Ctx, e: Edge): void {
+  const [a, b] = EDGE_ENDS[e];
+  // Inset 1.5px towards the centre so the line sits on the top face.
+  const ia = lerp(a, CENTRE, 0.06);
+  const ib = lerp(b, CENTRE, 0.06);
+  c.strokeStyle = 'rgba(255,255,255,0.45)';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(...ia);
+  c.lineTo(...ib);
+  c.stroke();
+}
+
+function drawAo(c: Ctx, e: Edge): void {
+  const [a, b] = EDGE_ENDS[e];
+  for (const [k, alpha] of [[0.42, 0.08], [0.26, 0.1], [0.12, 0.12]] as const) poly(c, [a, b, lerp(b, CENTRE, k), lerp(a, CENTRE, k)], `rgba(0,0,0,${alpha})`);
+}
+
+function addStandalone(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c: Ctx) => void): void {
+  if (scene.textures.exists(key)) return;
+  const [cv, c] = makeCanvas(w, h);
+  draw(c);
+  scene.textures.addCanvas(key, cv);
+}
+
+/** Generates every fixed outdoor texture (props, water, hazards, enemies, decorations, edge overlays). */
+export function generateOutdoorTextures(scene: Phaser.Scene): void {
+  const add = (name: string, w: number, h: number, draw: (c: Ctx) => void) => addFrame(scene, name, w, h, draw);
+  add(OUT.fish, 26, 16, drawFish);
+  add(OUT.bowl, 34, 23, (c) => drawBowl(c, false));
+  add(OUT.bowlActive, 34, 23, (c) => drawBowl(c, true));
+  add(OUT.kennelLocked, 64, 64, (c) => drawKennel(c, false));
+  add(OUT.kennelOpen, 64, 64, (c) => drawKennel(c, true));
+  add(OUT.crate, TILE_W, TILE_H + TILE_Z, drawCrate);
+  add(OUT.cushion, TILE_W, TILE_H + MUSHROOM_PX, drawMushroom);
+  add(OUT.slab, TILE_W, TILE_H + TILE_Z / 4, (c) => drawRaft(c, TILE_Z / 4));
+  add(OUT.brambles, TILE_W, TILE_H + HAZARD_PAD, (c) => drawBrambles(c));
+  add(OUT.thistles, TILE_W, TILE_H + HAZARD_PAD, (c) => drawThistles(c));
+  add(OUT.mud, TILE_W, TILE_H + HAZARD_PAD, (c) => drawMud(c));
+  for (const e of EDGES) {
+    add(rimKey(e), TILE_W, TILE_H, (c) => drawRim(c, e));
+    add(aoKey(e), TILE_W, TILE_H, (c) => drawAo(c, e));
+  }
+
+  for (let f = 0; f < WATER_FRAMES; f++) {
+    add(waterKey(f, false), TILE_W, TILE_H, (c) => drawWater(c, f, false));
+    add(waterKey(f, true), TILE_W, TILE_H, (c) => drawWater(c, f, true));
+    for (const e of EDGES) add(foamKey(e, f), TILE_W, TILE_H, (c) => drawFoam(c, f, e));
+    addStandalone(scene, waterRectKey(f), TILE_W, TILE_H, (c) => drawWaterRect(c, f));
+  }
+
+  for (const type of ENEMY_TYPES)
+    for (let f = 0; f < ENEMY_FRAMES[type]; f++) {
+      const sprite = penSprite(ENEMY_W, ENEMY_H, ENEMY_RES, (p) => drawEnemy(p, type, f), 4, 32);
+      add(enemyKey(type, f), sprite.width, sprite.height, (c) => c.drawImage(sprite, 0, 0));
+    }
+
+  DECO_KINDS.forEach((kind, k) => {
+    for (let v = 0; v < DECO_VARIANTS; v++) add(decoKey(kind, v), DECO_W, DECO_H, (c) => drawDeco(c, kind, 31 + v * 10 + k));
+  });
+  flushAtlas(scene);
+}

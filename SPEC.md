@@ -1,11 +1,11 @@
 # gattoMiao — SPEC
 
 ## Concept
-Platform 3D in vista isometrica. Gatto attraversa livelli domestici a più altezze (pavimento, sedie, tavoli, mensole), raccoglie pesci, evita roomba e trappole, raggiunge la cuccia (uscita).
+Platform 3D in vista isometrica. Gatto attraversa livelli all'aperto a più altezze (prato, sentieri, rocce, assi di legno) circondati dall'acqua, raccoglie pesci, evita nemici e trappole, raggiunge la cuccia (uscita).
 
 ## Mondo
 - Griglia iso 2:1, tile 64×32 px, altezza blocco 32 px.
-- Mondo 3D logico `(x, y, z)` in unità tile (float). Terreno = heightmap: ogni cella è una colonna piena da 0 a `h`; `h = 0` = vuoto (caduta).
+- Mondo 3D logico `(x, y, z)` in unità tile (float). Terreno = heightmap: ogni cella è una colonna piena da 0 a `h`; `h = 0` = acqua (caduta).
 - Camera ad angolo fisso, segue il gatto con smoothing, limitata ai bordi del livello. Nessuna rotazione.
 - Ombra blob sotto il gatto proiettata sulla superficie sottostante (indispensabile per giudicare i salti in iso).
 
@@ -32,28 +32,28 @@ Platform 3D in vista isometrica. Gatto attraversa livelli domestici a più altez
 - Checkpoint (ciotola) attivati al passaggio.
 
 ## Vite e morte
-- **7 vite** per partita. Ogni colpo (nemico, trappola) o caduta nel vuoto = −1 vita + respawn all'ultimo checkpoint, con breve invulnerabilità.
+- **7 vite** per partita. Ogni colpo (nemico, trappola) o caduta in acqua = −1 vita + respawn all'ultimo checkpoint, con breve invulnerabilità.
 - 0 vite = Game Over → riparte dal livello da cui è iniziata la partita (livello 1 con "Nuova partita").
 
 ## Pericoli
-- **Nemici mobili**: roomba che pattuglia un percorso (lista waypoint). Contatto = −1 vita. Muore con un graffio.
-- **Trappole statiche**: spine (danno), acqua (danno + respawn).
+- **Nemici mobili**: granchio, riccio o rana (`type`), stesso comportamento: pattuglia un percorso (lista waypoint). Contatto = −1 vita. Muore con un graffio. La rana segue il percorso a balzi (solo grafica). Nei file vecchi `"roomba"` vale come granchio.
+- **Trappole statiche**: `spikes` (danno; rovi su terreno erboso, cardi su pietra e sabbia), `water` (danno; disegnata come pozza di fango).
 - **Piattaforme mobili**: si muovono tra waypoint, trasportano il gatto.
-- **Rompibili**: vasi/scatole, graffio li rompe; possono contenere pesci o liberare un passaggio.
-- **Cuscini elastici**: atterrarci (o camminarci sopra) rilancia il gatto in alto: ~2,4 caselle, ~4,5 tenendo premuto il salto. Il rimbalzo restituisce doppio salto e scatto in aria. Regola livelli: dal cuscino si sale fino a +4 su una cella distante al massimo 1 casella di vuoto (rimbalzo tenuto + doppio salto; verificato in `cushion.test.ts`).
+- **Rompibili**: cassette di legno, graffio le rompe; possono contenere pesci o liberare un passaggio.
+- **Funghi elastici** (`cushions`): atterrarci (o camminarci sopra) rilancia il gatto in alto: ~2,4 caselle, ~4,5 tenendo premuto il salto. Il rimbalzo restituisce doppio salto e scatto in aria. Regola livelli: dal fungo si sale fino a +4 su una cella distante al massimo 1 casella di vuoto (rimbalzo tenuto + doppio salto; verificato in `cushion.test.ts`).
 
 ## Contenuti MVP
 - Menu principale (Nuova partita / Seleziona livello / Opzioni) → Livello 1 → 2 → 3 → schermata vittoria. Game over schermata (Invio ricomincia, Esc menu).
-- L1 tutorial (movimento, salto, pesci, uscita); L2 dash + rompibili + roomba; L3 piattaforme mobili + trappole + tutto insieme.
+- L1 tutorial (movimento, salto, pesci, uscita); L2 dash + rompibili + nemici; L3 piattaforme mobili + trappole + tutto insieme.
 - HUD: vite, pesci raccolti / richiesti, tempo.
-- Grafica placeholder generata da codice (cubi iso colorati, sagome semplici). Sostituibile con sprite in futuro.
-- SFX generati via Web Audio (salto, miao al danno, graffio, pickup, dash, porta aperta, boing dei cuscini).
+- Grafica disegnata da codice su Canvas 2D (vedi "Ambientazione esterna" sotto).
+- SFX generati via Web Audio (salto, miao al danno, graffio, pickup, dash, porta aperta, boing dei funghi).
 - Musica procedurale (`core/music.ts`): un tema per i menu e uno per livello (tonalità, scala, giro di accordi, tempo), composto in un loop deterministico di basso, arpeggio, melodia e percussioni; suonato da `AudioSystem` con scheduler a lookahead. Parte al primo input (regole autoplay), si abbassa in pausa, si ferma nelle schermate finali, M silenzia tutto.
 
 ## Formato livelli (JSON nostro; convertitore Tiled in futuro)
 ```json
 {
-  "name": "cucina-1",
+  "name": "prato-1",
   "heights": [[1,1,1,1],[1,2,2,1],[1,2,2,1],[1,1,1,0]],
   "tiles":   null,
   "spawn":   { "x": 0, "y": 0 },
@@ -62,7 +62,7 @@ Platform 3D in vista isometrica. Gatto attraversa livelli domestici a più altez
   "checkpoints": [{ "x": 2, "y": 3 }],
   "breakables":  [{ "x": 3, "y": 1, "contains": "fish" }],
   "hazards":     [{ "type": "spikes", "x": 0, "y": 2 }],
-  "enemies":     [{ "type": "roomba", "path": [[0,3],[2,3]], "speed": 1.5 }],
+  "enemies":     [{ "type": "granchio", "path": [[0,3],[2,3]], "speed": 1.5 }],
   "platforms":   [{ "w": 1, "d": 1, "z": 2, "path": [[0,1],[0,3]], "speed": 1 }],
   "cushions":    [{ "x": 2, "y": 2 }],
   "hints":       ["Spazio: salta"],
@@ -77,7 +77,7 @@ Rotazione camera, mobile/touch, arrampicata, salto sulla testa dei nemici, edito
 ## Decisioni emerse durante lo sviluppo
 - **Facing**: segue la velocità quando il gatto si muove (un tasto rilasciato un frame prima dell'altro non lo fa girare), l'input quando è fermo.
 - **Scatto**: a fine scatto la velocità torna a quella di corsa (niente scivolata); saltare durante lo scatto lo interrompe mantenendo lo slancio. Durante lo scatto a terra il gatto resta "a terra" (salto pieno disponibile).
-- **Piattaforme e roomba** sostano ai capolinea (piattaforme 1 s, roomba 0.4 s). Le piattaforme vanno progettate **a filo** con il terreno dove attraccano: il gatto (alto 0.6) passa sotto una piattaforma sospesa a +1.
+- **Piattaforme e nemici** sostano ai capolinea (piattaforme 1 s, nemici 0.4 s). Le piattaforme vanno progettate **a filo** con il terreno dove attraccano: il gatto (alto 0.6) passa sotto una piattaforma sospesa a +1.
 - **Checkpoint prima dei salti senza ritorno**: morire riporta all'ultimo checkpoint, quindi un checkpoint oltre un salto a senso unico può bloccare il livello.
 - **Rimappatura gamepad**: schermata Opzioni; ogni azione (salto, scatto, graffio, pausa) ha ≥ 1 tasto e un tasto appartiene a una sola azione (assegnarlo a un'altra lo sposta; se un'azione resta senza tasti eredita quelli precedenti). D-pad non assegnabile. Navigazione del menu opzioni con tasti fissi (A/B/d-pad) per poter sempre annullare una mappatura sbagliata. Salvata in `localStorage`; dati non validi → predefiniti.
 - **Progressi salvati** (`localStorage`): solo livelli completati, con miglior numero di pesci e miglior tempo, tenuti separati (un record può migliorare senza l'altro). Livello N sbloccato se N−1 è completato. Il tempo conta solo il gioco attivo (pausa e animazione d'uscita escluse). Nessun salvataggio a metà livello.
@@ -94,11 +94,18 @@ Rotazione camera, mobile/touch, arrampicata, salto sulla testa dei nemici, edito
   | +1 | 2 | 4 | 7 | 4 |
   | +2 | — | 4 | 6 | 2 |
 
-  Un vuoto di 6 celle con 2 di discesa richiede lo scatto (usato in Salotto). `npm test` verifica che ogni livello sia completabile con queste regole.
+  Un vuoto di 6 celle con 2 di discesa richiede lo scatto (usato in Le rocce). `npm test` verifica che ogni livello sia completabile con queste regole.
 
 - **8 direzioni**: il gatto mostra la direzione in cui guarda (proiettata sullo schermo e arrotondata a 8 direzioni, `viewFor` in `core/catPose.ts`): 5 viste disegnate (profilo, 3/4 fronte, fronte, 3/4 dietro, dietro) + 3 specchiate. Ogni vista ha tutte le pose; texture generate solo per la razza in uso.
 - **Razze del gatto**: solo estetiche (stessa hitbox e abilità per tutte). Disegnate da codice per razza × posa, a risoluzione doppia (sprite in scala 0.5) con contorno scuro per staccare dal fondo. Posa scelta da una funzione pura (`core/catPose.ts`): graffio > scatto > aria (salto/caduta) > corsa (frame legati alla distanza percorsa, non al tempo) > fermo (idle + battito di ciglia).
-- **Game feel**: polvere all'atterraggio (proporzionale alla velocità di caduta) e allo stacco, anello sul doppio salto, squash all'atterraggio, scintille su pesci/checkpoint/roomba, hit-stop di 70 ms quando si elimina un roomba, scossa della camera su danno/rottura. L'hit-stop congela la simulazione, non il rendering.
+- **Game feel**: polvere all'atterraggio (proporzionale alla velocità di caduta) e allo stacco, anello sul doppio salto, squash all'atterraggio, scintille su pesci/checkpoint/nemici, hit-stop di 70 ms quando si elimina un nemico, scossa della camera su danno/rottura. L'hit-stop congela la simulazione, non il rendering.
 - **Leggibilità iso**: bordo chiaro sui lati delle colonne che danno su un dislivello, ombra morbida ai piedi delle pareti più alte; in aria (≥ 0,35 sopra la superficie) casella di atterraggio + filo a piombo tratteggiato fino all'ombra; silhouette del gatto sopra il terreno quando una colonna davanti lo copre (`core/occlusion.ts`).
 - **Stelle** (3 per livello): tutti i pesci in una partita, tempo entro `par` (secondi, opzionale nel livello), nessuna vita persa. Pesci e tempo si ricavano dai record salvati (anche salvataggi vecchi); "senza danni" è un flag nuovo nel salvataggio. Si accumulano fra partite diverse.
-- **Livello 4 (Camera da letto)**: introduce i cuscini; armadio e libreria a +4 raggiungibili solo col rimbalzo tenuto + doppio salto.
+- **Livello 4 (La radura)**: introduce i funghi elastici; rupe muschiosa e guglia di roccia a +4 raggiungibili solo col rimbalzo tenuto + doppio salto.
+- **Ambientazione esterna** (sostituisce la casa): livelli Il prato, Le rocce, Il ruscello, La radura.
+  - Materiali (`tiles`): `prato` (predefinito a h1), `fiorito`, `erbaalta`, `sentiero`, `ciottoli`, `ghiaia`, `sabbia`, `roccia` (predefinito sopra h1), `muschio`, `lastre`, `assi`. Solo estetici.
+  - Colonne a strati: in cima il materiale, sotto il suo "corpo" (terra; arenaria per la sabbia), più in basso roccia. 3 varianti per materiale scelte dall'hash della cella.
+  - Acqua al posto del vuoto: superficie a z 0,2 (copre il piede delle colonne, che ha una fascia bagnata), animata in 16 fotogrammi, più chiara vicino a riva, schiuma sui lati che toccano terra. Oltre 2 celle dal bordo un TileSprite ripetuto riempie i limiti della camera. Un gatto che cade affonda sotto la superficie.
+  - Decorazioni senza collisione piazzate in automatico (ciuffi, fiori, canne sulle rive, felci, sassi, ninfee), mai sulle celle con entità o percorsi.
+  - Disegno: `render/outdoorArt.ts` (Canvas 2D con texture applicate ai fianchi obliqui via trasformazioni affini), registrato in un atlante di pagine 2048×2048 (`render/outdoorTextures.ts`) per tenere basso il numero di draw call. I gatti (`render/catArt.ts`) usano lo stesso Pen su Canvas: contorno marrone caldo e luce morbida dall'alto.
+  - Il builder dei livelli rende sabbia le celle a h1 che toccano l'acqua.

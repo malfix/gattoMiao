@@ -5,6 +5,7 @@ import { worldToScreen } from '../core/iso';
 import { makePatrol, stepPatrol, type Patrol } from '../core/patrol';
 import { makeSolid, type CollisionWorld, type Solid } from '../core/world';
 import type { PlatformDef } from '../level/schema';
+import { tex } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
 
 export const PLATFORM_THICKNESS = 0.25;
@@ -29,7 +30,7 @@ export class MovingPlatform {
     const [x, y] = def.path[0]!;
     this.solid = world.addSolid(makeSolid(box(x, y, def.z - PLATFORM_THICKNESS, x + def.w, y + def.d, def.z)));
     for (let j = 0; j < Math.ceil(def.d); j++)
-      for (let i = 0; i < Math.ceil(def.w); i++) this.pieces.push(scene.add.image(0, 0, TEX.slab).setOrigin(0.5, 0));
+      for (let i = 0; i < Math.ceil(def.w); i++) this.pieces.push(scene.add.image(0, 0, ...tex(scene, TEX.slab)).setOrigin(0.5, 0));
     this.render();
   }
 

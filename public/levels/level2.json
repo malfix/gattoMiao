@@ -1,5 +1,5 @@
 {
-  "name": "Salotto",
+  "name": "Le rocce",
   "par": 50,
   "heights": [
     [5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
@@ -18,20 +18,20 @@
     [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 3]
   ],
   "tiles": [
-    ["shelf", "shelf", "wood", "wood", "wood", "wood", null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    ["shelf", "shelf", "wood", "wood", "wood", "wood", null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    ["wood", "wood", "wood", "wood", "wood", "wood", null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    ["wood", "wood", "wood", "wood", "wood", "wood", null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    ["wood", "wood", "wood", "wood", "wood", "wood", null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    ["wood", "wood", "wood", "wood", "wood", "wood", null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, "carpet", "carpet", "carpet", "carpet", null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, "carpet", "carpet", "carpet", "carpet", null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "tile", "tile", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "wood", "wood", "tile", "tile"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "wood", "wood", "wood", "wood"]
+    ["muschio", "muschio", "roccia", "roccia", "roccia", "roccia", null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "ghiaia"],
+    ["muschio", "muschio", "roccia", "roccia", "roccia", "roccia", null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "ghiaia"],
+    ["roccia", "roccia", "roccia", "roccia", "roccia", "roccia", null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "ghiaia"],
+    ["roccia", "roccia", "roccia", "roccia", "roccia", "roccia", null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "ghiaia"],
+    ["roccia", "roccia", "roccia", "roccia", "roccia", "roccia", null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "ghiaia"],
+    ["roccia", "roccia", "roccia", "roccia", "roccia", "roccia", null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, "erbaalta", "erbaalta", "erbaalta", "erbaalta", null, null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, "erbaalta", "erbaalta", "erbaalta", "erbaalta", null, null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, "sabbia", null, null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, "sabbia", null, null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, "sabbia", null, null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, "sabbia", null, null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, "sabbia", null, null, null, null, null, null, null, "roccia", "roccia", "ghiaia", "ghiaia"],
+    [null, null, null, null, "sabbia", null, null, null, null, null, null, null, "roccia", "roccia", "roccia", "roccia"]
   ],
   "spawn": {
     "x": 1,
@@ -81,7 +81,7 @@
   ],
   "enemies": [
     {
-      "type": "roomba",
+      "type": "riccio",
       "path": [
         [0, 10],
         [4, 10]
@@ -89,7 +89,7 @@
       "speed": 1.5
     },
     {
-      "type": "roomba",
+      "type": "granchio",
       "path": [
         [13, 2],
         [13, 10]
@@ -98,9 +98,9 @@
     }
   ],
   "hints": [
-    "Sali sul divano e poi sulla libreria",
-    "Il vuoto è troppo largo per il doppio salto...",
+    "Sali sulle rocce e poi sulla rupe muschiosa",
+    "L'acqua è troppo larga per il doppio salto...",
     "Salta, doppio salto, poi {dash} per lo scatto!",
-    "{scratch}: graffia i robot aspirapolvere"
+    "{scratch}: graffia ricci e granchi"
   ]
 }

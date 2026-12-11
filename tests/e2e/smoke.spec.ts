@@ -8,7 +8,7 @@ test('boots into the game scene and renders level 1 terrain', async ({ page }) =
       .scene;
     return { name: s.level.name, blocks: s.terrain.blocks.length };
   });
-  expect(info.name).toBe('Cucina');
+  expect(info.name).toBe('Il prato');
   expect(info.blocks).toBeGreaterThan(100);
   await page.waitForTimeout(200);
   await page.screenshot({ path: 'test-results/smoke-level1.png' });

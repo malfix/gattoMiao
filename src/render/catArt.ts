@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
+import { mixN as mix, OUTLINE, Pen, penSprite, shadeN as shade } from './canvasKit';
 import { breedById, type Breed } from '../core/breeds';
 import { CAT_VIEWS, POSE_FRAMES, type CatViewName, type PoseName } from '../core/catPose';
 
 /**
- * Procedural cat drawings: one texture per breed × pose × frame, generated on demand.
+ * Procedural cat drawings: one texture per breed × pose × frame, generated on demand on a Canvas 2D
+ * (outline pass + fill pass with a soft top-down light, see canvasKit.penSprite).
  *
  * Drawings are designed on a CANVAS_W × CANVAS_H grid ("design units"), side view facing right,
  * feet on GROUND_Y, and rasterised at RES px per unit so they stay crisp when the game canvas is
@@ -17,83 +19,9 @@ const GROUND_Y = 43;
 export const CAT_ORIGIN_Y = GROUND_Y / CANVAS_H;
 export const CAT_DISPLAY_SCALE = 1 / RES;
 
-const OUTLINE = 0x1d1a24;
-/** Outline thickness in design units. */
-const O = 0.9;
-
 export const catTextureKey = (breedId: string, pose: PoseName, frame = 0, view: CatViewName = 'side') =>
   `cat-${breedId}-${view}-${pose}-${frame}`;
 export const catHeadKey = (breedId: string) => `cat-head-${breedId}`;
-
-function shade(color: number, f: number): number {
-  const c = Phaser.Display.Color.IntegerToColor(color);
-  return Phaser.Display.Color.GetColor(
-    Math.min(255, Math.round(c.red * f)),
-    Math.min(255, Math.round(c.green * f)),
-    Math.min(255, Math.round(c.blue * f)),
-  );
-}
-
-function mix(a: number, b: number, t: number): number {
-  const ca = Phaser.Display.Color.IntegerToColor(a);
-  const cb = Phaser.Display.Color.IntegerToColor(b);
-  return Phaser.Display.Color.GetColor(
-    Math.round(ca.red + (cb.red - ca.red) * t),
-    Math.round(ca.green + (cb.green - ca.green) * t),
-    Math.round(ca.blue + (cb.blue - ca.blue) * t),
-  );
-}
-
-/**
- * Draws in design units. In outline mode every shape is drawn inflated, in the outline colour:
- * drawing the silhouette twice (outline pass, then fill pass) gives a clean outer contour.
- */
-class Pen {
-  outline = false;
-
-  constructor(private g: Phaser.GameObjects.Graphics) {}
-
-  private col(c: number): number {
-    return this.outline ? OUTLINE : c;
-  }
-
-  private get o(): number {
-    return this.outline ? O : 0;
-  }
-
-  ellipse(x: number, y: number, w: number, h: number, color: number, alpha = 1): this {
-    const o = this.o;
-    this.g.fillStyle(this.col(color), alpha).fillEllipse(x * RES, y * RES, (w + 2 * o) * RES, (h + 2 * o) * RES);
-    return this;
-  }
-
-  circle(x: number, y: number, r: number, color: number, alpha = 1): this {
-    this.g.fillStyle(this.col(color), alpha).fillCircle(x * RES, y * RES, (r + this.o) * RES);
-    return this;
-  }
-
-  tri(x1: number, y1: number, x2: number, y2: number, x3: number, y3: number, color: number): this {
-    const cx = (x1 + x2 + x3) / 3;
-    const cy = (y1 + y2 + y3) / 3;
-    // Outline: push vertices away from the centroid so every edge moves out by ~O.
-    const v = (x: number, y: number): [number, number] => {
-      if (!this.outline) return [x * RES, y * RES];
-      const l = Math.hypot(x - cx, y - cy) || 1;
-      const k = (O * 1.9) / l;
-      return [(x + (x - cx) * k) * RES, (y + (y - cy) * k) * RES];
-    };
-    this.g.fillStyle(this.col(color)).fillTriangle(...v(x1, y1), ...v(x2, y2), ...v(x3, y3));
-    return this;
-  }
-
-  /** Thick line with round ends. */
-  line(x1: number, y1: number, x2: number, y2: number, width: number, color: number, alpha = 1): this {
-    const w = width + 2 * this.o;
-    this.g.lineStyle(w * RES, this.col(color), alpha).lineBetween(x1 * RES, y1 * RES, x2 * RES, y2 * RES);
-    this.g.fillStyle(this.col(color), alpha).fillCircle(x1 * RES, y1 * RES, (w / 2) * RES).fillCircle(x2 * RES, y2 * RES, (w / 2) * RES);
-    return this;
-  }
-}
 
 interface Foot {
   dx: number;
@@ -515,14 +443,6 @@ function drawBackHead(pen: Pen, b: Breed, hx: number, hy: number, earsBack: bool
   if (b.pattern === 'points') pen.ellipse(hx, hy - 2, 9, 7, shade(b.fur, 0.88), 0.9);
 }
 
-function draw(g: Phaser.GameObjects.Graphics, fn: (pen: Pen) => void): void {
-  const pen = new Pen(g);
-  pen.outline = true;
-  fn(pen);
-  pen.outline = false;
-  fn(pen);
-}
-
 function drawView(pen: Pen, b: Breed, view: CatViewName, p: PoseParams): void {
   if (view === 'front') drawFront(pen, b, p);
   else if (view === 'back') drawBack(pen, b, p);
@@ -533,10 +453,7 @@ function drawView(pen: Pen, b: Breed, view: CatViewName, p: PoseParams): void {
 export function ensureCatHead(scene: Phaser.Scene, breedId: string): void {
   const b = breedById(breedId);
   if (scene.textures.exists(catHeadKey(b.id))) return;
-  const g = scene.make.graphics({}, false);
-  draw(g, (pen) => drawHead(pen, b, 13, 16, false, false));
-  g.generateTexture(catHeadKey(b.id), 28 * RES, 26 * RES);
-  g.destroy();
+  scene.textures.addCanvas(catHeadKey(b.id), penSprite(28, 26, RES, (pen) => drawHead(pen, b, 13, 16, false, false), 4, 24));
 }
 
 /** Generates (once) every view × pose texture of a breed, plus its head icon. Cheap to call again. */
@@ -544,13 +461,12 @@ export function ensureCatTextures(scene: Phaser.Scene, breedId: string): void {
   const b = breedById(breedId);
   ensureCatHead(scene, b.id);
   if (scene.textures.exists(catTextureKey(b.id, 'idle', 0, 'back'))) return;
-  const g = scene.make.graphics({}, false);
   for (const view of CAT_VIEWS)
     for (const pose of Object.keys(POSE_FRAMES) as PoseName[])
       for (let i = 0; i < POSE_FRAMES[pose]; i++) {
-        g.clear();
-        draw(g, (pen) => drawView(pen, b, view, poseParams(pose, i)));
-        g.generateTexture(catTextureKey(b.id, pose, i, view), CANVAS_W * RES, CANVAS_H * RES);
+        const key = catTextureKey(b.id, pose, i, view);
+        if (scene.textures.exists(key)) continue;
+        // Soft light from above (canvasKit.penSprite) over the head-to-feet span.
+        scene.textures.addCanvas(key, penSprite(CANVAS_W, CANVAS_H, RES, (pen) => drawView(pen, b, view, poseParams(pose, i)), 8, GROUND_Y));
       }
-  g.destroy();
 }

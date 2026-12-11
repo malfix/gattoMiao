@@ -3,6 +3,7 @@ import { TILE_H } from '../config';
 import { box, type Box3 } from '../core/aabb';
 import { entityDepth } from '../core/depth';
 import { worldToScreen } from '../core/iso';
+import { tex } from '../render/outdoorTextures';
 import { CUSHION_PX, TEX } from '../render/placeholders';
 
 /** Inset from the cell edge: the cat must land on the cushion, not brush it. */
@@ -25,7 +26,7 @@ export class Cushion {
     this.box = box(cx + INSET, cy + INSET, z - 0.2, cx + 1 - INSET, cy + 1 - INSET, z);
     const c = worldToScreen(cx + 0.5, cy + 0.5, z);
     this.sprite = scene.add
-      .image(c.x, c.y - LIFT, TEX.cushion)
+      .image(c.x, c.y - LIFT, ...tex(scene, TEX.cushion))
       .setOrigin(0.5, TILE_H / 2 / (TILE_H + CUSHION_PX))
       .setDepth(entityDepth(cx + 0.5, cy + 0.5, z, 0.5, 2));
   }

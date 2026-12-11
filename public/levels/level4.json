@@ -1,5 +1,5 @@
 {
-  "name": "Camera da letto",
+  "name": "La radura",
   "par": 70,
   "heights": [
     [5, 5, 5, 5, 0, 0, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0],
@@ -18,20 +18,20 @@
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
   ],
   "tiles": [
-    ["wood", "wood", "wood", "wood", null, null, "shelf", "shelf", "shelf", null, null, null, null, null, null, null],
-    ["wood", "wood", "wood", "wood", null, null, "shelf", "shelf", "shelf", null, null, null, null, null, null, null],
-    ["wood", "wood", "wood", "wood", null, null, null, null, null, null, null, null, null, null, null, null],
-    ["wood", "wood", "wood", "wood", null, null, null, null, null, null, null, null, null, "shelf", "shelf", "shelf"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, null, "shelf", "shelf", "shelf"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, null, "shelf", "shelf", "shelf"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, null, "shelf", "shelf", "shelf"],
-    [null, null, null, null, null, null, null, null, null, "carpet", "carpet", "carpet", "carpet", "carpet", null, null],
-    [null, null, null, null, "wood", "wood", "wood", null, null, "carpet", "carpet", "carpet", "carpet", "carpet", null, null],
-    [null, null, null, null, "wood", "wood", "wood", null, null, "carpet", "carpet", "carpet", "carpet", "carpet", null, null],
-    [null, null, null, null, null, null, null, null, null, "carpet", "carpet", "carpet", "carpet", "carpet", null, null],
-    [null, null, null, null, null, null, null, null, null, "carpet", "carpet", "carpet", "carpet", "carpet", null, null],
-    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
-    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+    ["muschio", "muschio", "muschio", "muschio", null, null, "roccia", "roccia", "roccia", null, null, null, null, null, null, null],
+    ["muschio", "muschio", "muschio", "muschio", null, null, "roccia", "roccia", "roccia", null, null, null, null, null, null, null],
+    ["muschio", "muschio", "muschio", "muschio", null, null, null, null, null, null, null, null, null, null, null, null],
+    ["muschio", "muschio", "muschio", "muschio", null, null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia"],
+    [null, null, null, null, "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "roccia", "roccia", "roccia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia"],
+    [null, null, null, null, null, null, null, null, null, "erbaalta", "erbaalta", "erbaalta", "erbaalta", "erbaalta", null, null],
+    [null, null, null, null, "fiorito", "fiorito", "fiorito", null, null, "erbaalta", "erbaalta", "erbaalta", "erbaalta", "erbaalta", null, null],
+    [null, null, null, null, "fiorito", "fiorito", "fiorito", null, null, "erbaalta", "erbaalta", "erbaalta", "erbaalta", "erbaalta", null, null],
+    [null, null, null, null, null, null, null, null, null, "erbaalta", "erbaalta", "erbaalta", "erbaalta", "erbaalta", null, null],
+    [null, null, null, null, null, null, null, null, null, "erbaalta", "erbaalta", "erbaalta", "erbaalta", "erbaalta", null, null],
+    ["sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    ["sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"]
   ],
   "spawn": {
     "x": 1,
@@ -109,7 +109,7 @@
   ],
   "enemies": [
     {
-      "type": "roomba",
+      "type": "riccio",
       "path": [
         [4, 12],
         [8, 12]
@@ -117,7 +117,7 @@
       "speed": 1.5
     },
     {
-      "type": "roomba",
+      "type": "rana",
       "path": [
         [9, 11],
         [12, 11]
@@ -126,7 +126,7 @@
     }
   ],
   "hints": [
-    "I cuscini fanno rimbalzare: saltaci sopra!",
-    "Tieni premuto {jump} sul cuscino, poi doppio salto: arrivi in cima all'armadio"
+    "I funghi fanno rimbalzare: saltaci sopra!",
+    "Tieni premuto {jump} sul fungo, poi doppio salto: arrivi in cima alla rupe"
   ]
 }

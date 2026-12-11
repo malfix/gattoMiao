@@ -1,4 +1,5 @@
-export const MATERIALS = ['floor', 'wood', 'carpet', 'tile', 'shelf'] as const;
+/** Surface materials (the top block of a column); purely visual. */
+export const MATERIALS = ['prato', 'fiorito', 'erbaalta', 'sentiero', 'ciottoli', 'ghiaia', 'sabbia', 'roccia', 'muschio', 'lastre', 'assi'] as const;
 export type Material = (typeof MATERIALS)[number];
 
 export interface CellPoint {
@@ -24,8 +25,13 @@ export interface HazardDef extends CellPoint {
   type: HazardType;
 }
 
+/** Enemy look; all patrol their path the same way and die to one scratch. */
+export const ENEMY_TYPES = ['granchio', 'riccio', 'rana'] as const;
+export type EnemyType = (typeof ENEMY_TYPES)[number];
+
 export interface EnemyDef {
-  type: 'roomba';
+  /** In level files "roomba" (the old name) is still accepted and read as "granchio". */
+  type: EnemyType;
   path: [number, number][];
   speed: number;
 }
@@ -41,7 +47,7 @@ export interface PlatformDef {
 /** Level file as authored (public/levels/*.json). Array fields are optional there. */
 export interface LevelData {
   name: string;
-  /** heights[y][x]: column height of cell (x, y). 0 = void. */
+  /** heights[y][x]: column height of cell (x, y). 0 = water (falling in costs a life). */
   heights: number[][];
   /** tiles[y][x]: material per cell; null/missing = default per height. */
   tiles?: (Material | null)[][] | null;

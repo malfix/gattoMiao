@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { box, type Box3 } from '../core/aabb';
 import { entityDepth } from '../core/depth';
 import { worldToScreen } from '../core/iso';
+import { tex } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
 
 const PICKUP_HALF = 0.3;
@@ -22,7 +23,7 @@ export class Fish {
   ) {
     this.hitbox = box(x - PICKUP_HALF, y - PICKUP_HALF, z, x + PICKUP_HALF, y + PICKUP_HALF, z + PICKUP_HEIGHT);
     const p = worldToScreen(x, y, z + 0.35);
-    this.sprite = scene.add.image(p.x, p.y, TEX.fish).setDepth(entityDepth(x, y, z, 0.2, 3));
+    this.sprite = scene.add.image(p.x, p.y, ...tex(scene, TEX.fish)).setDepth(entityDepth(x, y, z, 0.2, 3));
     scene.tweens.add({ targets: this.sprite, y: p.y - 5, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
     if (popIn) {
       this.sprite.setScale(0);

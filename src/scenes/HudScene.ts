@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { describeAction } from '../core/bindings';
 import { formatTime } from '../core/progress';
 import { isExitOpen } from '../core/rules';
+import { tex } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
 import { audio } from '../systems/AudioSystem';
 import { catBreed, keyBindings, padBindings } from '../systems/settings';
@@ -44,7 +45,7 @@ export class HudScene extends Phaser.Scene {
     ensureCatTextures(this, breed.id);
     this.add.image(24, 26, catHeadKey(breed.id)).setScale(CAT_DISPLAY_SCALE * 1.1);
     this.livesText = this.add.text(44, 14, '', FONT);
-    this.fishIcon = this.add.image(126, 26, TEX.fish).setScale(1.1);
+    this.fishIcon = this.add.image(126, 26, ...tex(this, TEX.fish)).setScale(1.1);
     this.fishText = this.add.text(146, 14, '', FONT);
 
     const { width, height } = this.scale;
