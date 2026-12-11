@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import { TILE_H, TILE_W, TILE_Z } from '../config';
-import { ENEMY_TYPES, type EnemyType } from '../level/schema';
+import { ENEMY_TYPES, type EnemyType, type Material } from '../level/schema';
 import { makeCanvas, penSprite, poly, type Ctx, type Pt } from './canvasKit';
 import {
   BLOCK_PAD,
   BLOCK_TEX_H,
+  bodyFor,
   DECO_H,
   DECO_W,
   drawBlock,
@@ -77,31 +78,59 @@ function newPage(scene: Phaser.Scene, a: Atlas): Page {
   return page;
 }
 
-/** Draws a frame into the atlas (once per name) and returns its reference. */
+/** Bounding box of the pixels with any opacity, or null if the canvas is fully transparent. */
+function opaqueBounds(c: Ctx, W: number, H: number): { x: number; y: number; w: number; h: number } | null {
+  const data = c.getImageData(0, 0, W, H).data;
+  let minX = W, minY = H, maxX = -1, maxY = -1;
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (data[(y * W + x) * 4 + 3]! > 0) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+  return maxX < 0 ? null : { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+}
+
+let scratch: [HTMLCanvasElement, Ctx] | null = null;
+
+/**
+ * Draws a frame into the atlas (once per name) and returns its reference.
+ * Transparent margins are trimmed: only the visible part is stored and drawn (every transparent
+ * pixel of a quad still costs the GPU a blend), while the frame keeps its full logical size, so
+ * origins and positions are unchanged.
+ */
 function addFrame(scene: Phaser.Scene, name: string, w: number, h: number, draw: (c: Ctx) => void): TexRef {
   const a = atlasOf(scene);
   const known = a.frames.get(name);
   if (known) return known;
   const W = Math.ceil(w);
   const H = Math.ceil(h);
+  if (!scratch || scratch[0].width < W || scratch[0].height < H)
+    scratch = makeCanvas(Math.max(W, scratch?.[0].width ?? 0), Math.max(H, scratch?.[0].height ?? 0));
+  const [sc, sx] = scratch;
+  sx.clearRect(0, 0, sc.width, sc.height);
+  sx.save();
+  sx.beginPath();
+  sx.rect(0, 0, W, H);
+  sx.clip();
+  draw(sx);
+  sx.restore();
+  const b = opaqueBounds(sx, W, H) ?? { x: 0, y: 0, w: 1, h: 1 };
+
   let page = a.pages[a.pages.length - 1] ?? newPage(scene, a);
-  if (page.x + W > PAGE_SIZE) {
+  if (page.x + b.w > PAGE_SIZE) {
     page.x = 0;
     page.y += page.rowH + GAP;
     page.rowH = 0;
   }
-  if (page.y + H > PAGE_SIZE) page = newPage(scene, a);
-  const c = page.ctx;
-  c.save();
-  c.translate(page.x, page.y);
-  c.beginPath();
-  c.rect(0, 0, W, H);
-  c.clip();
-  draw(c);
-  c.restore();
-  page.tex.add(name, 0, page.x, page.y, W, H);
-  page.x += W + GAP;
-  page.rowH = Math.max(page.rowH, H);
+  if (page.y + b.h > PAGE_SIZE) page = newPage(scene, a);
+  page.ctx.drawImage(sc, b.x, b.y, b.w, b.h, page.x, page.y, b.w, b.h);
+  const frame = page.tex.add(name, 0, page.x, page.y, b.w, b.h)!;
+  if (b.w !== W || b.h !== H) frame.setTrim(W, H, b.x, b.y, b.w, b.h);
+  page.x += b.w + GAP;
+  page.rowH = Math.max(page.rowH, b.h);
   page.dirty = true;
   const ref: TexRef = [page.tex.key, name];
   a.frames.set(name, ref);
@@ -172,6 +201,39 @@ export function ensureBlockTexture(scene: Phaser.Scene, kind: BlockKind, variant
   return addFrame(scene, blockKey(kind, variant, wet), TILE_W, BLOCK_TEX_H, (c) => {
     c.translate(0, BLOCK_PAD);
     drawBlock(c, kind, variant, wet);
+  });
+}
+
+/** Brightness of the cube at height z (lower layers slightly darker so heights read at a glance). */
+export const layerBrightness = (z: number, maxH: number) => 0.84 + 0.16 * ((z + 1) / Math.max(1, maxH));
+
+/**
+ * The visible part of a column, cubes zmin..h-1, as one texture: drawing a column as a single quad
+ * avoids repainting the hidden top face of every cube under another one. The top corner of the
+ * top cube's top face is at (32, BLOCK_PAD). Cubes below the surface follow bodyFor(); the z = 0
+ * cube gets a wet foot on the faces flagged in `wet`.
+ */
+export function ensureColumnTexture(
+  scene: Phaser.Scene,
+  material: Material,
+  variant: number,
+  zmin: number,
+  h: number,
+  wet: Wet,
+  maxH: number,
+): TexRef {
+  const n = h - zmin;
+  const name = `col-${material}-${variant}-${zmin}-${h}-${maxH}-${zmin === 0 && wet.L ? 'w' : 'd'}${zmin === 0 && wet.R ? 'w' : 'd'}`;
+  return addFrame(scene, name, TILE_W, BLOCK_TEX_H + (n - 1) * TILE_Z, (c) => {
+    for (let z = zmin; z < h; z++) {
+      c.save();
+      c.translate(0, BLOCK_PAD + (h - 1 - z) * TILE_Z);
+      const kind: BlockKind = z === h - 1 ? material : `body:${bodyFor(material, h - 1 - z)}`;
+      drawBlock(c, kind, variant, z === 0 ? wet : {});
+      // Darken the cube's silhouette: same as multiplying by the brightness on opaque pixels.
+      poly(c, [[32, 0], [64, 16], [64, 48], [32, 64], [0, 48], [0, 16]], `rgba(0,0,0,${1 - layerBrightness(z, maxH)})`);
+      c.restore();
+    }
   });
 }
 

@@ -5,8 +5,8 @@ import { worldToScreen } from '../core/iso';
 import { heightAt, type Level } from '../level/loader';
 import type { Material } from '../level/schema';
 import { cellHash } from './canvasKit';
-import { bodyFor, DECO_ANCHOR, DECO_H, DECO_W, WATER_FRAMES, type BlockKind, type DecoKind, type Edge } from './outdoorArt';
-import { aoKey, BLOCK_ORIGIN_Y, DECO_VARIANTS, decoKey, EDGES, ensureBlockTexture, flushAtlas, foamKey, rimKey, tex, waterKey, waterRectKey } from './outdoorTextures';
+import { BLOCK_PAD, BLOCK_TEX_H, DECO_ANCHOR, DECO_H, DECO_W, WATER_FRAMES, type DecoKind, type Edge } from './outdoorArt';
+import { aoKey, DECO_VARIANTS, decoKey, EDGES, ensureColumnTexture, flushAtlas, foamKey, rimKey, tex, waterKey, waterRectKey } from './outdoorTextures';
 
 /** Neighbour cell across each edge of a tile top (see EDGES). */
 const NEIGHBOUR: Record<Edge, [number, number]> = {
@@ -65,21 +65,18 @@ export class TerrainRenderer {
         }
         const material = level.materials[cy]![cx]!;
         const variant = cellHash(cx, cy) % VARIANTS;
-        for (let z = 0; z < h; z++) {
-          const hidden = z < h - 1 && heightAt(level, cx + 1, cy) > z && heightAt(level, cx, cy + 1) > z;
-          if (hidden) continue;
-          const kind: BlockKind = z === h - 1 ? material : `body:${bodyFor(material, h - 1 - z)}`;
-          // The bottom block gets a wet, algae-streaked foot on the faces that stand in water.
-          const wet = z === 0 ? { L: heightAt(level, cx, cy + 1) === 0, R: heightAt(level, cx + 1, cy) === 0 } : {};
-          const p = worldToScreen(cx, cy, z + 1);
-          const img = scene.add.image(p.x, p.y, ...ensureBlockTexture(scene, kind, variant, wet)).setOrigin(0.5, BLOCK_ORIGIN_Y);
-          img.setDepth(blockDepth(cx, cy, z));
-          // Lower layers slightly darker so heights read at a glance.
-          const f = 0.84 + 0.16 * ((z + 1) / maxH);
-          const c = Math.round(255 * f);
-          img.setTint(Phaser.Display.Color.GetColor(c, c, c));
-          this.blocks.push(img);
-        }
+        // Cubes covered by the column above and both front neighbours are never seen; they are
+        // always the lowest ones, so the visible part is the range zmin..h-1, drawn as one image.
+        const frontMin = Math.min(heightAt(level, cx + 1, cy), heightAt(level, cx, cy + 1));
+        const zmin = Math.min(h - 1, frontMin);
+        // The bottom block gets a wet, algae-streaked foot on the faces that stand in water.
+        const wet = { L: heightAt(level, cx, cy + 1) === 0, R: heightAt(level, cx + 1, cy) === 0 };
+        const p = worldToScreen(cx, cy, h);
+        const img = scene.add
+          .image(p.x, p.y, ...ensureColumnTexture(scene, material, variant, zmin, h, wet, maxH))
+          .setOrigin(0.5, BLOCK_PAD / (BLOCK_TEX_H + (h - 1 - zmin) * TILE_Z))
+          .setDepth(blockDepth(cx, cy, h - 1));
+        this.blocks.push(img);
         this.addEdgeOverlays(cx, cy, h);
         if (!reserved.has(`${cx},${cy}`)) this.addLandDeco(cx, cy, h, material);
       }

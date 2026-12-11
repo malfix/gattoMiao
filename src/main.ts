@@ -22,6 +22,13 @@ const game = new Phaser.Game({
   height: GAME_HEIGHT,
   backgroundColor: '#2b2533',
   pixelArt: false,
+  render: {
+    // Everything is a textured sprite (no geometry edges to smooth): MSAA on the WebGL context
+    // would only multiply the cost of every pixel.
+    antialiasGL: false,
+    // Prefer the discrete GPU on dual-GPU laptops.
+    powerPreference: 'high-performance',
+  },
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { gamepad: true },
   scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, GameScene, HudScene, WinScene, GameOverScene],
