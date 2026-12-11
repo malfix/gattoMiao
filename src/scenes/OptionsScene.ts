@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { setupView, VIEW } from '../render/hidpi';
 import { PAD_ACTIONS, buttonName, describeAction, isBindable, padActionLabel, rebind, type PadAction } from '../core/bindings';
 import { t } from '../core/i18n';
 import { clearKey, KEY_ACTIONS, keyActionLabel, keyName, rebindKey, type KeyAction } from '../core/keyBindings';
@@ -53,7 +54,8 @@ export class OptionsScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { width, height } = this.scale;
+    setupView(this);
+    const { width, height } = VIEW;
     this.cursor = 0;
     this.slot = 0;
     this.listening = null;

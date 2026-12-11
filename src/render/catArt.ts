@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { mixN as mix, OUTLINE, Pen, penSprite, shadeN as shade } from './canvasKit';
+import { DPR } from './hidpi';
 import { breedById, type Breed } from '../core/breeds';
 import { CAT_VIEWS, POSE_FRAMES, type CatViewName, type PoseName } from '../core/catPose';
 
@@ -11,7 +12,8 @@ import { CAT_VIEWS, POSE_FRAMES, type CatViewName, type PoseName } from '../core
  * feet on GROUND_Y, and rasterised at RES px per unit so they stay crisp when the game canvas is
  * scaled up. Sprites using them must be scaled by `1 / RES` (see CAT_DISPLAY_SCALE).
  */
-export const RES = 2;
+/** Texture px per design unit: 2 (sprites are shown at half scale), doubled again on HiDPI screens. */
+export const RES = 2 * DPR;
 export const CANVAS_W = 64;
 export const CANVAS_H = 44;
 /** Feet line in design units: textures are placed with origin (0.5, GROUND_Y / CANVAS_H). */

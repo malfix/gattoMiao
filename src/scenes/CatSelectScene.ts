@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { setupView, VIEW } from '../render/hidpi';
 import { breedBlurb, breedName, t } from '../core/i18n';
 import { BREEDS } from '../core/breeds';
 import type { CatViewName, PoseName } from '../core/catPose';
@@ -70,7 +71,8 @@ export class CatSelectScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { width, height } = this.scale;
+    setupView(this);
+    const { width, height } = VIEW;
     this.leaving = false;
     this.reelIndex = 0;
     audio.playMusic('menu');

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
+import { DPR } from './render/hidpi';
 import type { Voice } from './core/music';
 import { renderMusic } from './systems/AudioSystem';
 import { applyDocumentLanguage } from './systems/documentLanguage';
@@ -18,8 +19,9 @@ applyDocumentLanguage();
 const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: GAME_WIDTH,
-  height: GAME_HEIGHT,
+  // Design size × DPR: more canvas pixels on Retina screens; scenes zoom their camera to match.
+  width: GAME_WIDTH * DPR,
+  height: GAME_HEIGHT * DPR,
   backgroundColor: '#2b2533',
   pixelArt: false,
   render: {

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { TILE_H, TILE_W, TILE_Z } from '../config';
 import { ENEMY_TYPES, type EnemyType, type Material } from '../level/schema';
 import { makeCanvas, penSprite, poly, type Ctx, type Pt } from './canvasKit';
+import { DPR } from './hidpi';
 import {
   BLOCK_PAD,
   BLOCK_TEX_H,
@@ -97,9 +98,11 @@ let scratch: [HTMLCanvasElement, Ctx] | null = null;
 
 /**
  * Draws a frame into the atlas (once per name) and returns its reference.
- * Transparent margins are trimmed: only the visible part is stored and drawn (every transparent
- * pixel of a quad still costs the GPU a blend), while the frame keeps its full logical size, so
- * origins and positions are unchanged.
+ * - Drawn at DPR px per design px: the frame samples the high-res pixels but keeps its size in
+ *   design units (Frame.setTrim separates the two), so sprites need no scaling on Retina screens.
+ * - Transparent margins are trimmed: only the visible part is stored and drawn (every transparent
+ *   pixel of a quad still costs the GPU a blend), while the frame keeps its full logical size, so
+ *   origins and positions are unchanged.
  */
 function addFrame(scene: Phaser.Scene, name: string, w: number, h: number, draw: (c: Ctx) => void): TexRef {
   const a = atlasOf(scene);
@@ -107,17 +110,22 @@ function addFrame(scene: Phaser.Scene, name: string, w: number, h: number, draw:
   if (known) return known;
   const W = Math.ceil(w);
   const H = Math.ceil(h);
-  if (!scratch || scratch[0].width < W || scratch[0].height < H)
-    scratch = makeCanvas(Math.max(W, scratch?.[0].width ?? 0), Math.max(H, scratch?.[0].height ?? 0));
+  // Physical (texture) px.
+  const PW = W * DPR;
+  const PH = H * DPR;
+  if (!scratch || scratch[0].width < PW || scratch[0].height < PH)
+    scratch = makeCanvas(Math.max(PW, scratch?.[0].width ?? 0), Math.max(PH, scratch?.[0].height ?? 0));
   const [sc, sx] = scratch;
+  sx.setTransform(1, 0, 0, 1, 0, 0);
   sx.clearRect(0, 0, sc.width, sc.height);
   sx.save();
+  sx.scale(DPR, DPR);
   sx.beginPath();
   sx.rect(0, 0, W, H);
   sx.clip();
   draw(sx);
   sx.restore();
-  const b = opaqueBounds(sx, W, H) ?? { x: 0, y: 0, w: 1, h: 1 };
+  const b = opaqueBounds(sx, PW, PH) ?? { x: 0, y: 0, w: 1, h: 1 };
 
   let page = a.pages[a.pages.length - 1] ?? newPage(scene, a);
   if (page.x + b.w > PAGE_SIZE) {
@@ -128,7 +136,13 @@ function addFrame(scene: Phaser.Scene, name: string, w: number, h: number, draw:
   if (page.y + b.h > PAGE_SIZE) page = newPage(scene, a);
   page.ctx.drawImage(sc, b.x, b.y, b.w, b.h, page.x, page.y, b.w, b.h);
   const frame = page.tex.add(name, 0, page.x, page.y, b.w, b.h)!;
-  if (b.w !== W || b.h !== H) frame.setTrim(W, H, b.x, b.y, b.w, b.h);
+  if (DPR !== 1 || b.w !== W || b.h !== H) frame.setTrim(W, H, b.x / DPR, b.y / DPR, b.w / DPR, b.h / DPR);
+  if (DPR !== 1) {
+    // The WebGL batcher sizes the quad by the cut size, which updateUVs (above) has already turned
+    // into texture coordinates over the high-res pixels: shrink it to design units.
+    frame.cutWidth = b.w / DPR;
+    frame.cutHeight = b.h / DPR;
+  }
   page.x += b.w + GAP;
   page.rowH = Math.max(page.rowH, b.h);
   page.dirty = true;
@@ -260,9 +274,10 @@ function drawAo(c: Ctx, e: Edge): void {
   for (const [k, alpha] of [[0.42, 0.08], [0.26, 0.1], [0.12, 0.12]] as const) poly(c, [a, b, lerp(b, CENTRE, k), lerp(a, CENTRE, k)], `rgba(0,0,0,${alpha})`);
 }
 
+/** A texture of its own, drawn at DPR (the caller scales it back by 1 / DPR). */
 function addStandalone(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c: Ctx) => void): void {
   if (scene.textures.exists(key)) return;
-  const [cv, c] = makeCanvas(w, h);
+  const [cv, c] = makeCanvas(w, h, DPR);
   draw(c);
   scene.textures.addCanvas(key, cv);
 }

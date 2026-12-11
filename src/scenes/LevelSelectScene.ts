@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { setupView, VIEW } from '../render/hidpi';
 import { levelName, t } from '../core/i18n';
 import { LEVELS } from '../config';
 import { formatTime, isUnlocked, levelStars, starCount, starString } from '../core/progress';
@@ -37,7 +38,8 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { width, height } = this.scale;
+    setupView(this);
+    const { width, height } = VIEW;
     this.leaving = false;
     audio.playMusic('menu');
     this.entries = LEVELS.map((key, i) => {

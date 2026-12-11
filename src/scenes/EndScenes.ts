@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { setupView, VIEW } from '../render/hidpi';
 import { newRun, type RunState } from '../core/rules';
 import { audio } from '../systems/AudioSystem';
 import { t } from '../core/i18n';
@@ -15,8 +16,9 @@ abstract class EndScene extends Phaser.Scene {
   protected abstract next(): void;
 
   create(): void {
+    setupView(this);
     audio.stopMusic();
-    const { width, height } = this.scale;
+    const { width, height } = VIEW;
     const run = this.registry.get('run') as RunState | undefined;
     this.add.text(width / 2, height / 3, this.title, TITLE).setOrigin(0.5);
     this.add.text(width / 2, height / 2 + 10, this.lines(run).join('\n'), { ...BODY, align: 'center' }).setOrigin(0.5);

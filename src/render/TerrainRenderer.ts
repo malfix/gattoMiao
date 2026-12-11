@@ -5,6 +5,7 @@ import { worldToScreen } from '../core/iso';
 import { heightAt, type Level } from '../level/loader';
 import type { Material } from '../level/schema';
 import { cellHash } from './canvasKit';
+import { DPR } from './hidpi';
 import { BLOCK_PAD, BLOCK_TEX_H, DECO_ANCHOR, DECO_H, DECO_W, WATER_FRAMES, type DecoKind, type Edge } from './outdoorArt';
 import { aoKey, DECO_VARIANTS, decoKey, EDGES, ensureColumnTexture, flushAtlas, foamKey, rimKey, tex, waterKey, waterRectKey } from './outdoorTextures';
 
@@ -92,9 +93,11 @@ export class TerrainRenderer {
     this.background = this.scene.add
       .tileSprite(x, y, w, h, waterRectKey(this.waterFrame))
       .setOrigin(0, 0)
-      .setDepth(-1e6);
-    this.background.tilePositionX = x - ox;
-    this.background.tilePositionY = y - oy;
+      .setDepth(-1e6)
+      // The pattern texture is drawn at DPR: scale it back; tile offsets are in texture px.
+      .setTileScale(1 / DPR);
+    this.background.tilePositionX = (x - ox) * DPR;
+    this.background.tilePositionY = (y - oy) * DPR;
   }
 
   /** Advances the water animation. */

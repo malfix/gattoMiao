@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { setupView, VIEW } from '../render/hidpi';
 import { INVULN_TIME, KILL_Z, LEVELS, MAX_STEPS_PER_FRAME, STEP } from '../config';
 import { intersects, type Box3 } from '../core/aabb';
 import { isDashing, makeCat, NO_INPUT, placeCat, scratchHitbox, updateCat, type Cat } from '../core/cat';
@@ -128,6 +129,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
+    setupView(this);
     if (!this.registry.has('run')) this.registry.set('run', newRun(this.levelKey));
     this.run = this.registry.get('run') as RunState;
 
@@ -388,18 +390,18 @@ export class GameScene extends Phaser.Scene {
   private setupCamera(level: Level): void {
     const cam = this.cameras.main;
     const b = heightmapScreenBounds(level.heights);
-    // Pad, then grow to at least the viewport so small levels stay centred.
+    // Pad, then grow to at least the viewport (in world units: the camera is zoomed by DPR) so small levels stay centred.
     let x = b.x - CAMERA_PADDING;
     let y = b.y - CAMERA_PADDING;
     let w = b.width + CAMERA_PADDING * 2;
     let h = b.height + CAMERA_PADDING * 2;
-    if (w < cam.width) {
-      x -= (cam.width - w) / 2;
-      w = cam.width;
+    if (w < cam.displayWidth) {
+      x -= (cam.displayWidth - w) / 2;
+      w = cam.displayWidth;
     }
-    if (h < cam.height) {
-      y -= (cam.height - h) / 2;
-      h = cam.height;
+    if (h < cam.displayHeight) {
+      y -= (cam.displayHeight - h) / 2;
+      h = cam.displayHeight;
     }
     cam.setBounds(x, y, w, h);
     cam.setBackgroundColor(WATER_COLOR);
@@ -410,7 +412,7 @@ export class GameScene extends Phaser.Scene {
   private showError(message: string): void {
     console.error(message);
     this.add
-      .text(16, 16, message, { fontFamily: 'monospace', fontSize: '14px', color: '#ff8080', wordWrap: { width: this.scale.width - 32 } })
+      .text(16, 16, message, { fontFamily: 'monospace', fontSize: '14px', color: '#ff8080', wordWrap: { width: VIEW.width - 32 } })
       .setScrollFactor(0);
   }
 }

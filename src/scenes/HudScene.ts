@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { setupView, VIEW } from '../render/hidpi';
 import { t } from '../core/i18n';
 import { describeAction } from '../core/bindings';
 import { formatTime } from '../core/progress';
@@ -42,6 +43,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   create(): void {
+    setupView(this);
     this.lastFish = -1;
     this.prevStart = false;
     const breed = catBreed.get();
@@ -51,7 +53,7 @@ export class HudScene extends Phaser.Scene {
     this.fishIcon = this.add.image(126, 26, ...tex(this, TEX.fish)).setScale(1.1);
     this.fishText = this.add.text(146, 14, '', FONT);
 
-    const { width, height } = this.scale;
+    const { width, height } = VIEW;
     this.timeText = this.add.text(width - 16, 14, '', FONT).setOrigin(1, 0);
     this.toastText = this.add.text(width / 2, height - 60, '', { ...FONT, fontSize: '22px' }).setOrigin(0.5).setAlpha(0);
     this.hintText = this.add

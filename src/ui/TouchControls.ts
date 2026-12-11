@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { VIEW } from '../render/hidpi';
 import { t } from '../core/i18n';
 import { isTouchDevice, touchInput } from '../systems/touchInput';
 
@@ -40,7 +41,7 @@ export class TouchControls {
     /** While true (e.g. the pause menu is open) the controls ignore touches. */
     private blocked: () => boolean,
   ) {
-    const { width: w, height: h } = scene.scale;
+    const { width: w, height: h } = VIEW;
     scene.input.addPointer(3); // up to 4 simultaneous touches
     this.stickBase = scene.add.circle(0, 0, STICK_RADIUS, 0xffffff, 0.12).setStrokeStyle(3, 0xffffff, 0.35).setDepth(DEPTH).setVisible(false);
     this.stickKnob = scene.add.circle(0, 0, 28, 0xffffff, 0.45).setDepth(DEPTH).setVisible(false);
@@ -87,7 +88,7 @@ export class TouchControls {
       this.setVisible(true);
     }
     // Generous hit radius: thumbs are imprecise.
-    const b = this.buttons.find((b) => Phaser.Math.Distance.Between(p.x, p.y, b.x, b.y) < b.r * 1.35);
+    const b = this.buttons.find((b) => Phaser.Math.Distance.Between(p.worldX, p.worldY, b.x, b.y) < b.r * 1.35);
     if (b?.id === 'pause') {
       this.onPause();
       return;
@@ -100,19 +101,19 @@ export class TouchControls {
       touchInput.latched[b.id] = true;
       return;
     }
-    if (p.x < this.scene.scale.width * 0.55 && this.stickPointer === null) {
+    if (p.worldX < VIEW.width * 0.55 && this.stickPointer === null) {
       this.stickPointer = p.id;
-      this.stickX = p.x;
-      this.stickY = p.y;
-      this.stickBase.setPosition(p.x, p.y).setVisible(true);
-      this.stickKnob.setPosition(p.x, p.y).setVisible(true);
+      this.stickX = p.worldX;
+      this.stickY = p.worldY;
+      this.stickBase.setPosition(p.worldX, p.worldY).setVisible(true);
+      this.stickKnob.setPosition(p.worldX, p.worldY).setVisible(true);
     }
   }
 
   private move(p: Phaser.Input.Pointer): void {
     if (p.id !== this.stickPointer) return;
-    let dx = p.x - this.stickX;
-    let dy = p.y - this.stickY;
+    let dx = p.worldX - this.stickX;
+    let dy = p.worldY - this.stickY;
     const len = Math.hypot(dx, dy);
     if (len > STICK_RADIUS) {
       dx *= STICK_RADIUS / len;
@@ -126,8 +127,8 @@ export class TouchControls {
     }
     // Rescale past the deadzone so small pushes still walk slowly.
     const s = (k - DEADZONE) / (1 - DEADZONE) / Math.max(len, 1e-6);
-    touchInput.moveX = (p.x - this.stickX) * s;
-    touchInput.moveY = (p.y - this.stickY) * s;
+    touchInput.moveX = (p.worldX - this.stickX) * s;
+    touchInput.moveY = (p.worldY - this.stickY) * s;
     const l = Math.hypot(touchInput.moveX, touchInput.moveY);
     if (l > 1) {
       touchInput.moveX /= l;

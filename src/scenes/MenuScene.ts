@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { setupView, VIEW } from '../render/hidpi';
 import { LEVELS } from '../config';
 import { describeAction } from '../core/bindings';
 import { newRun } from '../core/rules';
@@ -33,7 +34,8 @@ export class MenuScene extends Phaser.Scene {
   }
 
   create(): void {
-    const { width, height } = this.scale;
+    setupView(this);
+    const { width, height } = VIEW;
     this.cursor = 0;
     this.leaving = false;
     audio.playMusic('menu');
