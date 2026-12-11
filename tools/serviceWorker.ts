@@ -15,8 +15,10 @@ function listFiles(dir: string, base = dir): string[] {
  * Emits `sw.js` at build time: precaches the whole build (hashed bundle, index, levels, icons) so the
  * game works offline after the first visit. The cache name hashes the file list and contents, so
  * every deploy gets a fresh cache and old ones are deleted on activation.
- * Strategy: the page (navigations) network-first, so updates arrive when online; everything else
- * cache-first.
+ * Strategy: files with a content hash in their name (the bundle under assets/) are cache-first,
+ * since a given name never changes. Everything else (the page, levels, icons) is network-first with
+ * the cache as offline fallback: the page and the data it loads always come from the same deploy
+ * (cache-first levels once served an old level file to a new bundle right after a deploy).
  */
 export function serviceWorker(): Plugin {
   return {
@@ -54,21 +56,26 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  if (req.mode === 'navigate') {
-    // Network first: a new deploy shows up as soon as we are online; offline falls back to the cache.
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('./', copy));
-          return res;
-        })
-        .catch(() => caches.match('./', { ignoreSearch: true, ignoreVary: true })),
-    );
+  // ignoreVary: servers send 'Vary: Origin' and module scripts carry an Origin header the precache lacked.
+  const cached = (key) => caches.match(key, { ignoreSearch: true, ignoreVary: true });
+  if (new URL(req.url).pathname.includes('/assets/')) {
+    // Hashed file names: the content behind a name never changes.
+    event.respondWith(cached(req).then((hit) => hit || fetch(req)));
     return;
   }
-  // ignoreVary: servers send 'Vary: Origin' and module scripts carry an Origin header the precache lacked.
-  event.respondWith(caches.match(req, { ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(req)));
+  // Network first: a new deploy shows up as soon as we are online; offline falls back to the cache.
+  const key = req.mode === 'navigate' ? './' : req;
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(key, copy));
+        }
+        return res;
+      })
+      .catch(() => cached(key)),
+  );
 });
 `;
 }

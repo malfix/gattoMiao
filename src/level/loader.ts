@@ -55,6 +55,9 @@ export function heightAt(level: Level, cx: number, cy: number): number {
   return level.heights[cy]?.[cx] ?? 0;
 }
 
+/** Indoor material names of older level files, read as their outdoor counterparts. */
+const LEGACY_MATERIALS: Record<string, Material> = { floor: 'prato', carpet: 'fiorito', wood: 'assi', tile: 'ciottoli', shelf: 'roccia' };
+
 function defaultMaterial(h: number): Material {
   return h <= 1 ? 'prato' : 'roccia';
 }
@@ -106,9 +109,10 @@ export function parseLevel(raw: unknown): Level {
           return void fail(`tiles[${y}]: must have ${width} cells matching heights`);
         row.forEach((m: unknown, x: number) => {
           if (m == null) return;
-          if (!(MATERIALS as readonly unknown[]).includes(m))
+          const known = typeof m === 'string' ? (LEGACY_MATERIALS[m] ?? m) : m;
+          if (!(MATERIALS as readonly unknown[]).includes(known))
             fail(`tiles[${y}][${x}]: unknown material ${JSON.stringify(m)} (allowed: ${MATERIALS.join(', ')})`);
-          else materials[y]![x] = m as Material;
+          else materials[y]![x] = known as Material;
         });
       });
     }

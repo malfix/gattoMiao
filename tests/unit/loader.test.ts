@@ -92,6 +92,11 @@ describe('parseLevel', () => {
     );
   });
 
+  it('reads the old indoor material names as outdoor ones', () => {
+    const l = parseLevel({ ...minimal(), tiles: [['floor', 'carpet', 'shelf'], ['wood', null, 'tile']] });
+    expect(l.materials).toEqual([['prato', 'fiorito', 'roccia'], ['assi', 'prato', 'ciottoli']]);
+  });
+
   it('reads enemy types, accepting the old "roomba" as a crab', () => {
     const enemies = (type: string) => parseLevel({ ...minimal(), enemies: [{ type, path: [[0, 0], [1, 0]], speed: 1 }] }).enemies;
     expect(enemies('riccio')[0]!.type).toBe('riccio');
