@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { t } from '../core/i18n';
 import { describeAction } from '../core/bindings';
 import { formatTime } from '../core/progress';
 import { isExitOpen } from '../core/rules';
@@ -8,6 +9,7 @@ import { audio } from '../systems/AudioSystem';
 import { catBreed, keyBindings, padBindings } from '../systems/settings';
 import { describeKeys } from '../core/keyBindings';
 import { MenuNav } from './menuNav';
+import { TouchControls } from '../ui/TouchControls';
 import { CAT_DISPLAY_SCALE, catHeadKey, ensureCatTextures } from '../render/catArt';
 import { GAME_EVENTS, type GameScene, type ToastKind } from './GameScene';
 
@@ -27,6 +29,7 @@ export class HudScene extends Phaser.Scene {
   private pauseTexts: Phaser.GameObjects.Text[] = [];
   private pauseCursor = 0;
   private nav!: MenuNav;
+  private touch!: TouchControls;
   private lastFish = -1;
   private prevStart = false;
 
@@ -62,11 +65,11 @@ export class HudScene extends Phaser.Scene {
 
     // Pause menu: resume / restart the level / quit to the main menu.
     const shade = this.add.rectangle(0, 0, width, height, 0x000000, 0.6).setOrigin(0);
-    const title = this.add.text(width / 2, height * 0.3, 'Pausa', { ...FONT, fontSize: '40px', color: '#ffd27f' }).setOrigin(0.5);
+    const title = this.add.text(width / 2, height * 0.3, t('pause.title'), { ...FONT, fontSize: '40px', color: '#ffd27f' }).setOrigin(0.5);
     this.pauseItems = [
-      { label: 'Riprendi', run: () => this.togglePause() },
-      { label: 'Ricomincia livello', run: () => this.restartLevel() },
-      { label: 'Esci al menu principale', run: () => this.quitToMenu() },
+      { label: t('pause.resume'), run: () => this.togglePause() },
+      { label: t('pause.restart'), run: () => this.restartLevel() },
+      { label: t('pause.quit'), run: () => this.quitToMenu() },
     ];
     this.pauseTexts = this.pauseItems.map((_, i) =>
       this.add
@@ -78,7 +81,7 @@ export class HudScene extends Phaser.Scene {
     );
     const pauseKeys = [describeKeys(keyBindings.get(), 'pause'), describeAction(padBindings.get(), 'pause')].join(' / ');
     const help = this.add
-      .text(width / 2, height * 0.72, `Su/giù + Invio / A: scegli    ${pauseKeys}: riprendi\nUscendo si perde l'avanzamento del livello in corso`, {
+      .text(width / 2, height * 0.72, t('pause.help', { keys: pauseKeys }), {
         ...FONT,
         fontSize: '15px',
         color: '#cfc4dc',
@@ -87,6 +90,7 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0.5);
     this.pauseLayer = this.add.container(0, 0, [shade, title, ...this.pauseTexts, help]).setVisible(false);
     this.pauseCursor = 0;
+    this.touch = new TouchControls(this, () => this.togglePause(), () => this.paused);
     this.nav = new MenuNav(this, {
       move: (d) => this.selectPause((this.pauseCursor + d + this.pauseItems.length) % this.pauseItems.length),
       confirm: () => this.pauseItems[this.pauseCursor]!.run(),
@@ -102,7 +106,7 @@ export class HudScene extends Phaser.Scene {
 
     const kb = this.input.keyboard!;
     kb.on('keydown', () => audio.unlock());
-    kb.on('keydown-M', () => this.showToast(audio.toggleMute() ? 'Audio disattivato' : 'Audio attivato', 'info'));
+    kb.on('keydown-M', () => this.showToast(audio.toggleMute() ? t('audio.off') : t('audio.on'), 'info'));
     // Pause key(s) from the remappable bindings. A window listener (once per physical press)
     // rather than Phaser key events, which can repeat within one frame and would toggle twice.
     const onKey = (e: KeyboardEvent) => {
@@ -141,6 +145,7 @@ export class HudScene extends Phaser.Scene {
       audio.duckMusic(false);
     } else if (game.mode === 'play') {
       this.scene.pause('Game');
+      this.touch.releaseAll();
       for (const t of [this.titleText, this.hintText, this.toastText]) {
         this.tweens.killTweensOf(t);
         t.setAlpha(0);

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../../src/config';
 import { heightAt, parseLevel, type Level } from '../../src/level/loader';
-import { platformCells, reachableFrom, reaches } from './support/levelGraph';
+import { platformCells, reachableFrom, reaches, routeEstimate } from './support/levelGraph';
 
 const dir = join(__dirname, '../../public/levels');
 const load = (file: string): Level => parseLevel(JSON.parse(readFileSync(join(dir, file), 'utf8')));
@@ -62,6 +62,15 @@ for (const key of LEVELS) {
           }
         }
       }
+    });
+
+    it('par time is achievable but not free: between 1.5× and 2× + 10 s of the optimistic route estimate', () => {
+      // Par rule used for the shipped levels: 2 × estimate + 5 s, rounded up to 5 s.
+      const est = routeEstimate(level);
+      expect(Number.isFinite(est)).toBe(true);
+      expect(level.par, 'level needs a par time').not.toBeNull();
+      expect(level.par!).toBeGreaterThanOrEqual(est * 1.5);
+      expect(level.par!).toBeLessThanOrEqual(est * 2 + 10);
     });
 
     it('moving platforms never pass through terrain', () => {

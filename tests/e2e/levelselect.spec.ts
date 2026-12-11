@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openGame } from './helpers';
+import { openGame, sim, pressUntilScene } from './helpers';
 
 const PROGRESS_KEY = 'gattoMiao.progress';
 const isActive = (page: Page, key: string) => page.waitForFunction((k) => (window as any).__game.scene.isActive(k), key);
@@ -70,16 +70,16 @@ test('game over restarts from the level the run started on', async ({ page }) =>
     s.hurt(true);
   });
   await isActive(page, 'GameOver');
-  await page.waitForTimeout(500); // end screens ignore input for 400 ms
-  await press(page, 'Enter');
+  await pressUntilScene(page, 'Enter', 'Game'); // end screens ignore input for 400 ms
   await page.waitForFunction(() => (window as any).__gatto?.scene.levelKey === 'level2' && (window as any).__gatto.scene.run.lives === 7);
 });
 
 test('the HUD timer runs during play', async ({ page }) => {
   await openGame(page);
-  await page.waitForTimeout(600);
+  await sim(page, 0.6);
   const t = await page.evaluate(() => (window as any).__gatto.scene.elapsed as number);
-  expect(t).toBeGreaterThan(0.2);
+  expect(t).toBeCloseTo(0.6, 1);
+  await page.waitForTimeout(100); // the HUD redraws on its next frame
   const shown = await page.evaluate(() => (window as any).__game.scene.getScene('Hud').timeText.text as string);
   expect(shown).toMatch(/^0:0\d\.\d$/);
 });

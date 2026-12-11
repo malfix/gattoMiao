@@ -38,6 +38,8 @@ import { InputSystem } from '../systems/InputSystem';
 import { progressStore } from '../systems/progressStore';
 import { catBreed, keyBindings } from '../systems/settings';
 import { fillKeyHints } from '../core/keyBindings';
+import { touchInput, touchLabels } from '../systems/touchInput';
+import { levelHints, levelName, t, tn } from '../core/i18n';
 import { formatTime, levelStars, starString } from '../core/progress';
 
 interface GameSceneData {
@@ -88,6 +90,8 @@ export class GameScene extends Phaser.Scene {
   private accumulator = 0;
   private stepCount = 0;
   private lockedHintCooldown = 0;
+  /** Debug/tests: simulation advances only through advance(), never with real time. */
+  manualClock = false;
   /** Seconds left of hit-stop (simulation frozen, rendering continues). */
   private freeze = 0;
   /** Lives lost in this level so far (for the no-hit star). */
@@ -169,30 +173,55 @@ export class GameScene extends Phaser.Scene {
 
     this.setupCamera(level);
     this.scene.launch('Hud');
-    this.time.delayedCall(50, () => this.toast(level.name, 'title'));
-    level.hints.forEach((h, i) => this.time.delayedCall(1600 + i * 2800, () => this.toast(fillKeyHints(h, keyBindings.get()), 'hint')));
+    this.time.delayedCall(50, () => this.toast(levelName(this.levelKey, level.name), 'title'));
+    levelHints(this.levelKey, level.hints).forEach((h, i) => this.time.delayedCall(1600 + i * 2800, () => this.toast(fillKeyHints(h, keyBindings.get(), touchInput.active ? touchLabels() : undefined), 'hint')));
     installDebug(this);
   }
 
   update(_time: number, delta: number): void {
     if (!this.cat || !this.world || !this.controls) return;
-    this.controls.poll();
     const dt = delta / 1000;
     this.terrain?.update(dt);
-    if (this.freeze > 0) {
-      this.freeze = Math.max(0, this.freeze - dt);
-      return;
+    if (!this.manualClock) {
+      this.controls.poll();
+      if (this.freeze > 0) {
+        this.freeze = Math.max(0, this.freeze - dt);
+        return;
+      }
+      this.accumulator = Math.min(this.accumulator + dt, STEP * MAX_STEPS_PER_FRAME);
+      while (this.accumulator >= STEP) {
+        this.accumulator -= STEP;
+        this.fixedUpdate();
+      }
     }
-    this.accumulator = Math.min(this.accumulator + dt, STEP * MAX_STEPS_PER_FRAME);
-    while (this.accumulator >= STEP) {
-      this.accumulator -= STEP;
-      this.fixedUpdate();
-    }
+    this.render(dt);
+  }
+
+  private render(dt: number): void {
     for (const p of this.platforms) p.render();
     if (this.mode === 'exiting') return; // the exit tween owns the sprite now
     // Blink while invulnerable.
     this.catView!.setAlpha(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0 ? 0.3 : 1);
-    this.catView!.sync(this.cat, this.world, Math.min(dt, 0.1));
+    this.catView!.sync(this.cat!, this.world!, Math.min(dt, 0.1));
+  }
+
+  /**
+   * Test hook (manual clock): runs exactly `seconds` of simulation now, independent of frame rate,
+   * using the keys currently held. Hit-stop counts down in simulated time.
+   */
+  advance(seconds: number): void {
+    // Like the real loop: nothing moves while the scene is paused.
+    if (!this.cat || !this.controls || !this.sys.isActive()) return;
+    const n = Math.round(seconds / STEP);
+    for (let i = 0; i < n; i++) {
+      this.controls.poll();
+      if (this.freeze > 0) {
+        this.freeze = Math.max(0, this.freeze - STEP);
+        continue;
+      }
+      this.fixedUpdate();
+    }
+    this.render(0);
   }
 
   private fixedUpdate(): void {
@@ -259,7 +288,7 @@ export class GameScene extends Phaser.Scene {
       if (collectFish(state)) {
         audio.play('open');
         this.exit!.open();
-        this.toast('La cuccia è aperta!');
+        this.toast(t('game.exitOpen'));
       }
     }
 
@@ -271,7 +300,7 @@ export class GameScene extends Phaser.Scene {
         audio.play('checkpoint');
         const cpp = worldToScreen(cp.x, cp.y, cp.z);
         sparkle(this, cpp.x, cpp.y - 6, fxDepth + 1, 0x9ff59f, 14, 36);
-        this.toast('Checkpoint!');
+        this.toast(t('game.checkpoint'));
       }
     }
 
@@ -279,7 +308,7 @@ export class GameScene extends Phaser.Scene {
       if (tryExit(state, this.run)) this.completeLevel();
       else if (!state.complete && this.lockedHintCooldown === 0) {
         const missing = state.required - state.fish;
-        this.toast(`Servono ancora ${missing} ${missing === 1 ? 'pesce' : 'pesci'}`);
+        this.toast(tn('game.needFish', missing));
         this.lockedHintCooldown = LOCKED_HINT_COOLDOWN;
       }
     }
@@ -310,7 +339,7 @@ export class GameScene extends Phaser.Scene {
     this.invuln = INVULN_TIME;
     this.cameras.main.flash(150, 255, 120, 120);
     this.cameras.main.shake(200, 0.008);
-    this.toast('Miao!');
+    this.toast(t('game.hurt'));
   }
 
   private completeLevel(): void {
@@ -322,11 +351,11 @@ export class GameScene extends Phaser.Scene {
     const r = progressStore.complete(this.levelKey, { fish: state.fish, time: this.elapsed, hits: this.hits });
     // Stars of this run (the saved ones may be more: they accumulate across runs).
     const run = levelStars({ bestFish: state.fish, bestTime: this.elapsed, noHit: this.hits === 0 }, fishTotal(level), level.par);
-    this.toast(`Livello completato!  ${starString(run)}`, 'title');
-    const records = [r.newBestTime && 'tempo', r.newBestFish && 'pesci', r.newNoHit && 'senza danni'].filter(Boolean);
-    const par = level.par !== null ? ` (obiettivo ${formatTime(level.par)})` : '';
-    const summary = `${formatTime(this.elapsed)}${par}   pesci ${state.fish}/${fishTotal(level)}   colpi ${this.hits}`;
-    this.toast(records.length ? `Nuovo record (${records.join(', ')})!  ${summary}` : summary);
+    this.toast(t('game.complete', { stars: starString(run) }), 'title');
+    const records = [r.newBestTime && t('game.recordTime'), r.newBestFish && t('game.recordFish'), r.newNoHit && t('game.recordNoHit')].filter(Boolean);
+    const par = level.par !== null ? t('game.par', { time: formatTime(level.par) }) : '';
+    const summary = t('game.summary', { time: formatTime(this.elapsed), par, fish: state.fish, total: fishTotal(level), hits: this.hits });
+    this.toast(records.length ? t('game.record', { what: records.join(', '), summary }) : summary);
     audio.play('checkpoint');
     this.tweens.add({ targets: sprite, scale: 0, alpha: 0, duration: 500, ease: 'Back.In' });
     this.time.delayedCall(1400, () => {

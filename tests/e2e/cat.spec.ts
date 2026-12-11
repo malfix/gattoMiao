@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { catState, hold, openGame, teleport, waitGrounded } from './helpers';
+import { catState, hold, openGame, teleport, waitGrounded, sim, simUntil } from './helpers';
 
 test('cat spawns grounded on level 1', async ({ page }) => {
   const errors = await openGame(page);
@@ -16,13 +16,10 @@ test('cat jumps onto the chair (height 2) with real keyboard input', async ({ pa
   await waitGrounded(page);
   await page.keyboard.down('d');
   await page.keyboard.down('s');
-  await page.waitForTimeout(60);
+  await sim(page, 0.06);
   await page.keyboard.down('Space');
-  // Keep moving until the cat is standing on the chair top (frame-rate independent).
-  await page.waitForFunction(() => {
-    const c = (window as any).__gatto.cat();
-    return c.grounded && c.z > 1.9;
-  });
+  // Keep moving until the cat is standing on the chair top.
+  await simUntil(page, (c) => c.grounded && c.z > 1.9);
   await page.keyboard.up('d');
   await page.keyboard.up('s');
   await page.keyboard.up('Space');
@@ -47,7 +44,7 @@ test('falling into the void respawns at the start', async ({ page }) => {
   await openGame(page);
   // Above the void column x=9..10.
   await teleport(page, 9.5, 8.5, 1);
-  await page.waitForTimeout(1200);
+  await sim(page, 1.2);
   const s = await waitGrounded(page);
   expect(s.x).toBeCloseTo(1.5);
   expect(s.y).toBeCloseTo(10.5);

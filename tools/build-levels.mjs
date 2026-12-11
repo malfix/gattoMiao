@@ -33,7 +33,7 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
   ]);
   save(1, {
     name: 'Il prato',
-    par: 35,
+    par: 25,
     heights,
     tiles: tilesBy(heights, (x, y, h) =>
       x >= 11 && h >= 3 ? 'roccia' : h === 2 && x < 9 ? 'fiorito' : h >= 2 ? 'lastre' : x >= 11 ? 'ciottoli' : shore(heights, x, y) ? 'sabbia' : (y === 4 || y === 5) && x < 9 ? 'sentiero' : null,
@@ -73,7 +73,7 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
   ]);
   save(2, {
     name: 'Le rocce',
-    par: 50,
+    par: 30,
     heights,
     tiles: tilesBy(heights, (x, y, h) =>
       h >= 5 ? 'muschio' : y >= 6 && x < 6 && h === 2 ? 'erbaalta' : h >= 2 ? 'roccia' : x >= 12 ? (shore(heights, x, y) ? 'sabbia' : 'ghiaia') : shore(heights, x, y) ? 'sabbia' : null,
@@ -122,7 +122,7 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
   ]);
   save(3, {
     name: 'Il ruscello',
-    par: 75,
+    par: 60,
     heights,
     tiles: tilesBy(heights, (x, y, h) =>
       h >= 4 ? 'roccia' : h >= 2 ? 'assi' : x >= 12 ? 'ciottoli' : shore(heights, x, y) ? 'sabbia' : null,
@@ -179,7 +179,7 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
   ]);
   save(4, {
     name: 'La radura',
-    par: 70,
+    par: 35,
     heights,
     tiles: tilesBy(heights, (x, y, h) =>
       h === 5 ? 'muschio' : h >= 7 ? 'roccia' : h === 3 ? 'erbaalta' : h === 2 ? 'fiorito' : shore(heights, x, y) ? 'sabbia' : y === 12 || y === 13 ? 'sentiero' : null,

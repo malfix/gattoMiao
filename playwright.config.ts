@@ -2,10 +2,13 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  timeout: 30_000,
+  // Generous: on a saturated machine real-time scene transitions (menus, fades) get slow.
+  timeout: 60_000,
   use: {
     baseURL: 'http://localhost:4173',
     ...devices['Desktop Chrome'],
+    // Most assertions read Italian UI text; i18n.spec.ts switches to English explicitly.
+    locale: 'it-IT',
   },
   webServer: {
     command: 'npm run build && npm run preview',

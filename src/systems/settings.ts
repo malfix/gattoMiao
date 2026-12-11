@@ -1,4 +1,5 @@
 import { breedById, type Breed } from '../core/breeds';
+import { detectLang, getLang, setLang, type Lang } from '../core/i18n';
 import { cloneKeyBindings, DEFAULT_KEY_BINDINGS, parseKeyBindings, serializeKeyBindings, type KeyAction, type KeyBindings } from '../core/keyBindings';
 import {
   DEFAULT_PAD_BINDINGS,
@@ -64,5 +65,19 @@ export const keyBindings = {
   /** True if `code` is one of the keys of `action`. */
   is(action: KeyAction, code: string): boolean {
     return keys[action].includes(code);
+  },
+};
+
+const LANG_KEY = 'gattoMiao.lang';
+setLang(detectLang(storage.get(LANG_KEY), typeof navigator === 'undefined' ? undefined : navigator.language));
+
+/** UI language: saved choice, else the browser's (Italian → it, other → en). */
+export const language = {
+  get(): Lang {
+    return getLang();
+  },
+  set(l: Lang): void {
+    setLang(l);
+    storage.set(LANG_KEY, l);
   },
 };

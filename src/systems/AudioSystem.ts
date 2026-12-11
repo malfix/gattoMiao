@@ -19,12 +19,88 @@ export type Sfx =
   | 'select'
   | 'boing';
 
+const MASTER_VOLUME = 0.25;
 const MUSIC_VOLUME = 0.55;
 /** Music volume while the game is paused. */
 const MUSIC_DUCKED = 0.18;
 /** How far ahead notes are scheduled, s; the scheduler runs every SCHEDULE_MS. */
 const LOOKAHEAD = 0.15;
 const SCHEDULE_MS = 25;
+
+/** Short decaying white-noise burst (hi-hat source). */
+function makeNoise(ctx: BaseAudioContext): AudioBuffer {
+  const n = Math.floor(ctx.sampleRate * 0.05);
+  const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  return buf;
+}
+
+/** Synthesizes one music event at time `t` into `out`. `dt` = seconds per 16th note. */
+function playVoice(ctx: BaseAudioContext, out: AudioNode, e: NoteEvent, t: number, dt: number, noise: AudioBuffer): void {
+  const dur = e.len * dt;
+  if (e.voice === 'hat') {
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    const f = ctx.createBiquadFilter();
+    f.type = 'highpass';
+    f.frequency.value = 7000;
+    const g = ctx.createGain();
+    g.gain.value = 0.16 * e.vel;
+    src.connect(f).connect(g).connect(out);
+    src.start(t);
+    return;
+  }
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  let node: AudioNode = osc;
+  let peak: number;
+  if (e.voice === 'kick') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(130, t);
+    osc.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+    peak = 0.5 * e.vel;
+  } else {
+    osc.frequency.value = midiToHz(e.midi!);
+    osc.type = e.voice === 'arp' ? 'square' : 'triangle';
+    peak = VOICE_GAIN[e.voice] * e.vel;
+    if (e.voice === 'arp') {
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.value = 1500;
+      osc.connect(f);
+      node = f;
+    }
+  }
+  const end = e.voice === 'kick' ? t + 0.15 : t + dur * 0.95;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, end);
+  node.connect(g).connect(out);
+  osc.start(t);
+  osc.stop(end + 0.02);
+}
+
+/** Peak gain per melodic voice (before velocity). */
+const VOICE_GAIN: Record<'bass' | 'arp' | 'lead', number> = { bass: 0.32, arp: 0.09, lead: 0.3 };
+
+/**
+ * Renders `seconds` of a theme offline, at the in-game output level (master × music volume).
+ * `only` keeps a single voice, to measure the mix. Used by tests and to export listenable WAVs.
+ */
+export async function renderMusic(themeId: string, seconds: number, only?: NoteEvent['voice']): Promise<AudioBuffer> {
+  const rate = 44100;
+  const ctx = new OfflineAudioContext(1, Math.ceil(rate * seconds), rate);
+  const out = ctx.createGain();
+  out.gain.value = MASTER_VOLUME * MUSIC_VOLUME;
+  out.connect(ctx.destination);
+  const loop = composeLoop(THEMES[themeId] ?? THEMES.menu!);
+  const dt = stepSeconds(loop.theme.bpm);
+  const noise = makeNoise(ctx);
+  for (let step = 0, t = 0; t < seconds; step++, t += dt)
+    for (const e of loop.events) if (e.step === step % loop.steps && (!only || e.voice === only)) playVoice(ctx, out, e, t, dt, noise);
+  return ctx.startRendering();
+}
 
 class AudioSystem {
   private ctx?: AudioContext;
@@ -50,7 +126,7 @@ class AudioSystem {
     if (!this.ctx) {
       this.ctx = new AudioContext();
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.25;
+      this.master.gain.value = MASTER_VOLUME;
       this.master.connect(this.ctx.destination);
       this.musicBus = this.ctx.createGain();
       this.musicBus.gain.value = MUSIC_VOLUME;
@@ -107,60 +183,13 @@ class AudioSystem {
   }
 
   private voice(e: NoteEvent, t: number, dt: number): void {
-    const ctx = this.ctx!;
-    const out = this.musicBus!;
-    const dur = e.len * dt;
-    if (e.voice === 'hat') {
-      if (!this.noiseBuf) {
-        const n = Math.floor(ctx.sampleRate * 0.05);
-        this.noiseBuf = ctx.createBuffer(1, n, ctx.sampleRate);
-        const d = this.noiseBuf.getChannelData(0);
-        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = this.noiseBuf;
-      const f = ctx.createBiquadFilter();
-      f.type = 'highpass';
-      f.frequency.value = 7000;
-      const g = ctx.createGain();
-      g.gain.value = 0.16 * e.vel;
-      src.connect(f).connect(g).connect(out);
-      src.start(t);
-      return;
-    }
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    let node: AudioNode = osc;
-    let peak: number;
-    if (e.voice === 'kick') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(130, t);
-      osc.frequency.exponentialRampToValueAtTime(45, t + 0.12);
-      peak = 0.7 * e.vel;
-    } else {
-      osc.frequency.value = midiToHz(e.midi!);
-      osc.type = e.voice === 'bass' ? 'triangle' : e.voice === 'arp' ? 'square' : 'triangle';
-      peak = e.voice === 'bass' ? 0.45 * e.vel : e.voice === 'arp' ? 0.05 * e.vel : 0.2 * e.vel;
-      if (e.voice === 'arp') {
-        const f = ctx.createBiquadFilter();
-        f.type = 'lowpass';
-        f.frequency.value = 1500;
-        osc.connect(f);
-        node = f;
-      }
-    }
-    const end = e.voice === 'kick' ? t + 0.15 : t + dur * 0.95;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, end);
-    node.connect(g).connect(out);
-    osc.start(t);
-    osc.stop(end + 0.02);
+    this.noiseBuf ??= makeNoise(this.ctx!);
+    playVoice(this.ctx!, this.musicBus!, e, t, dt, this.noiseBuf);
   }
 
   toggleMute(): boolean {
     this.muted = !this.muted;
-    if (this.master) this.master.gain.value = this.muted ? 0 : 0.25;
+    if (this.master) this.master.gain.value = this.muted ? 0 : MASTER_VOLUME;
     return this.muted;
   }
 
