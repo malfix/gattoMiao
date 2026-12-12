@@ -14,6 +14,7 @@ import { MenuScene } from './scenes/MenuScene';
 import { OptionsScene } from './scenes/OptionsScene';
 import { CatSelectScene } from './scenes/CatSelectScene';
 import { StatsScene } from './scenes/StatsScene';
+import { SettingsScene } from './scenes/SettingsScene';
 
 applyDocumentLanguage();
 
@@ -41,7 +42,7 @@ function startGame(): void {
     },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { gamepad: true },
-    scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, StatsScene, GameScene, HudScene, WinScene, GameOverScene],
+    scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, StatsScene, SettingsScene, GameScene, HudScene, WinScene, GameOverScene],
   });
 
   // Offline play / installable app. Not in debug: tests intercept requests that a worker would bypass.

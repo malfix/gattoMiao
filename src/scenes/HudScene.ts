@@ -7,14 +7,16 @@ import { isExitOpen } from '../core/rules';
 import { tex } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
 import { audio } from '../systems/AudioSystem';
-import { catBreed, keyBindings, padBindings } from '../systems/settings';
+import { assistMode, bigText, catBreed, keyBindings, padBindings } from '../systems/settings';
 import { describeKeys } from '../core/keyBindings';
 import { MenuNav } from './menuNav';
 import { TouchControls } from '../ui/TouchControls';
 import { CAT_DISPLAY_SCALE, catHeadKey, ensureCatTextures } from '../render/catArt';
 import { GAME_EVENTS, type GameScene, type ToastKind } from './GameScene';
 
-const FONT = { fontFamily: 'monospace', fontSize: '20px', color: '#fff4dc', stroke: '#1d1a24', strokeThickness: 4 };
+const BASE_FONT = { fontFamily: 'monospace', fontSize: '20px', color: '#fff4dc', stroke: '#1d1a24', strokeThickness: 4 };
+/** Font size in px, enlarged by the "big text" setting. */
+const px = (n: number) => `${Math.round(n * (bigText.get() ? 1.3 : 1))}px`;
 
 /** Overlay: lives, fish counter, toasts, hints, pause menu. Reads the Game scene's state every frame. */
 export class HudScene extends Phaser.Scene {
@@ -47,23 +49,24 @@ export class HudScene extends Phaser.Scene {
     setupView(this);
     this.lastFish = -1;
     this.prevStart = false;
+    const FONT = { ...BASE_FONT, fontSize: px(20) };
     const breed = catBreed.get();
     ensureCatTextures(this, breed.id);
     this.add.image(24, 26, catHeadKey(breed.id)).setScale(CAT_DISPLAY_SCALE * 1.1);
     this.livesText = this.add.text(44, 14, '', FONT);
     this.fishIcon = this.add.image(126, 26, ...tex(this, TEX.fish)).setScale(1.1);
     this.fishText = this.add.text(146, 14, '', FONT);
-    this.bellIcon = this.add.image(250, 26, ...tex(this, TEX.bell)).setVisible(false);
+    this.bellIcon = this.add.image(bigText.get() ? 290 : 250, 26, ...tex(this, TEX.bell)).setVisible(false);
 
     const { width, height } = VIEW;
     this.timeText = this.add.text(width - 16, 14, '', FONT).setOrigin(1, 0);
-    this.toastText = this.add.text(width / 2, height - 60, '', { ...FONT, fontSize: '22px' }).setOrigin(0.5).setAlpha(0);
+    this.toastText = this.add.text(width / 2, height - 60, '', { ...FONT, fontSize: px(22) }).setOrigin(0.5).setAlpha(0);
     this.hintText = this.add
-      .text(width / 2, height - 100, '', { ...FONT, fontSize: '18px', color: '#bfe6ff' })
+      .text(width / 2, height - 100, '', { ...FONT, fontSize: px(18), color: '#bfe6ff', align: 'center', wordWrap: { width: width - 80 } })
       .setOrigin(0.5)
       .setAlpha(0);
     this.titleText = this.add
-      .text(width / 2, height * 0.2, '', { ...FONT, fontSize: '40px', color: '#ffd27f', strokeThickness: 6 })
+      .text(width / 2, height * 0.2, '', { ...FONT, fontSize: px(40), color: '#ffd27f', strokeThickness: 6 })
       .setOrigin(0.5)
       .setAlpha(0);
 
@@ -172,7 +175,7 @@ export class HudScene extends Phaser.Scene {
     const game = this.scene.get('Game') as GameScene;
     const s = game.state;
     if (!s || !game.run) return;
-    this.livesText.setText(`× ${game.run.lives}`);
+    this.livesText.setText(assistMode.get() ? '× ∞' : `× ${game.run.lives}`);
     this.fishText.setText(`${s.fish} / ${s.required}`);
     this.timeText.setText(formatTime(game.elapsed));
     this.fishText.setColor(isExitOpen(s) ? '#9ff59f' : '#fff4dc');

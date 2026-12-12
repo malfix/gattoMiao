@@ -96,5 +96,29 @@ function flag(key: string, initial: boolean) {
   };
 }
 
+/** An integer preference 0..10 in localStorage. */
+function level(key: string, initial: number) {
+  const raw = Number(storage.get(key));
+  let v = storage.get(key) !== null && Number.isInteger(raw) && raw >= 0 && raw <= 10 ? raw : initial;
+  return {
+    get(): number {
+      return v;
+    },
+    set(n: number): void {
+      v = Math.max(0, Math.min(10, Math.round(n)));
+      storage.set(key, String(v));
+    },
+  };
+}
+
 /** Show the best-run ghost in levels already completed. */
 export const showGhost = flag('gattoMiao.ghost', true);
+/** Assist mode: lives are never lost, more forgiving jump timing. */
+export const assistMode = flag('gattoMiao.assist', false);
+/** Camera shake and red flash on hits (off for players sensitive to them). */
+export const screenEffects = flag('gattoMiao.screenFx', true);
+/** Larger in-game text (HUD, hints, messages). */
+export const bigText = flag('gattoMiao.bigText', false);
+/** Volumes 0..10 (10 = the designed mix). */
+export const musicVolume = level('gattoMiao.musicVolume', 10);
+export const sfxVolume = level('gattoMiao.sfxVolume', 10);

@@ -16,6 +16,10 @@ Italiano e inglese: al primo avvio segue la lingua del browser, poi si cambia da
 - **Installabile**: dal browser «Aggiungi a schermata Home» / «Installa app». Dopo la prima visita il gioco funziona anche **offline** (service worker generato a ogni build da `tools/serviceWorker.ts`, che mette in cache l'intera build; gli aggiornamenti arrivano al primo avvio online).
 - Icone: `public/icons/icon.svg`; dopo averla modificata `node tools/build-icons.mjs` rigenera i PNG.
 
+### Impostazioni e accessibilità
+
+Menu → **Impostazioni** (I): volume della musica e degli effetti (0-10), **modalità assistita** (vite infinite e salti più permissivi), scosse e lampi dello schermo on/off, testo grande in gioco, fantasma del record on/off. Tutto salvato nel browser.
+
 ### Campanellini, fantasma, statistiche
 
 - Ogni livello nasconde un **campanellino d'oro**: conta solo se finisci il livello dopo averlo preso. I campanellini sbloccano 4 razze extra (2, 4, 6 e 8 campanellini) e si vedono in Seleziona livello (🔔).

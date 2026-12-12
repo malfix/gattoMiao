@@ -164,3 +164,28 @@ describe('loader: new level fields', () => {
     expect(p.some((m) => m.startsWith('winds[0].strength'))).toBe(true);
   });
 });
+
+describe('assist mode', () => {
+  it('gives a longer coyote time after walking off a ledge', async () => {
+    const { CollisionWorld: W } = await import('../../src/core/world');
+    // Ledge at x = 6: walk east off it, press jump a little after leaving the ground.
+    const heights = Array.from({ length: 12 }, () => Array.from({ length: 12 }, (_, x) => (x < 6 ? 1 : 0)));
+    const late = (assist: boolean) => {
+      const w = new W(heights);
+      const c = makeCat(5.2, 5.5, 1);
+      run(c, w, 0.1, NO_INPUT);
+      const e = env({ assist });
+      let airborne = 0;
+      for (let i = 0; i < 240; i++) {
+        const t = airborne * STEP;
+        const jump = t > 0.16 && t < 0.16 + STEP * 1.5;
+        updateCat(c, input({ moveX: Math.SQRT1_2, moveY: Math.SQRT1_2, jumpPressed: jump, jumpHeld: jump }), STEP, w, e);
+        if (!c.body.grounded) airborne++;
+        if (jump) return c.body.vz > 0 && c.jumps === 1; // a ground (coyote) jump, not the air jump
+      }
+      return false;
+    };
+    expect(late(false)).toBe(false); // 0.16 s after the edge: too late normally
+    expect(late(true)).toBe(true);
+  });
+});

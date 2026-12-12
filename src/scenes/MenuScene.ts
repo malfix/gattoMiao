@@ -75,6 +75,7 @@ export class MenuScene extends Phaser.Scene {
       { label: t('menu.cat', { breed: breedName(breed) }), run: () => this.go('CatSelect') },
       { label: t('menu.controls'), run: () => this.go('Options') },
       { label: t('menu.language'), run: () => this.toggleLanguage() },
+      { label: t('menu.settings'), run: () => this.go('Settings') },
       { label: t('menu.stats'), run: () => this.go('Stats') },
       { label: t('menu.editor'), run: () => openEditor() },
     ];
@@ -115,6 +116,7 @@ export class MenuScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-G', () => this.go('CatSelect'));
     this.input.keyboard?.on('keydown-E', () => !this.leaving && openEditor());
     this.input.keyboard?.on('keydown-T', () => this.go('Stats'));
+    this.input.keyboard?.on('keydown-I', () => this.go('Settings'));
     this.refresh();
   }
 

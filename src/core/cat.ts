@@ -110,8 +110,12 @@ export interface CatEnv {
   /** Wind velocity, tiles/s, added to the cat's own movement (not kept as momentum). */
   pushX: number;
   pushY: number;
+  /** Assist mode: longer coyote time and jump buffer. */
+  assist?: boolean;
 }
 export const NO_ENV: CatEnv = { surface: NORMAL_SURFACE, pushX: 0, pushY: 0 };
+/** Assist mode multiplier of the coyote time and jump buffer. */
+export const ASSIST_TIMING = 2.5;
 
 /** Advances the cat by one fixed step. Returns events that happened (for audio/fx). */
 export function updateCat(cat: Cat, input: CatInput, dt: number, world: CollisionWorld, env: CatEnv = NO_ENV): CatEvents {
@@ -182,7 +186,8 @@ export function updateCat(cat: Cat, input: CatInput, dt: number, world: Collisio
   }
 
   // --- jump
-  if (input.jumpPressed) cat.jumpBuffer = CAT.jumpBufferTime;
+  const timing = env.assist ? ASSIST_TIMING : 1;
+  if (input.jumpPressed) cat.jumpBuffer = CAT.jumpBufferTime * timing;
   if (cat.jumpBuffer > 0) {
     if (b.grounded || cat.coyote > 0) {
       b.vz = CAT.jumpVelocity;
@@ -239,7 +244,7 @@ export function updateCat(cat: Cat, input: CatInput, dt: number, world: Collisio
   if (b.grounded) {
     cat.airDashUsed = false;
     cat.jumps = 0;
-    cat.coyote = CAT.coyoteTime;
+    cat.coyote = CAT.coyoteTime * timing;
   } else {
     cat.coyote = Math.max(0, cat.coyote - dt);
     // Walked off a ledge and coyote expired: only the air jump is left.

@@ -46,7 +46,7 @@ import { TerrainRenderer } from '../render/TerrainRenderer';
 import { audio } from '../systems/AudioSystem';
 import { InputSystem } from '../systems/InputSystem';
 import { progressStore } from '../systems/progressStore';
-import { catBreed, keyBindings, showGhost } from '../systems/settings';
+import { assistMode, catBreed, keyBindings, screenEffects, showGhost } from '../systems/settings';
 import { fillKeyHints } from '../core/keyBindings';
 import { touchInput, touchLabels } from '../systems/touchInput';
 import { CUSTOM_LEVEL, PLAYTEST_KEY } from '../editor/model';
@@ -322,7 +322,7 @@ export class GameScene extends Phaser.Scene {
       for (const lv of this.levers)
         if (!lv.pulled && intersects(hb, lv.hitbox) && lv.pull()) {
           audio.play('lever');
-          this.cameras.main.shake(250, 0.003);
+          this.shake(250, 0.003);
           this.toast(t('game.lever'));
         }
       if (ev.scratched) scratchFx(this, hb, entityDepth(cat.body.x, cat.body.y, cat.body.z, cat.body.r, 8), view.sprite.flipX);
@@ -331,7 +331,7 @@ export class GameScene extends Phaser.Scene {
         br.break();
         audio.play('break');
         statsStore.add('crates');
-        this.cameras.main.shake(90, 0.003);
+        this.shake(90, 0.003);
         if (br.def.contains === 'fish') this.fish.push(new Fish(this, br.x, br.y, br.z, true));
       }
       for (const r of this.roombas)
@@ -347,7 +347,7 @@ export class GameScene extends Phaser.Scene {
           audio.play('zap');
           statsStore.add('enemies');
           this.freeze = HITSTOP_KILL;
-          this.cameras.main.shake(120, 0.005);
+          this.shake(120, 0.005);
           const rp = r.sprite.getCenter();
           sparkle(this, rp.x, rp.y, r.sprite.depth + 1, 0xff8a5a, 12, 34);
         }
@@ -409,7 +409,12 @@ export class GameScene extends Phaser.Scene {
     let surface = NORMAL_SURFACE;
     if (b.grounded && !b.ground) surface = SURFACES[this.level!.materials[Math.floor(b.y)]?.[Math.floor(b.x)] ?? ''] ?? NORMAL_SURFACE;
     const push = this.winds.length ? windAt(this.level!.winds, this.clock, b.x, b.y) : { x: 0, y: 0 };
-    return { surface, pushX: push.x, pushY: push.y };
+    return { surface, pushX: push.x, pushY: push.y, assist: assistMode.get() };
+  }
+
+  /** Camera shake, unless screen effects are turned off in the settings. */
+  private shake(ms: number, intensity: number): void {
+    if (screenEffects.get()) this.cameras.main.shake(ms, intensity);
   }
 
   /** Costs a life and respawns at the checkpoint, or ends the run. Falls ignore invulnerability. */
@@ -418,7 +423,8 @@ export class GameScene extends Phaser.Scene {
     audio.play('hurt');
     this.hits++;
     statsStore.add('livesLost');
-    if (loseLife(this.run) === 'game-over') {
+    // Assist mode: the hit still sends the cat back to the checkpoint, but costs no life.
+    if (!assistMode.get() && loseLife(this.run) === 'game-over') {
       this.mode = 'dead';
       statsStore.add('gameOvers');
       statsStore.flush();
@@ -434,8 +440,8 @@ export class GameScene extends Phaser.Scene {
     placeCat(this.cat!, c.x, c.y, c.z);
     this.catView!.reset();
     this.invuln = INVULN_TIME;
-    this.cameras.main.flash(150, 255, 120, 120);
-    this.cameras.main.shake(200, 0.008);
+    if (screenEffects.get()) this.cameras.main.flash(150, 255, 120, 120);
+    this.shake(200, 0.008);
     this.toast(t('game.hurt'));
   }
 

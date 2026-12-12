@@ -1,4 +1,5 @@
 import { composeLoop, midiToHz, stepSeconds, THEMES, type Loop, type NoteEvent } from '../core/music';
+import { musicVolume, sfxVolume } from './settings';
 
 /**
  * Tiny synthesized SFX and procedural music (core/music.ts) via Web Audio (no audio files).
@@ -110,6 +111,8 @@ export async function renderMusic(themeId: string, seconds: number, only?: NoteE
 class AudioSystem {
   private ctx?: AudioContext;
   private master?: GainNode;
+  /** Sound effects go through this bus (volume setting). */
+  private sfxBus?: GainNode;
   muted = false;
 
   // --- music
@@ -134,8 +137,11 @@ class AudioSystem {
       this.master.gain.value = MASTER_VOLUME;
       this.master.connect(this.ctx.destination);
       this.musicBus = this.ctx.createGain();
-      this.musicBus.gain.value = MUSIC_VOLUME;
+      this.musicBus.gain.value = this.musicLevel();
       this.musicBus.connect(this.master);
+      this.sfxBus = this.ctx.createGain();
+      this.sfxBus.gain.value = sfxVolume.get() / 10;
+      this.sfxBus.connect(this.master);
       if (this.wantTheme) this.startMusic();
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume();
@@ -154,11 +160,24 @@ class AudioSystem {
     this.timer = undefined;
   }
 
+  /** Music bus gain: designed level × volume setting, lowered while ducked. */
+  private musicLevel(): number {
+    return (this.ducked ? MUSIC_DUCKED : MUSIC_VOLUME) * (musicVolume.get() / 10);
+  }
+
   /** Lowers the music (pause menu) or restores it. */
   duckMusic(on: boolean): void {
     this.ducked = on;
     const ctx = this.ctx;
-    if (ctx && this.musicBus) this.musicBus.gain.setTargetAtTime(on ? MUSIC_DUCKED : MUSIC_VOLUME, ctx.currentTime, 0.08);
+    if (ctx && this.musicBus) this.musicBus.gain.setTargetAtTime(this.musicLevel(), ctx.currentTime, 0.08);
+  }
+
+  /** Applies the volume settings (call after changing them). */
+  applyVolumes(): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    this.musicBus?.gain.setTargetAtTime(this.musicLevel(), ctx.currentTime, 0.03);
+    this.sfxBus?.gain.setTargetAtTime(sfxVolume.get() / 10, ctx.currentTime, 0.03);
   }
 
   private startMusic(): void {
@@ -200,7 +219,7 @@ class AudioSystem {
 
   private tone(type: OscillatorType, from: number, to: number, dur: number, vol = 1, delay = 0): void {
     const ctx = this.ctx;
-    if (!ctx || !this.master) return;
+    if (!ctx || !this.sfxBus) return;
     const t = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
@@ -209,14 +228,14 @@ class AudioSystem {
     osc.frequency.exponentialRampToValueAtTime(Math.max(1, to), t + dur);
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    osc.connect(g).connect(this.master);
+    osc.connect(g).connect(this.sfxBus);
     osc.start(t);
     osc.stop(t + dur + 0.02);
   }
 
   private noise(dur: number, vol: number, highpass: number): void {
     const ctx = this.ctx;
-    if (!ctx || !this.master) return;
+    if (!ctx || !this.sfxBus) return;
     const len = Math.floor(ctx.sampleRate * dur);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const data = buf.getChannelData(0);
@@ -228,7 +247,7 @@ class AudioSystem {
     f.frequency.value = highpass;
     const g = ctx.createGain();
     g.gain.value = vol;
-    src.connect(f).connect(g).connect(this.master);
+    src.connect(f).connect(g).connect(this.sfxBus);
     src.start();
   }
 
