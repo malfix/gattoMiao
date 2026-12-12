@@ -108,9 +108,4 @@ function range(a: number, b: number, step: number): number[] {
  * Rules keep ~2 cells of margin below the dash+double maximum. A 6-cell gap on the same level
  * therefore requires the dash. Validated against canCross() in jumpability.test.ts.
  */
-export function maxGap(dh: number): number {
-  if (dh >= 3) return -1; // unreachable
-  if (dh === 2) return 2;
-  if (dh === 1) return 4;
-  return 6;
-}
+export { maxGap } from '../../../src/level/graph';

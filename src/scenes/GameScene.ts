@@ -44,6 +44,7 @@ import { progressStore } from '../systems/progressStore';
 import { catBreed, keyBindings } from '../systems/settings';
 import { fillKeyHints } from '../core/keyBindings';
 import { touchInput, touchLabels } from '../systems/touchInput';
+import { CUSTOM_LEVEL, PLAYTEST_KEY } from '../editor/model';
 import { levelHints, levelName, t, tn } from '../core/i18n';
 import { formatTime, levelStars, starString } from '../core/progress';
 
@@ -138,7 +139,17 @@ export class GameScene extends Phaser.Scene {
   }
 
   preload(): void {
-    this.load.json(this.levelKey, `levels/${this.levelKey}.json`);
+    if (!this.isCustom) this.load.json(this.levelKey, `levels/${this.levelKey}.json`);
+  }
+
+  /** A level play-tested from the editor (read from localStorage, not saved in progress). */
+  get isCustom(): boolean {
+    return this.levelKey === CUSTOM_LEVEL;
+  }
+
+  /** Back to the editor (custom level) — the editor is a separate page mode. */
+  backToEditor(): void {
+    window.location.href = `${window.location.pathname}?editor`;
   }
 
   create(): void {
@@ -147,7 +158,7 @@ export class GameScene extends Phaser.Scene {
     this.run = this.registry.get('run') as RunState;
 
     try {
-      this.level = parseLevel(this.cache.json.get(this.levelKey));
+      this.level = parseLevel(this.isCustom ? JSON.parse(localStorage.getItem(PLAYTEST_KEY) ?? 'null') : this.cache.json.get(this.levelKey));
     } catch (e) {
       this.showError(e instanceof LevelError ? e.message : String(e));
       return;
@@ -377,6 +388,7 @@ export class GameScene extends Phaser.Scene {
       this.mode = 'dead';
       this.cameras.main.fadeOut(400, 0, 0, 0);
       this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+        if (this.isCustom) return this.backToEditor();
         this.scene.stop('Hud');
         this.scene.start('GameOver');
       });
@@ -397,7 +409,9 @@ export class GameScene extends Phaser.Scene {
     const sprite = this.catView!.sprite;
     const state = this.state!;
     const level = this.level!;
-    const r = progressStore.complete(this.levelKey, { fish: state.fish, time: this.elapsed, hits: this.hits });
+    const r = this.isCustom
+      ? { newBestTime: false, newBestFish: false, newNoHit: false }
+      : progressStore.complete(this.levelKey, { fish: state.fish, time: this.elapsed, hits: this.hits });
     // Stars of this run (the saved ones may be more: they accumulate across runs).
     const run = levelStars({ bestFish: state.fish, bestTime: this.elapsed, noHit: this.hits === 0 }, fishTotal(level), level.par);
     this.toast(t('game.complete', { stars: starString(run) }), 'title');
@@ -407,7 +421,8 @@ export class GameScene extends Phaser.Scene {
     this.toast(records.length ? t('game.record', { what: records.join(', '), summary }) : summary);
     audio.play('checkpoint');
     this.tweens.add({ targets: sprite, scale: 0, alpha: 0, duration: 500, ease: 'Back.In' });
-    this.time.delayedCall(1400, () => {
+    this.time.delayedCall(this.isCustom ? 2200 : 1400, () => {
+      if (this.isCustom) return this.backToEditor();
       const next = nextLevel(LEVELS, this.levelKey);
       if (next) {
         this.scene.restart({ levelKey: next });

@@ -22,6 +22,9 @@ interface Item {
   run(): void;
 }
 
+/** The level editor is a separate page mode (?editor): it reloads without the game. */
+const openEditor = () => (window.location.href = `${window.location.pathname}?editor`);
+
 export class MenuScene extends Phaser.Scene {
   private items: Item[] = [];
   private itemTexts: Phaser.GameObjects.Text[] = [];
@@ -72,10 +75,11 @@ export class MenuScene extends Phaser.Scene {
       { label: t('menu.cat', { breed: breedName(breed) }), run: () => this.go('CatSelect') },
       { label: t('menu.controls'), run: () => this.go('Options') },
       { label: t('menu.language'), run: () => this.toggleLanguage() },
+      { label: t('menu.editor'), run: () => openEditor() },
     ];
     this.itemTexts = this.items.map((_, i) =>
       this.add
-        .text(width / 2, height * 0.47 + i * 32, '', { ...TEXT, fontSize: '24px' })
+        .text(width / 2, height * 0.43 + i * 27, '', { ...TEXT, fontSize: '21px' })
         .setOrigin(0.5)
         .setInteractive({ useHandCursor: true })
         .on('pointerover', () => this.select(i))
@@ -92,7 +96,7 @@ export class MenuScene extends Phaser.Scene {
       t('menu.shortcuts'),
     ];
     this.add
-      .text(width / 2, height * 0.85, controls.join('\n'), { ...TEXT, fontSize: '14px', lineSpacing: 3, color: '#cfc4dc' })
+      .text(width / 2, height * 0.885, controls.join('\n'), { ...TEXT, fontSize: '13px', lineSpacing: 2, color: '#cfc4dc' })
       .setOrigin(0.5);
 
     this.nav = new MenuNav(this, {
@@ -108,6 +112,7 @@ export class MenuScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-O', () => this.go('Options'));
     this.input.keyboard?.on('keydown-L', () => this.go('LevelSelect'));
     this.input.keyboard?.on('keydown-G', () => this.go('CatSelect'));
+    this.input.keyboard?.on('keydown-E', () => !this.leaving && openEditor());
     this.refresh();
   }
 

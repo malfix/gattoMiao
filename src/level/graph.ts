@@ -1,5 +1,20 @@
-import { heightAt, type Level } from '../../../src/level/loader';
-import { maxGap } from './jumpSim';
+import { heightAt, type Level } from './loader';
+
+/**
+ * Level design rules and checks, shared by the tests and the level editor: which surfaces the cat
+ * can reach from where, and an optimistic route time (for par times). Pure, no Phaser.
+ */
+
+/**
+ * Widest void (cells along one axis) the level rules allow for a landing dh blocks higher;
+ * -1 = unreachable. Measured in simulation (tests/unit/jumpability.test.ts), with a cell to spare.
+ */
+export function maxGap(dh: number): number {
+  if (dh >= 3) return -1;
+  if (dh === 2) return 2;
+  if (dh === 1) return 4;
+  return 6;
+}
 
 const key = (x: number, y: number, h: number) => `${x},${y},${h}`;
 /** Height a cushion lets the cat climb (level design rule). */
@@ -251,3 +266,6 @@ export function routeEstimate(level: Level): number {
 
 /** True if some reachable surface is on cell (x, y). */
 export const reaches = (set: Set<string>, x: number, y: number) => [...set].some((k) => k.startsWith(`${x},${y},`));
+
+/** Par rule used for the shipped levels: 2 × estimate + 5 s, rounded up to 5 s. */
+export const suggestedPar = (estimate: number): number => Math.ceil((2 * estimate + 5) / 5) * 5;

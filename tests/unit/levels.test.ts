@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../../src/config';
 import { heightAt, parseLevel, type Level } from '../../src/level/loader';
-import { platformCells, pulledLevers, reachableFrom, reaches, routeEstimate } from './support/levelGraph';
+import { platformCells, pulledLevers, reachableFrom, reaches, routeEstimate } from '../../src/level/graph';
 
 const dir = join(__dirname, '../../public/levels');
 const load = (file: string): Level => parseLevel(JSON.parse(readFileSync(join(dir, file), 'utf8')));

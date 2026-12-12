@@ -16,47 +16,55 @@ import { CatSelectScene } from './scenes/CatSelectScene';
 
 applyDocumentLanguage();
 
-const game = new Phaser.Game({
-  type: Phaser.AUTO,
-  parent: 'game',
-  // Design size × DPR: more canvas pixels on Retina screens; scenes zoom their camera to match.
-  width: GAME_WIDTH * DPR,
-  height: GAME_HEIGHT * DPR,
-  backgroundColor: '#2b2533',
-  pixelArt: false,
-  render: {
-    // Everything is a textured sprite (no geometry edges to smooth): MSAA on the WebGL context
-    // would only multiply the cost of every pixel.
-    antialiasGL: false,
-    // Prefer the discrete GPU on dual-GPU laptops.
-    powerPreference: 'high-performance',
-  },
-  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  input: { gamepad: true },
-  scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, GameScene, HudScene, WinScene, GameOverScene],
-});
+const params = new URLSearchParams(window.location.search);
+if (params.has('editor')) {
+  // Level editor: a page of its own, no game running.
+  void import('./editor/EditorApp').then(({ EditorApp }) => new EditorApp(document.getElementById('game')!));
+} else startGame();
 
-// Offline play / installable app. Not in debug: tests intercept requests that a worker would bypass.
-if (import.meta.env.PROD && 'serviceWorker' in navigator && !new URLSearchParams(window.location.search).has('debug')) {
-  window.addEventListener('load', () => void navigator.serviceWorker.register('./sw.js'));
-}
-
-if (new URLSearchParams(window.location.search).has('debug')) {
-  (window as unknown as { __game: Phaser.Game }).__game = game;
-  // Offline music render for tests / listening: stats + a 16-bit WAV as base64.
-  (window as unknown as { __music: unknown }).__music = {
-    async render(themeId: string, seconds: number, only?: Voice) {
-      const buf = await renderMusic(themeId, seconds, only);
-      const d = buf.getChannelData(0);
-      let peak = 0;
-      let sum = 0;
-      for (const v of d) {
-        peak = Math.max(peak, Math.abs(v));
-        sum += v * v;
-      }
-      return { peak, rms: Math.sqrt(sum / d.length), wav: toWavBase64(d, buf.sampleRate) };
+function startGame(): void {
+  const game = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent: 'game',
+    // Design size × DPR: more canvas pixels on Retina screens; scenes zoom their camera to match.
+    width: GAME_WIDTH * DPR,
+    height: GAME_HEIGHT * DPR,
+    backgroundColor: '#2b2533',
+    pixelArt: false,
+    render: {
+      // Everything is a textured sprite (no geometry edges to smooth): MSAA on the WebGL context
+      // would only multiply the cost of every pixel.
+      antialiasGL: false,
+      // Prefer the discrete GPU on dual-GPU laptops.
+      powerPreference: 'high-performance',
     },
-  };
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    input: { gamepad: true },
+    scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, GameScene, HudScene, WinScene, GameOverScene],
+  });
+
+  // Offline play / installable app. Not in debug: tests intercept requests that a worker would bypass.
+  if (import.meta.env.PROD && 'serviceWorker' in navigator && !new URLSearchParams(window.location.search).has('debug')) {
+    window.addEventListener('load', () => void navigator.serviceWorker.register('./sw.js'));
+  }
+
+  if (new URLSearchParams(window.location.search).has('debug')) {
+    (window as unknown as { __game: Phaser.Game }).__game = game;
+    // Offline music render for tests / listening: stats + a 16-bit WAV as base64.
+    (window as unknown as { __music: unknown }).__music = {
+      async render(themeId: string, seconds: number, only?: Voice) {
+        const buf = await renderMusic(themeId, seconds, only);
+        const d = buf.getChannelData(0);
+        let peak = 0;
+        let sum = 0;
+        for (const v of d) {
+          peak = Math.max(peak, Math.abs(v));
+          sum += v * v;
+        }
+        return { peak, rms: Math.sqrt(sum / d.length), wav: toWavBase64(d, buf.sampleRate) };
+      },
+    };
+  }
 }
 
 function toWavBase64(samples: Float32Array, rate: number): string {

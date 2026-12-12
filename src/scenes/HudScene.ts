@@ -71,7 +71,7 @@ export class HudScene extends Phaser.Scene {
     this.pauseItems = [
       { label: t('pause.resume'), run: () => this.togglePause() },
       { label: t('pause.restart'), run: () => this.restartLevel() },
-      { label: t('pause.quit'), run: () => this.quitToMenu() },
+      { label: (this.scene.get('Game') as GameScene).isCustom ? t('pause.editor') : t('pause.quit'), run: () => this.quitToMenu() },
     ];
     this.pauseTexts = this.pauseItems.map((_, i) =>
       this.add
@@ -134,6 +134,8 @@ export class HudScene extends Phaser.Scene {
   }
 
   private quitToMenu(): void {
+    const game = this.scene.get('Game') as GameScene;
+    if (game.isCustom) return game.backToEditor();
     audio.duckMusic(false);
     this.scene.stop('Game');
     this.scene.start('Menu');

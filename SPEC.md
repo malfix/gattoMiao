@@ -58,7 +58,7 @@ Platform 3D in vista isometrica. Gatto attraversa livelli all'aperto a più alte
 - SFX generati via Web Audio (salto, miao al danno, graffio, pickup, dash, porta aperta, boing dei funghi).
 - Musica procedurale (`core/music.ts`): un tema per i menu e uno per livello (tonalità, scala, giro di accordi, tempo), composto in un loop deterministico di basso, arpeggio, melodia e percussioni; suonato da `AudioSystem` con scheduler a lookahead. Parte al primo input (regole autoplay), si abbassa in pausa, si ferma nelle schermate finali, M silenzia tutto.
 
-## Formato livelli (JSON nostro; convertitore Tiled in futuro)
+## Formato livelli (JSON nostro; si disegnano con l'editor integrato, `?editor`)
 ```json
 {
   "name": "prato-1",
@@ -83,7 +83,7 @@ Platform 3D in vista isometrica. Gatto attraversa livelli all'aperto a più alte
 `z` delle entità omesso = sopra la superficie della cella. `tiles` opzionale = matrice tipo materiale per colore/stile.
 
 ## Fuori scope MVP
-Rotazione camera, mobile/touch, arrampicata, salto sulla testa dei nemici, editor Tiled.
+Rotazione camera, arrampicata, salto sulla testa dei nemici.
 
 ## Decisioni emerse durante lo sviluppo
 - **Facing**: segue la velocità quando il gatto si muove (un tasto rilasciato un frame prima dell'altro non lo fa girare), l'input quando è fermo.
@@ -128,3 +128,4 @@ Rotazione camera, mobile/touch, arrampicata, salto sulla testa dei nemici, edito
   - Il builder dei livelli rende sabbia le celle a h1 che toccano l'acqua.
 - **Rendering** (misurato: con GPU il gioco è al vsync e il JS pesa < 3% del frame; il limite, dove c'è, è il fill-rate): WebGL senza MSAA (`antialiasGL: false`, tutto è sprite texturizzato), frame dell'atlante ritagliati ai pixel visibili (i margini trasparenti costano comunque blending), una sola immagine per colonna con i cubi visibili e l'oscuramento per altezza già nella texture (niente overdraw delle facce superiori coperte).
 - **HiDPI (Retina)**: con `devicePixelRatio` ≥ 1,5 e WebGL hardware il canvas è 2× (`render/hidpi.ts`): camere con zoom 2 centrate sulla griglia di progetto 960×540 (l'impaginazione usa `VIEW`, non `scene.scale`), testi a risoluzione 2, atlante e gatti disegnati a 2× mantenendo le dimensioni logiche dei frame. Limite a 2× (un 3× costerebbe 2,25× i pixel); con WebGL software (SwiftShader, llvmpipe) resta 1×. I controlli touch usano le coordinate mondo del puntatore.
+- **Editor di livelli** (`?editor`, `src/editor/`): pagina DOM senza Phaser; `model.ts` sono le modifiche pure del JSON (testate), `EditorApp.ts` l'interfaccia (griglia dall'alto su canvas 2D, pannelli). Verifica live con `parseLevel` e `level/graph.ts` (le stesse regole di `npm test`, spostate in `src` per questo), più tempo obiettivo suggerito (2 × stima + 5 s, arrotondato a 5). Il livello in lavorazione è in `localStorage` (`gattoMiao.editorLevel`); «Prova» lo copia in `gattoMiao.customLevel` e apre `?play=custom`: il gioco lo carica da lì (chiave livello `custom`), non salva progressi e a fine livello, Game Over o «Torna all'editor» in pausa riapre l'editor.
