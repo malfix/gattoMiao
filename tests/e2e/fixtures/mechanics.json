@@ -1,0 +1,380 @@
+{
+ "name": "mechanics",
+ "heights": [
+  [
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   1,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   1,
+   1
+  ]
+ ],
+ "tiles": [
+  [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "ghiaccio",
+   "ghiaccio",
+   "ghiaccio",
+   "ghiaccio",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   "fango",
+   "fango",
+   "fango"
+  ]
+ ],
+ "spawn": {
+  "x": 0,
+  "y": 0
+ },
+ "exit": {
+  "x": 13,
+  "y": 0,
+  "requires": 0
+ },
+ "crumbles": [
+  {
+   "x": 4,
+   "y": 1,
+   "z": 1
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "z": 1
+  },
+  {
+   "x": 6,
+   "y": 1,
+   "z": 1
+  },
+  {
+   "x": 7,
+   "y": 1,
+   "z": 1
+  },
+  {
+   "x": 8,
+   "y": 1,
+   "z": 1
+  },
+  {
+   "x": 9,
+   "y": 1,
+   "z": 1
+  },
+  {
+   "x": 10,
+   "y": 1,
+   "z": 1
+  }
+ ],
+ "switches": [
+  {
+   "x": 2,
+   "y": 3,
+   "bridge": [
+    [
+     4,
+     3
+    ],
+    [
+     5,
+     3
+    ],
+    [
+     6,
+     3
+    ],
+    [
+     7,
+     3
+    ],
+    [
+     8,
+     3
+    ],
+    [
+     9,
+     3
+    ],
+    [
+     10,
+     3
+    ]
+   ],
+   "gate": [
+    [
+     12,
+     4
+    ]
+   ]
+  }
+ ],
+ "winds": [
+  {
+   "x": 0,
+   "y": 5,
+   "w": 4,
+   "d": 1,
+   "dx": 1,
+   "dy": 0,
+   "strength": 3,
+   "on": 1,
+   "off": 0
+  }
+ ],
+ "enemies": [
+  {
+   "type": "riccio",
+   "path": [
+    [
+     12,
+     2
+    ],
+    [
+     13,
+     2
+    ]
+   ],
+   "speed": 1
+  }
+ ]
+}

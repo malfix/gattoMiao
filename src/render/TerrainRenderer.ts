@@ -176,7 +176,8 @@ export class TerrainRenderer {
 function reservedCells(level: Level): Set<string> {
   const out = new Set<string>();
   const add = (p: { x: number; y: number }) => out.add(`${p.x},${p.y}`);
-  [level.spawn, level.exit, ...level.checkpoints, ...level.breakables, ...level.hazards, ...level.cushions, ...level.fish].forEach(add);
+  [level.spawn, level.exit, ...level.checkpoints, ...level.breakables, ...level.hazards, ...level.cushions, ...level.fish, ...level.crumbles, ...level.switches].forEach(add);
+  for (const sw of level.switches) for (const [x, y] of [...sw.bridge, ...sw.gate]) add({ x, y });
   for (const e of level.enemies) for (const [x, y] of e.path) add({ x: Math.round(x), y: Math.round(y) });
   for (const p of level.platforms) for (const [x, y] of p.path) add({ x: Math.round(x), y: Math.round(y) });
   return out;

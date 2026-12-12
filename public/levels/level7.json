@@ -1,0 +1,115 @@
+{
+  "name": "Il passo del vento",
+  "par": 25,
+  "heights": [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1]
+  ],
+  "tiles": [
+    [null, null, null, null, null, null, null, null, null, null, null, null, "lastre", "lastre", "lastre", "lastre", "lastre", "lastre"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "lastre", "lastre", "lastre", "lastre", "lastre", "lastre"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "lastre", "lastre", "lastre", "lastre", "lastre", "lastre"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "assi", null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "assi", null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "assi", null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "assi", null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "assi", null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, "sabbia", "sabbia", null, "sabbia", "sabbia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, "sabbia", null, null, null, null],
+    ["sabbia", "sabbia", "sabbia", "sabbia", null, null, null, null, null, null, null, null, null, "sabbia", null, null, null, null],
+    [null, null, null, null, "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", null, "sabbia", null, null, null],
+    [null, null, null, "sabbia", null, null, null, null, null, null, null, null, null, "sabbia", null, null, null, null],
+    [null, null, null, "sabbia", null, null, null, null, null, null, null, null, null, "sabbia", null, null, null, null]
+  ],
+  "spawn": {
+    "x": 1,
+    "y": 12
+  },
+  "exit": {
+    "x": 16,
+    "y": 1,
+    "requires": 5
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 10
+    },
+    {
+      "x": 8,
+      "y": 11
+    },
+    {
+      "x": 15,
+      "y": 5
+    },
+    {
+      "x": 13,
+      "y": 0
+    },
+    {
+      "x": 17,
+      "y": 13
+    }
+  ],
+  "breakables": [
+    {
+      "x": 17,
+      "y": 9,
+      "contains": "fish"
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 14,
+      "y": 12
+    }
+  ],
+  "winds": [
+    {
+      "x": 5,
+      "y": 9,
+      "w": 7,
+      "d": 5,
+      "dx": 0,
+      "dy": 1,
+      "strength": 3.4,
+      "on": 1.6,
+      "off": 1.8
+    },
+    {
+      "x": 13,
+      "y": 3,
+      "w": 5,
+      "d": 5,
+      "dx": -1,
+      "dy": 0,
+      "strength": 3.2,
+      "on": 1.4,
+      "off": 1.6
+    }
+  ],
+  "enemies": [
+    {
+      "type": "riccio",
+      "path": [
+        [14, 10],
+        [17, 10]
+      ],
+      "speed": 1.2
+    }
+  ],
+  "hints": ["Il vento soffia a raffiche: le foglie ti avvisano", "Attraversa nella pausa, o punta i piedi controvento"]
+}

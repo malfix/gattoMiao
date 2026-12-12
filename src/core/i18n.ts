@@ -110,6 +110,7 @@ const IT = {
   'game.needFish.one': 'Serve ancora {n} pesce',
   'game.needFish.other': 'Servono ancora {n} pesci',
   'game.hurt': 'Miao!',
+  'game.lever': 'Clac! Qualcosa si è mosso…',
   'game.complete': 'Livello completato!  {stars}',
   'game.par': ' (obiettivo {time})',
   'game.summary': '{time}{par}   pesci {fish}/{total}   colpi {hits}',
@@ -224,6 +225,7 @@ const EN: Record<MsgKey, string> = {
   'game.needFish.one': 'You need {n} more fish',
   'game.needFish.other': 'You need {n} more fish',
   'game.hurt': 'Meow!',
+  'game.lever': 'Clack! Something moved…',
   'game.complete': 'Level complete!  {stars}',
   'game.par': ' (target {time})',
   'game.summary': '{time}{par}   fish {fish}/{total}   hits {hits}',
@@ -278,6 +280,10 @@ export const LEVELS_EN: Record<string, { name: string; hints: string[] }> = {
     name: 'The clearing',
     hints: ['Mushrooms are bouncy: jump on them!', 'Hold {jump} on the mushroom, then double jump: you reach the top of the cliff'],
   },
+  level5: { name: 'The old planks', hints: ["The old planks creak: don't stop!", 'They give way half a second after you step on them, then come back'] },
+  level6: { name: 'The mill', hints: ['{scratch}: scratch the lever!', 'Levers raise bridges and lower palisades'] },
+  level7: { name: 'The windy pass', hints: ['The wind blows in gusts: the leaves warn you', 'Cross in the lull, or brace against the wind'] },
+  level8: { name: 'The frozen pond', hints: ['Ice is slippery: brake early!', 'In the mud you are slow: the crab is not'] },
 };
 
 /** English breed names and blurbs, by breed id (Italian ones are in core/breeds.ts). */

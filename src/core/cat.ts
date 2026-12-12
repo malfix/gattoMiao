@@ -1,4 +1,4 @@
-import { CAT, GRAVITY, MAX_FALL_SPEED } from '../config';
+import { CAT, GRAVITY, MAX_FALL_SPEED, NORMAL_SURFACE, type Surface } from '../config';
 import { box, type Box3 } from './aabb';
 import { inputToWorld } from './iso';
 import { makeBody, moveBody, type Body } from './physics';
@@ -103,8 +103,18 @@ export function placeCat(cat: Cat, x: number, y: number, z: number): void {
   cat.scratchTimer = 0;
 }
 
+/** Outside influences on one step: the ground being run on, and wind. */
+export interface CatEnv {
+  /** Applies while grounded. */
+  surface: Surface;
+  /** Wind velocity, tiles/s, added to the cat's own movement (not kept as momentum). */
+  pushX: number;
+  pushY: number;
+}
+export const NO_ENV: CatEnv = { surface: NORMAL_SURFACE, pushX: 0, pushY: 0 };
+
 /** Advances the cat by one fixed step. Returns events that happened (for audio/fx). */
-export function updateCat(cat: Cat, input: CatInput, dt: number, world: CollisionWorld): CatEvents {
+export function updateCat(cat: Cat, input: CatInput, dt: number, world: CollisionWorld, env: CatEnv = NO_ENV): CatEvents {
   const b = cat.body;
   let jumped: 0 | 1 | 2 = 0;
   let dashed = false;
@@ -149,10 +159,13 @@ export function updateCat(cat: Cat, input: CatInput, dt: number, world: Collisio
     scratched = true;
   }
 
-  const accel = b.grounded ? (moving ? CAT.groundAccel : CAT.groundFriction) : moving ? CAT.airAccel : CAT.airFriction;
+  const sf = b.grounded ? env.surface : NORMAL_SURFACE;
+  const accel = b.grounded ? (moving ? CAT.groundAccel * sf.accel : CAT.groundFriction * sf.friction) : moving ? CAT.airAccel : CAT.airFriction;
   // Accelerate the velocity vector towards the target as a whole, so diagonals are not faster.
-  const tx = dir.x * CAT.runSpeed;
-  const ty = dir.y * CAT.runSpeed;
+  // Off a slippery surface the cat keeps its speed in the air (up to the ice run speed).
+  const run = CAT.runSpeed * sf.speed;
+  const tx = dir.x * run;
+  const ty = dir.y * run;
   const ex = tx - b.vx;
   const ey = ty - b.vy;
   const el = Math.hypot(ex, ey);
@@ -199,7 +212,13 @@ export function updateCat(cat: Cat, input: CatInput, dt: number, world: Collisio
   // A tiny downward speed keeps probing the ground, so a ground dash stays grounded (jumpable).
   if (isDashing(cat)) b.vz = -DASH_GROUND_PROBE;
   else b.vz = Math.max(b.vz - GRAVITY * dt, -MAX_FALL_SPEED);
+  // Wind moves the cat without becoming its momentum: added for the move, taken off after
+  // (unless a wall stopped that axis).
+  b.vx += env.pushX;
+  b.vy += env.pushY;
   moveBody(b, dt, world);
+  if (b.vx !== 0) b.vx -= env.pushX;
+  if (b.vy !== 0) b.vy -= env.pushY;
 
   // --- timers
   cat.jumpBuffer = Math.max(0, cat.jumpBuffer - dt);

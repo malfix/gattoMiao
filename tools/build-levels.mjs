@@ -1,4 +1,4 @@
-// Level authoring helper: `node tools/build-levels.mjs` rewrites public/levels/level{1,2,3,4}.json.
+// Level authoring helper: `node tools/build-levels.mjs` rewrites public/levels/level{1..8}.json.
 // The JSON files are what the game loads; edit maps here and regenerate, or edit the JSON directly
 // (but then do not regenerate, or your edits are overwritten). `npm test` checks every level is beatable.
 // Map rows: one char per cell, digit = column height, '.' = water (void).
@@ -199,6 +199,192 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
       'I funghi fanno rimbalzare: saltaci sopra!',
       'Tieni premuto {jump} sul fungo, poi doppio salto: arrivi in cima alla rupe',
     ],
+  });
+}
+
+// Plank (crumble) helper: one per cell from (x0, y0) to (x1, y1) along a row or column, top at z.
+const planks = (x0, y0, x1, y1, z) => {
+  const out = [];
+  for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) out.push({ x, y, z });
+  return out;
+};
+const cellsLine = (x0, y0, x1, y1) => planks(x0, y0, x1, y1, 0).map(({ x, y }) => [x, y]);
+
+// ---------------- Level 5: Le assi vecchie (crumbling planks)
+// The islands are too far apart to jump (> 6 void cells): only the old planks bridge them, and
+// they give way half a second after you step on them. From island B a staircase of planks climbs
+// over the water (+1 per step) to the high rock with the kennel (h4).
+{
+  const heights = parse([
+    '..................4444',
+    '..................4444',
+    '..................4444',
+    '............1111..4444',
+    '1111........1111......',
+    '1111........1111......',
+    '1111........1111......',
+    '1111........1111......',
+    '1111........1111......',
+    '1111........1111......',
+    '1111........1111......',
+    '......................',
+  ]);
+  save(5, {
+    name: 'Le assi vecchie',
+    par: 25,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => (h >= 4 ? 'roccia' : x >= 12 ? (shore(heights, x, y) ? 'sabbia' : 'ghiaia') : shore(heights, x, y) ? 'sabbia' : null)),
+    spawn: { x: 1, y: 9 },
+    exit: { x: 20, y: 1, requires: 4 },
+    fish: [{ x: 1, y: 5 }, { x: 8, y: 7, z: 1 }, { x: 14, y: 9 }, { x: 16, y: 0, z: 4 }],
+    breakables: [{ x: 3, y: 10, contains: 'fish' }],
+    checkpoints: [{ x: 13, y: 6 }],
+    crumbles: [
+      ...planks(4, 7, 11, 7, 1),
+      // Staircase from B (13,3) up to the rock: z 2, 3, 4, then east along y 0.
+      { x: 13, y: 2, z: 2 },
+      { x: 13, y: 1, z: 3 },
+      ...planks(13, 0, 17, 0, 4),
+    ],
+    hazards: [{ type: 'spikes', x: 15, y: 6 }],
+    enemies: [{ type: 'granchio', path: [[12, 8], [15, 8]], speed: 1.4 }],
+    hints: ['Le assi vecchie scricchiolano: non fermarti!', 'Crollano mezzo secondo dopo che ci sali, poi tornano'],
+  });
+}
+
+// ---------------- Level 6: Il mulino (levers, bridges, palisades)
+// The river (7 cells) is too wide: the lever on the start island raises a plank bridge. On island B
+// a rock wall (h4) closes the north garden; its only way in is a palisade, lowered by the lever
+// on top of the rocky outcrop (h3).
+{
+  const heights = parse([
+    '............4111114',
+    '............4111114',
+    '............4112114',
+    '............4111114',
+    '............4111114',
+    '............4111114',
+    '............4441444',
+    '.............11111.',
+    '111111.......11111.',
+    '111111.......12311.',
+    '111111.......12311.',
+    '111111.......11111.',
+    '111111.......11111.',
+    '111111.......11111.',
+  ]);
+  save(6, {
+    name: 'Il mulino',
+    par: 40,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) =>
+      h >= 4 ? 'roccia' : h === 3 ? 'muschio' : h === 2 ? 'lastre' : y <= 5 ? 'fiorito' : x >= 13 ? 'sentiero' : shore(heights, x, y) ? 'sabbia' : null,
+    ),
+    spawn: { x: 1, y: 12 },
+    exit: { x: 15, y: 2, requires: 5 },
+    fish: [{ x: 0, y: 8 }, { x: 5, y: 13 }, { x: 17, y: 12 }, { x: 15, y: 10 }, { x: 13, y: 0 }, { x: 17, y: 4 }],
+    switches: [
+      { x: 4, y: 10, bridge: cellsLine(6, 10, 12, 10) },
+      { x: 15, y: 9, gate: [[16, 6]] },
+    ],
+    checkpoints: [{ x: 14, y: 12 }],
+    enemies: [
+      { type: 'riccio', path: [[13, 7], [17, 7]], speed: 1.3 },
+      { type: 'rana', path: [[13, 3], [17, 3]], speed: 1 },
+    ],
+    hints: ['{scratch}: graffia la leva!', 'Le leve alzano ponti e abbassano palizzate'],
+  });
+}
+
+// ---------------- Level 7: Il passo del vento (gusts)
+// Narrow causeways over the water, swept by gusts across them: walk in the lulls (the leaves stir
+// just before a gust), or brace against it.
+{
+  const heights = parse([
+    '............222222',
+    '............222222',
+    '............222222',
+    '...............1..',
+    '...............1..',
+    '...............1..',
+    '...............1..',
+    '...............1..',
+    '.............11111',
+    '.............11111',
+    '1111.........11111',
+    '1111111111111.1111',
+    '1111.........11111',
+    '1111.........11111',
+  ]);
+  save(7, {
+    name: 'Il passo del vento',
+    par: 25,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => (h >= 2 ? 'lastre' : y === 11 && x >= 4 && x <= 12 ? 'assi' : x === 15 && y <= 7 ? 'assi' : shore(heights, x, y) ? 'sabbia' : null)),
+    spawn: { x: 1, y: 12 },
+    exit: { x: 16, y: 1, requires: 5 },
+    fish: [{ x: 0, y: 10 }, { x: 8, y: 11 }, { x: 15, y: 5 }, { x: 13, y: 0 }, { x: 17, y: 13 }],
+    breakables: [{ x: 17, y: 9, contains: 'fish' }],
+    checkpoints: [{ x: 14, y: 12 }],
+    winds: [
+      // Across the first causeway, towards the camera.
+      { x: 5, y: 9, w: 7, d: 5, dx: 0, dy: 1, strength: 3.4, on: 1.6, off: 1.8 },
+      // Across the north causeway, to the left.
+      { x: 13, y: 3, w: 5, d: 5, dx: -1, dy: 0, strength: 3.2, on: 1.4, off: 1.6 },
+    ],
+    enemies: [{ type: 'riccio', path: [[14, 10], [17, 10]], speed: 1.2 }],
+    hints: ['Il vento soffia a raffiche: le foglie ti avvisano', 'Attraversa nella pausa, o punta i piedi controvento'],
+  });
+}
+
+// ---------------- Level 8: Lo stagno ghiacciato (ice, mud, and everything)
+// A frozen pond with holes (ice keeps you sliding), a muddy lane where the crab is faster than
+// you, the north rocks with a lever that raises a windswept bridge to the kennel, and an
+// optional plank causeway to a fish island.
+{
+  const heights = parse([
+    '111.....2222222.........222',
+    '111.....2222222.........222',
+    '111.....2222222.........222',
+    '111.....2222222.........222',
+    '..........111..............',
+    '..........111..............',
+    '..........111..............',
+    '..........111..............',
+    '..........111..............',
+    '.....1111111111............',
+    '.....1111111111............',
+    '.....111..11111............',
+    '111111111111111............',
+    '11111111111..11............',
+    '1111111111111111...........',
+    '11111..........1...........',
+  ]);
+  const holes = new Set(['8,11', '9,11', '11,13', '12,13']);
+  save(8, {
+    name: 'Lo stagno ghiacciato',
+    par: 40,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => {
+      if (h === 0) return null;
+      if (y <= 3) return x <= 2 ? 'muschio' : 'roccia';
+      if (y >= 4 && y <= 8) return 'fango';
+      if (x >= 5 && y >= 9) return holes.has(`${x},${y}`) ? null : 'ghiaccio';
+      return shore(heights, x, y) ? 'sabbia' : null;
+    }),
+    spawn: { x: 1, y: 13 },
+    exit: { x: 25, y: 1, requires: 6 },
+    fish: [{ x: 6, y: 10 }, { x: 13, y: 14 }, { x: 11, y: 5 }, { x: 13, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 8, z: 1 }, { x: 15, y: 15 }],
+    crumbles: planks(1, 4, 1, 11, 1),
+    switches: [{ x: 9, y: 1, bridge: cellsLine(15, 2, 23, 2) }],
+    checkpoints: [{ x: 11, y: 8 }, { x: 12, y: 2 }],
+    enemies: [
+      { type: 'granchio', path: [[10, 6], [12, 6]], speed: 1.5 },
+      { type: 'rana', path: [[5, 12], [9, 12]], speed: 1 },
+      { type: 'riccio', path: [[8, 3], [13, 3]], speed: 1.3 },
+    ],
+    winds: [{ x: 15, y: 0, w: 9, d: 4, dx: 0, dy: -1, strength: 2.4, on: 1.2, off: 2 }],
+    hints: ['Sul ghiaccio si scivola: frena in anticipo!', 'Nel fango sei lento: il granchio no'],
   });
 }
 console.log('levels written');

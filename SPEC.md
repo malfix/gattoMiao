@@ -44,6 +44,10 @@ Platform 3D in vista isometrica. Gatto attraversa livelli all'aperto a più alte
 - **Trappole statiche**: `spikes` (danno; rovi su terreno erboso, cardi su pietra e sabbia), `water` (danno; disegnata come pozza di fango).
 - **Piattaforme mobili**: si muovono tra waypoint, trasportano il gatto.
 - **Rompibili**: cassette di legno, graffio le rompe; possono contenere pesci o liberare un passaggio.
+- **Assi vecchie** (`crumbles`, `{x, y, z?}`): una lastra di assi crepate (spessa 0,25, in cima a `z`, predefinito la superficie della cella; sull'acqua `z` obbligatorio). Calpestata trema 0,55 s, poi crolla; torna dopo 3 s (non se il gatto occupa il suo spazio). Logica pura in `core/mechanics.ts`.
+- **Leve** (`switches`, `{x, y, bridge: [[x,y]...], z?, gate: [[x,y]...]}`): un graffio la tira per sempre (resta tirata anche dopo un respawn). Sulle celle `bridge` emerge dall'acqua un ponte di zattere con la cima a `z` (predefinito: quota della leva); le palizzate sulle celle `gate` (alte 3 blocchi, invalicabili) sprofondano.
+- **Vento** (`winds`, `{x, y, w, d, dx, dy, strength, on?, off?}`): sulle w×d celle spinge il gatto a `strength` caselle/s lungo (dx, dy) per `on` s (predefinito 2), poi tace `off` s (0 = sempre). Raffiche con 0,3 s di rampa; le foglie cominciano a muoversi 0,6 s prima. La spinta si somma al movimento ma non diventa slancio (fermo, il gatto viene trascinato; contro vento cammina più piano). Il vento non è mai necessario per completare un livello: le regole dei salti valgono senza.
+- **Ghiaccio e fango** (materiali `ghiaccio`, `fango`): sul ghiaccio accelerazione ×0,18, attrito ×0,05, velocità massima ×1,15 (si scivola); nel fango velocità ×0,5, attrito ×1,5. I salti non cambiano, ma dal fango si salta al massimo 1 casella di vuoto (regola livelli). `SURFACES` in `config.ts`.
 - **Funghi elastici** (`cushions`): atterrarci (o camminarci sopra) rilancia il gatto in alto: ~2,4 caselle, ~4,5 tenendo premuto il salto. Il rimbalzo restituisce doppio salto e scatto in aria. Regola livelli: dal fungo si sale fino a +4 su una cella distante al massimo 1 casella di vuoto (rimbalzo tenuto + doppio salto; verificato in `cushion.test.ts`).
 
 ## Contenuti MVP
@@ -69,6 +73,9 @@ Platform 3D in vista isometrica. Gatto attraversa livelli all'aperto a più alte
   "enemies":     [{ "type": "granchio", "path": [[0,3],[2,3]], "speed": 1.5 }],
   "platforms":   [{ "w": 1, "d": 1, "z": 2, "path": [[0,1],[0,3]], "speed": 1 }],
   "cushions":    [{ "x": 2, "y": 2 }],
+  "crumbles":    [{ "x": 3, "y": 3, "z": 1 }],
+  "switches":    [{ "x": 0, "y": 1, "bridge": [[3,2],[3,3]], "gate": [] }],
+  "winds":       [{ "x": 0, "y": 0, "w": 2, "d": 1, "dx": 1, "dy": 0, "strength": 3, "on": 1.5, "off": 1.5 }],
   "hints":       ["Spazio: salta"],
   "par":         60
 }
@@ -106,8 +113,14 @@ Rotazione camera, mobile/touch, arrampicata, salto sulla testa dei nemici, edito
 - **Leggibilità iso**: bordo chiaro sui lati delle colonne che danno su un dislivello, ombra morbida ai piedi delle pareti più alte; in aria (≥ 0,35 sopra la superficie) casella di atterraggio + filo a piombo tratteggiato fino all'ombra; silhouette del gatto sopra il terreno quando una colonna davanti lo copre (`core/occlusion.ts`).
 - **Stelle** (3 per livello): tutti i pesci in una partita, tempo entro `par` (secondi, opzionale nel livello), nessuna vita persa. Pesci e tempo si ricavano dai record salvati (anche salvataggi vecchi); "senza danni" è un flag nuovo nel salvataggio. Si accumulano fra partite diverse.
 - **Livello 4 (La radura)**: introduce i funghi elastici; rupe muschiosa e guglia di roccia a +4 raggiungibili solo col rimbalzo tenuto + doppio salto.
+- **Livelli 5–8**, uno per meccanica nuova; le isole sono a più di 6 celle d'acqua, quindi le meccaniche non si possono saltare:
+  - **5 Le assi vecchie**: passerelle di assi fragili tra le isole e una scala di assi (+1 a gradino) fino alla roccia a h4.
+  - **6 Il mulino**: la leva sull'isola di partenza alza il ponte sul fiume (7 celle); sull'isola B un muro di roccia h4 chiude il giardino della cuccia, unica entrata una palizzata, abbassata dalla leva in cima allo sperone (h3).
+  - **7 Il passo del vento**: passerelle larghe 1 battute da raffiche trasversali.
+  - **8 Lo stagno ghiacciato**: ghiaccio con buchi, corsia di fango con granchio (più veloce del gatto nel fango), leva che alza un ponte nel vento verso la cuccia, passerella di assi facoltativa verso un'isola con un pesce.
+- **Verifica livelli** (`npm test`, `tests/unit/support/levelGraph.ts`): la raggiungibilità conta assi e ponti come superfici, palizzate chiuse come colonne +3, e tira le leve raggiunte ripetendo finché non se ne aggiungono altre (sono permanenti); dai checkpoint si parte con le leve raggiungibili dallo spawn già tirate.
 - **Ambientazione esterna** (sostituisce la casa): livelli Il prato, Le rocce, Il ruscello, La radura.
-  - Materiali (`tiles`): `prato` (predefinito a h1), `fiorito`, `erbaalta`, `sentiero`, `ciottoli`, `ghiaia`, `sabbia`, `roccia` (predefinito sopra h1), `muschio`, `lastre`, `assi`. Solo estetici.
+  - Materiali (`tiles`): `prato` (predefinito a h1), `fiorito`, `erbaalta`, `sentiero`, `ciottoli`, `ghiaia`, `sabbia`, `roccia` (predefinito sopra h1), `muschio`, `lastre`, `assi`, `ghiaccio`, `fango`. Estetici, tranne ghiaccio e fango (vedi Pericoli).
   - Colonne a strati: in cima il materiale, sotto il suo "corpo" (terra; arenaria per la sabbia), più in basso roccia. 3 varianti per materiale scelte dall'hash della cella.
   - Acqua al posto del vuoto: superficie a z 0,2 (copre il piede delle colonne, che ha una fascia bagnata), animata in 16 fotogrammi, più chiara vicino a riva, schiuma sui lati che toccano terra. Oltre 2 celle dal bordo un TileSprite ripetuto riempie i limiti della camera. Un gatto che cade affonda sotto la superficie.
   - Decorazioni senza collisione piazzate in automatico (ciuffi, fiori, canne sulle rive, felci, sassi, ninfee), mai sulle celle con entità o percorsi.

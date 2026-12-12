@@ -1,0 +1,121 @@
+{
+  "name": "Il mulino",
+  "par": 40,
+  "heights": [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 1, 1, 1, 1, 4],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 1, 1, 1, 1, 4],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 1, 2, 1, 1, 4],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 1, 1, 1, 1, 4],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 1, 1, 1, 1, 4],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 1, 1, 1, 1, 4],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 1, 4, 4, 4],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 1, 1, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 1, 1, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0]
+  ],
+  "tiles": [
+    ["fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "roccia", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "roccia"],
+    ["fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "roccia", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "roccia"],
+    ["fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "roccia", "fiorito", "fiorito", "lastre", "fiorito", "fiorito", "roccia"],
+    ["fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "roccia", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "roccia"],
+    ["fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "roccia", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "roccia"],
+    ["fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "roccia", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "roccia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia", "sentiero", "roccia", "roccia", "roccia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    ["sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, null, "sabbia", null, null, null, null, null, null, null, "sentiero", "lastre", "muschio", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, null, "sabbia", null, null, null, null, null, null, null, "sentiero", "lastre", "muschio", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, null, "sabbia", null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, null, "sabbia", null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, null, "sabbia", null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"]
+  ],
+  "spawn": {
+    "x": 1,
+    "y": 12
+  },
+  "exit": {
+    "x": 15,
+    "y": 2,
+    "requires": 5
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 8
+    },
+    {
+      "x": 5,
+      "y": 13
+    },
+    {
+      "x": 17,
+      "y": 12
+    },
+    {
+      "x": 15,
+      "y": 10
+    },
+    {
+      "x": 13,
+      "y": 0
+    },
+    {
+      "x": 17,
+      "y": 4
+    }
+  ],
+  "switches": [
+    {
+      "x": 4,
+      "y": 10,
+      "bridge": [
+        [6, 10],
+        [7, 10],
+        [8, 10],
+        [9, 10],
+        [10, 10],
+        [11, 10],
+        [12, 10]
+      ]
+    },
+    {
+      "x": 15,
+      "y": 9,
+      "gate": [
+        [16, 6]
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 14,
+      "y": 12
+    }
+  ],
+  "enemies": [
+    {
+      "type": "riccio",
+      "path": [
+        [13, 7],
+        [17, 7]
+      ],
+      "speed": 1.3
+    },
+    {
+      "type": "rana",
+      "path": [
+        [13, 3],
+        [17, 3]
+      ],
+      "speed": 1
+    }
+  ],
+  "hints": [
+    "{scratch}: graffia la leva!",
+    "Le leve alzano ponti e abbassano palizzate"
+  ]
+}

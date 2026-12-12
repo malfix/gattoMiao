@@ -29,12 +29,37 @@ export function platformCells(level: Level, i: number): { x: number; y: number }
   return [...out.values()];
 }
 
+/** Height of the palisade blocking a gate cell until its lever is pulled. */
+const GATE_BLOCKS = 3;
+
 /**
- * Surfaces the cat can stand on safely, per cell: terrain tops (minus hazard cells)
- * and every cell a moving platform passes over (at its top height).
+ * Level state that changes the map: which levers are pulled (bridges up, gates down).
+ * Effective column height: gate cells are GATE_BLOCKS taller while closed.
+ */
+interface World {
+  level: Level;
+  pulled: ReadonlySet<number>;
+  h(x: number, y: number): number;
+  mud: Set<string>;
+}
+
+function makeWorld(level: Level, pulled: ReadonlySet<number> = new Set()): World {
+  const raise = new Map<string, number>();
+  level.switches.forEach((sw, i) => {
+    if (!pulled.has(i)) for (const [x, y] of sw.gate) raise.set(`${x},${y}`, GATE_BLOCKS);
+  });
+  const mud = new Set<string>();
+  for (let y = 0; y < level.depth; y++) for (let x = 0; x < level.width; x++) if (level.materials[y]![x] === 'fango') mud.add(`${x},${y}`);
+  return { level, pulled, h: (x, y) => heightAt(level, x, y) + (raise.get(`${x},${y}`) ?? 0), mud };
+}
+
+/**
+ * Surfaces the cat can stand on safely, per cell: terrain tops (minus hazard cells), every cell a
+ * moving platform passes over (at its top height), crumbling planks, and raised bridges.
  * Crates count as walkable: the cat can always scratch them away.
  */
-function surfaces(level: Level): Map<string, number[]> {
+function surfaces(w: World): Map<string, number[]> {
+  const level = w.level;
   const out = new Map<string, number[]>();
   const add = (x: number, y: number, h: number) => {
     const k = `${x},${y}`;
@@ -45,11 +70,15 @@ function surfaces(level: Level): Map<string, number[]> {
   const hazard = new Set(level.hazards.map((h) => `${h.x},${h.y}`));
   for (let y = 0; y < level.depth; y++)
     for (let x = 0; x < level.width; x++) {
-      const h = heightAt(level, x, y);
+      const h = w.h(x, y);
       if (h > 0 && !hazard.has(`${x},${y}`)) add(x, y, h);
     }
   level.platforms.forEach((p, i) => {
     for (const c of platformCells(level, i)) add(c.x, c.y, p.z);
+  });
+  for (const c of level.crumbles) add(c.x, c.y, c.z ?? heightAt(level, c.x, c.y));
+  level.switches.forEach((sw, i) => {
+    if (w.pulled.has(i)) for (const [x, y] of sw.bridge) add(x, y, sw.z ?? heightAt(level, sw.x, sw.y));
   });
   return out;
 }
@@ -57,7 +86,8 @@ function surfaces(level: Level): Map<string, number[]> {
 type Move = { x: number; y: number; h: number; k: number; kind: 'walk' | 'jump' | 'bounce' };
 
 /** Every surface reachable in one move from (x, y, h), under the jump design rules. */
-function moves(level: Level, surf: Map<string, number[]>, cushion: Set<string>, x: number, y: number, h: number): Move[] {
+function moves(w: World, surf: Map<string, number[]>, cushion: Set<string>, x: number, y: number, h: number): Move[] {
+  const level = w.level;
   const at = (cx: number, cy: number) => surf.get(`${cx},${cy}`) ?? [];
   const out: Move[] = [];
   // Cushion: held bounce + double jump climbs up to CUSHION_RISE onto a cell at most one gap away
@@ -67,9 +97,11 @@ function moves(level: Level, surf: Map<string, number[]>, cushion: Set<string>, 
       for (let k = 1; k <= 2; k++) {
         const cx = x + dx * k;
         const cy = y + dy * k;
-        const between = k === 2 ? heightAt(level, x + dx, y + dy) : 0;
+        const between = k === 2 ? w.h(x + dx, y + dy) : 0;
         for (const hb of at(cx, cy)) if (hb <= h + CUSHION_RISE && between <= hb) out.push({ x: cx, y: cy, h: hb, k, kind: 'bounce' });
       }
+  // From mud the run is slow: at most a 1-cell gap.
+  const gapCap = w.mud.has(`${x},${y}`) && heightAt(level, x, y) === h ? 1 : Infinity;
   for (const [dx, dy] of DIRS) {
     // Highest terrain passed over so far (cells strictly between take-off and landing).
     let between = 0;
@@ -80,10 +112,10 @@ function moves(level: Level, surf: Map<string, number[]>, cushion: Set<string>, 
       for (const hb of at(cx, cy)) {
         const gap = k - 1;
         if (between > Math.min(h, hb) && gap > 0) continue; // something taller in the way
-        if (gap > maxGap(hb - h)) continue;
+        if (gap > Math.min(gapCap, maxGap(hb - h))) continue;
         out.push({ x: cx, y: cy, h: hb, k, kind: k === 1 && hb === h ? 'walk' : 'jump' });
       }
-      between = Math.max(between, heightAt(level, cx, cy));
+      between = Math.max(between, w.h(cx, cy));
       if (between > h + 2) break;
     }
   }
@@ -92,15 +124,14 @@ function moves(level: Level, surf: Map<string, number[]>, cushion: Set<string>, 
 
 const cushionSet = (level: Level) => new Set(level.cushions.map((c) => key(c.x, c.y, heightAt(level, c.x, c.y))));
 
-/** Set of "x,y,h" surfaces reachable from a start cell, under the jump design rules. */
-export function reachableFrom(level: Level, sx: number, sy: number): Set<string> {
-  const surf = surfaces(level);
-  const cushion = cushionSet(level);
-  const seen = new Set<string>([key(sx, sy, heightAt(level, sx, sy))]);
-  const queue: [number, number, number][] = [[sx, sy, heightAt(level, sx, sy)]];
+function flood(w: World, sx: number, sy: number, sh: number): Set<string> {
+  const surf = surfaces(w);
+  const cushion = cushionSet(w.level);
+  const seen = new Set<string>([key(sx, sy, sh)]);
+  const queue: [number, number, number][] = [[sx, sy, sh]];
   while (queue.length) {
     const [x, y, h] = queue.shift()!;
-    for (const m of moves(level, surf, cushion, x, y, h)) {
+    for (const m of moves(w, surf, cushion, x, y, h)) {
       const kk = key(m.x, m.y, m.h);
       if (!seen.has(kk)) {
         seen.add(kk);
@@ -111,12 +142,38 @@ export function reachableFrom(level: Level, sx: number, sy: number): Set<string>
   return seen;
 }
 
+/**
+ * Levers pulled once everything reachable has been explored (pulling is permanent, so repeat
+ * until no new lever becomes reachable), starting from those already pulled.
+ */
+export function pulledLevers(level: Level, sx: number, sy: number, already: ReadonlySet<number> = new Set()): Set<number> {
+  const pulled = new Set(already);
+  for (;;) {
+    const r = flood(makeWorld(level, pulled), sx, sy, heightAt(level, sx, sy));
+    const before = pulled.size;
+    level.switches.forEach((sw, i) => {
+      if (reaches(r, sw.x, sw.y)) pulled.add(i);
+    });
+    if (pulled.size === before) return pulled;
+  }
+}
+
+/**
+ * Set of "x,y,h" surfaces reachable from a start cell, under the jump design rules, pulling every
+ * lever on the way (`already`: levers pulled before, e.g. on the way to a checkpoint).
+ */
+export function reachableFrom(level: Level, sx: number, sy: number, already: ReadonlySet<number> = new Set()): Set<string> {
+  const pulled = pulledLevers(level, sx, sy, already);
+  return flood(makeWorld(level, pulled), sx, sy, heightAt(level, sx, sy));
+}
+
 // --- Route time estimate (for par times). Deliberately optimistic: a lower bound for a good run.
 const RUN_SPEED = 4.5; // CAT.runSpeed
 const JUMP_EXTRA = 0.3; // take-off + air time beyond the ground distance
 const BIG_JUMP_EXTRA = 0.3; // double jump / dash set-up
 const BOUNCE_TIME = 1.3; // cushion bounce + double jump
 const SCRATCH_TIME = 0.35; // open a crate
+const LEVER_TIME = 2; // detour to a lever and back, on average
 
 /** Seconds to make one move; platform-only surfaces add the average wait for the ride. */
 function moveCost(level: Level, from: number, m: Move): number {
@@ -136,14 +193,15 @@ function moveCost(level: Level, from: number, m: Move): number {
 }
 
 /** Fastest time from one cell to every surface (Dijkstra over the moves). */
-function timesFrom(level: Level, surf: Map<string, number[]>, cushion: Set<string>, sx: number, sy: number, sh: number): Map<string, number> {
+function timesFrom(w: World, surf: Map<string, number[]>, cushion: Set<string>, sx: number, sy: number, sh: number): Map<string, number> {
+  const level = w.level;
   const dist = new Map<string, number>([[key(sx, sy, sh), 0]]);
   const open: [number, number, number, number][] = [[0, sx, sy, sh]];
   while (open.length) {
     open.sort((a, b) => a[0] - b[0]);
     const [d, x, y, h] = open.shift()!;
     if (d > (dist.get(key(x, y, h)) ?? Infinity)) continue;
-    for (const m of moves(level, surf, cushion, x, y, h)) {
+    for (const m of moves(w, surf, cushion, x, y, h)) {
       const nd = d + moveCost(level, h, m);
       const kk = key(m.x, m.y, m.h);
       if (nd < (dist.get(kk) ?? Infinity)) {
@@ -161,18 +219,20 @@ function timesFrom(level: Level, surf: Map<string, number[]>, cushion: Set<strin
  * per-jump, bounce, crate and platform-wait overheads. Roombas are ignored.
  */
 export function routeEstimate(level: Level): number {
-  const surf = surfaces(level);
+  // Optimistic: levers count as already pulled, plus a detour to each one (LEVER_TIME).
+  const w = makeWorld(level, pulledLevers(level, level.spawn.x, level.spawn.y));
+  const surf = surfaces(w);
   const cushion = cushionSet(level);
   type Stop = { x: number; y: number; h: number; extra: number };
   const surfaceAt = (x: number, y: number) => heightAt(level, x, y);
   const fish: Stop[] = [
-    ...level.fish.map((f) => ({ x: f.x, y: f.y, h: surfaceAt(f.x, f.y), extra: 0 })),
+    ...level.fish.map((f) => ({ x: f.x, y: f.y, h: f.z ?? surfaceAt(f.x, f.y), extra: 0 })),
     ...level.breakables.filter((b) => b.contains === 'fish').map((b) => ({ x: b.x, y: b.y, h: surfaceAt(b.x, b.y), extra: SCRATCH_TIME })),
   ];
   const spawn: Stop = { x: level.spawn.x, y: level.spawn.y, h: surfaceAt(level.spawn.x, level.spawn.y), extra: 0 };
   const exit: Stop = { x: level.exit.x, y: level.exit.y, h: surfaceAt(level.exit.x, level.exit.y), extra: 0 };
   const stops = [spawn, ...fish, exit];
-  const table = stops.map((s) => timesFrom(level, surf, cushion, s.x, s.y, s.h));
+  const table = stops.map((s) => timesFrom(w, surf, cushion, s.x, s.y, s.h));
   const cost = (i: number, j: number) => (table[i]!.get(key(stops[j]!.x, stops[j]!.y, stops[j]!.h)) ?? Infinity) + stops[j]!.extra;
   const exitIdx = stops.length - 1;
   let best = Infinity;
@@ -186,7 +246,7 @@ export function routeEstimate(level: Level): number {
     for (let i = 1; i <= fish.length; i++) if (!(taken & (1 << i))) go(i, taken | (1 << i), count + 1, t + cost(at, i));
   };
   go(0, 1, 0, 0);
-  return best;
+  return best + level.switches.length * LEVER_TIME;
 }
 
 /** True if some reachable surface is on cell (x, y). */

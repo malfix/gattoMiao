@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import { setupView, VIEW } from '../render/hidpi';
-import { INVULN_TIME, KILL_Z, LEVELS, MAX_STEPS_PER_FRAME, STEP } from '../config';
+import { INVULN_TIME, KILL_Z, LEVELS, MAX_STEPS_PER_FRAME, NORMAL_SURFACE, STEP, SURFACES } from '../config';
 import { intersects, type Box3 } from '../core/aabb';
-import { isDashing, makeCat, NO_INPUT, placeCat, scratchHitbox, updateCat, type Cat } from '../core/cat';
+import { isDashing, makeCat, NO_INPUT, placeCat, scratchHitbox, updateCat, type Cat, type CatEnv } from '../core/cat';
+import { windAt } from '../core/mechanics';
 import { cushionBounce } from '../core/cushion';
 import { entityDepth } from '../core/depth';
 import { heightmapScreenBounds, worldToScreen } from '../core/iso';
@@ -23,7 +24,10 @@ import { CollisionWorld } from '../core/world';
 import { installDebug } from '../debug';
 import { Breakable } from '../entities/Breakable';
 import { CatView } from '../entities/CatView';
+import { Crumble } from '../entities/Crumble';
 import { Cushion } from '../entities/Cushion';
+import { Lever } from '../entities/Lever';
+import { Wind } from '../entities/Wind';
 import { Checkpoint } from '../entities/Checkpoint';
 import { Exit } from '../entities/Exit';
 import { Fish } from '../entities/Fish';
@@ -79,7 +83,12 @@ export class GameScene extends Phaser.Scene {
   hazards: Hazard[] = [];
   platforms: MovingPlatform[] = [];
   cushions: Cushion[] = [];
+  crumbles: Crumble[] = [];
+  levers: Lever[] = [];
+  winds: Wind[] = [];
   private cushionBoxes: Box3[] = [];
+  /** Simulated seconds since the level started (drives wind gusts). */
+  clock = 0;
   exit?: Exit;
   mode: Mode = 'play';
   /** Seconds of invulnerability left. */
@@ -113,7 +122,11 @@ export class GameScene extends Phaser.Scene {
     this.hazards = [];
     this.platforms = [];
     this.cushions = [];
+    this.crumbles = [];
+    this.levers = [];
+    this.winds = [];
     this.cushionBoxes = [];
+    this.clock = 0;
     this.mode = 'play';
     this.invuln = 0;
     this.elapsed = 0;
@@ -165,6 +178,10 @@ export class GameScene extends Phaser.Scene {
       this.cushions.push(new Cushion(this, p.x, p.y, c.z));
     }
     this.cushionBoxes = this.cushions.map((c) => c.box);
+    for (const c of level.crumbles) this.crumbles.push(new Crumble(this, this.world, c.x, c.y, c.z ?? heightAt(level, c.x, c.y)));
+    for (const d of level.switches) this.levers.push(new Lever(this, this.world, d, heightAt(level, d.x, d.y)));
+    const world = this.world;
+    for (const w of level.winds) this.winds.push(new Wind(this, w, (x, y) => world.surfaceBelow(x, y, 99) ?? 0));
     const e = this.cellTop(level.exit);
     this.exit = new Exit(this, e.x, e.y, e.z, isExitOpen(this.state));
 
@@ -201,6 +218,7 @@ export class GameScene extends Phaser.Scene {
 
   private render(dt: number): void {
     for (const p of this.platforms) p.render();
+    for (const c of this.crumbles) c.render();
     if (this.mode === 'exiting') return; // the exit tween owns the sprite now
     // Blink while invulnerable.
     this.catView!.setAlpha(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0 ? 0.3 : 1);
@@ -237,7 +255,14 @@ export class GameScene extends Phaser.Scene {
     if (this.mode === 'exiting') return;
     // Platforms move first so riders are carried by this step's displacement.
     for (const p of this.platforms) p.update(STEP);
-    const ev = updateCat(cat, input, STEP, this.world!);
+    this.clock += STEP;
+    for (const w of this.winds) if (w.update(STEP, this.clock)) audio.play('gust');
+    const ev = updateCat(cat, input, STEP, this.world!, this.catEnv());
+    const standBox = bodyBox(cat.body);
+    for (const c of this.crumbles) {
+      const e = c.update(STEP, cat.body.grounded && cat.body.ground === c.solid, standBox);
+      if (e === 'fell') audio.play('crack');
+    }
     for (const r of this.roombas) r.update(STEP, cat.body.x, cat.body.y, cat.body.z);
     const view = this.catView!;
     if (this.mode !== 'play') return;
@@ -257,9 +282,15 @@ export class GameScene extends Phaser.Scene {
     if (ev.dashed && b.grounded) dust(this, b.x - cat.facingX * 0.3, b.y - cat.facingY * 0.3, b.z, fxDepth, 0.5);
     if (ev.scratched) audio.play('scratch');
 
-    // Scratch vs crates.
+    // Scratch vs crates, enemies and levers.
     const hb = scratchHitbox(cat);
     if (hb) {
+      for (const lv of this.levers)
+        if (!lv.pulled && intersects(hb, lv.hitbox) && lv.pull()) {
+          audio.play('lever');
+          this.cameras.main.shake(250, 0.003);
+          this.toast(t('game.lever'));
+        }
       if (ev.scratched) scratchFx(this, hb, entityDepth(cat.body.x, cat.body.y, cat.body.z, cat.body.r, 8), view.sprite.flipX);
       for (const br of this.breakables) {
         if (br.broken || !intersects(hb, br.solid.box)) continue;
@@ -326,6 +357,15 @@ export class GameScene extends Phaser.Scene {
     else if (this.hazards.some((h) => intersects(catBox, h.hitbox))) this.hurt();
 
     if (cat.body.z < KILL_Z) this.hurt(true);
+  }
+
+  /** Ground under the cat (ice, mud...) and the wind on it, for this step. */
+  private catEnv(): CatEnv {
+    const b = this.cat!.body;
+    let surface = NORMAL_SURFACE;
+    if (b.grounded && !b.ground) surface = SURFACES[this.level!.materials[Math.floor(b.y)]?.[Math.floor(b.x)] ?? ''] ?? NORMAL_SURFACE;
+    const push = this.winds.length ? windAt(this.level!.winds, this.clock, b.x, b.y) : { x: 0, y: 0 };
+    return { surface, pushX: push.x, pushY: push.y };
   }
 
   /** Costs a life and respawns at the checkpoint, or ends the run. Falls ignore invulnerability. */

@@ -18,7 +18,10 @@ export type Sfx =
   | 'win'
   | 'select'
   | 'boing'
-  | 'tink';
+  | 'tink'
+  | 'crack'
+  | 'lever'
+  | 'gust';
 
 const MASTER_VOLUME = 0.25;
 const MUSIC_VOLUME = 0.55;
@@ -265,6 +268,15 @@ class AudioSystem {
       case 'boing':
         this.tone('sine', 140, 520, 0.18, 0.5);
         return this.tone('triangle', 260, 780, 0.22, 0.25, 0.04);
+      case 'crack': // planks giving way
+        this.noise(0.12, 0.5, 1200);
+        return this.tone('triangle', 320, 90, 0.25, 0.35, 0.05);
+      case 'lever':
+        this.tone('square', 220, 180, 0.06, 0.3);
+        this.tone('triangle', 140, 70, 0.4, 0.4, 0.08);
+        return this.noise(0.5, 0.25, 300);
+      case 'gust':
+        return this.noise(0.9, 0.18, 500);
       case 'tink': // scratch bouncing off spines
         this.tone('square', 1800, 1500, 0.05, 0.25);
         return this.tone('sine', 2400, 2200, 0.09, 0.2, 0.03);

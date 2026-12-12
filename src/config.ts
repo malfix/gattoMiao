@@ -47,9 +47,24 @@ export const CAT = {
   scratchHeight: 0.7,
 } as const;
 
+/**
+ * Ground that changes how the cat runs (multipliers of CAT.groundAccel, groundFriction, runSpeed).
+ * Jumps are unchanged, but a slow run means shorter long jumps: no gap take-offs from mud.
+ */
+export interface Surface {
+  accel: number;
+  friction: number;
+  speed: number;
+}
+export const NORMAL_SURFACE: Surface = { accel: 1, friction: 1, speed: 1 };
+export const SURFACES: Partial<Record<string, Surface>> = {
+  ghiaccio: { accel: 0.18, friction: 0.05, speed: 1.15 },
+  fango: { accel: 1, friction: 1.5, speed: 0.5 },
+};
+
 // --- Rules
 export const START_LIVES = 7;
 /** Seconds of invulnerability after a respawn. */
 export const INVULN_TIME = 1.5;
 /** Level keys in play order (public/levels/<key>.json). */
-export const LEVELS = ['level1', 'level2', 'level3', 'level4'] as const;
+export const LEVELS = ['level1', 'level2', 'level3', 'level4', 'level5', 'level6', 'level7', 'level8'] as const;

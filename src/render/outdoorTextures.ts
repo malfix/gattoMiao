@@ -13,6 +13,11 @@ import {
   drawBowl,
   drawBrambles,
   drawCrate,
+  drawCrumble,
+  drawGate,
+  drawLeaf,
+  drawLever,
+  GATE_BLOCKS,
   drawDeco,
   drawEnemy,
   drawFish,
@@ -180,6 +185,11 @@ export const OUT = {
   brambles: 'hazard-rovi',
   thistles: 'hazard-cardi',
   mud: 'hazard-fango',
+  crumble: 'crumble',
+  leverOff: 'lever-off',
+  leverOn: 'lever-on',
+  gate: 'gate',
+  leaf: 'leaf',
 } as const;
 
 /** Enemy sprites are drawn at 2× and shown at half scale. */
@@ -293,6 +303,14 @@ export function generateOutdoorTextures(scene: Phaser.Scene): void {
   add(OUT.crate, TILE_W, TILE_H + TILE_Z, drawCrate);
   add(OUT.cushion, TILE_W, TILE_H + MUSHROOM_PX, drawMushroom);
   add(OUT.slab, TILE_W, TILE_H + TILE_Z / 4, (c) => drawRaft(c, TILE_Z / 4));
+  add(OUT.crumble, TILE_W, TILE_H + TILE_Z / 4, (c) => drawCrumble(c, TILE_Z / 4));
+  add(OUT.leverOff, 40, 44, (c) => drawLever(c, false));
+  add(OUT.leverOn, 40, 44, (c) => drawLever(c, true));
+  add(OUT.gate, TILE_W, TILE_H + GATE_BLOCKS * TILE_Z + 8, (c) => {
+    c.translate(0, 8);
+    drawGate(c);
+  });
+  add(OUT.leaf, 10, 6, drawLeaf);
   add(OUT.brambles, TILE_W, TILE_H + HAZARD_PAD, (c) => drawBrambles(c));
   add(OUT.thistles, TILE_W, TILE_H + HAZARD_PAD, (c) => drawThistles(c));
   add(OUT.mud, TILE_W, TILE_H + HAZARD_PAD, (c) => drawMud(c));

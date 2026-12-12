@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../../src/config';
 import { heightAt, parseLevel, type Level } from '../../src/level/loader';
-import { platformCells, reachableFrom, reaches, routeEstimate } from './support/levelGraph';
+import { platformCells, pulledLevers, reachableFrom, reaches, routeEstimate } from './support/levelGraph';
 
 const dir = join(__dirname, '../../public/levels');
 const load = (file: string): Level => parseLevel(JSON.parse(readFileSync(join(dir, file), 'utf8')));
@@ -19,7 +19,7 @@ for (const key of LEVELS) {
   describe(`${key} is beatable and consistent`, () => {
     const level = load(`${key}.json`);
     const fishCells = [
-      ...level.fish.filter((f) => f.z === undefined).map((f) => [f.x, f.y] as const),
+      ...level.fish.map((f) => [f.x, f.y] as const),
       ...level.breakables.filter((b) => b.contains === 'fish').map((b) => [b.x, b.y] as const),
     ];
     const hazardAt = (x: number, y: number) => level.hazards.some((h) => h.x === x && h.y === y);
@@ -36,8 +36,10 @@ for (const key of LEVELS) {
     });
 
     it('no soft-lock: from every checkpoint the exit and all fish are still reachable', () => {
+      // Levers stay pulled after a respawn: those reachable from the spawn may already be down.
+      const pulled = pulledLevers(level, level.spawn.x, level.spawn.y);
       for (const cp of level.checkpoints) {
-        const r = reachableFrom(level, cp.x, cp.y);
+        const r = reachableFrom(level, cp.x, cp.y, pulled);
         expect(reaches(r, level.exit.x, level.exit.y), `checkpoint ${cp.x},${cp.y}`).toBe(true);
         for (const [x, y] of fishCells) expect(reaches(r, x, y), `fish ${x},${y} from checkpoint`).toBe(true);
       }

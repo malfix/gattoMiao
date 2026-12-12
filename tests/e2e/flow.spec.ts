@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { catState, hold, openGame, sim, teleport, waitGrounded, pressUntilScene } from './helpers';
+import { LEVELS } from '../../src/config';
 
 const isActive = (page: Page, key: string) =>
   page.waitForFunction((k) => (window as any).__game.scene.isActive(k), key, { timeout: 15_000 });
@@ -69,15 +70,11 @@ test('Esc pauses and resumes the game', async ({ page }) => {
   expect((await catState(page)).x).toBeGreaterThan(before.x + 0.3);
 });
 
-test('full run: level 1 → 2 → 3 → 4 → win screen → menu', async ({ page }) => {
-  test.setTimeout(60_000);
+test('full run: every level in order → win screen → menu', async ({ page }) => {
+  test.setTimeout(90_000);
   const errors = await openGame(page);
-  for (const [key, shot] of [
-    ['level1', 'run-level1'],
-    ['level2', 'run-level2'],
-    ['level3', 'run-level3'],
-    ['level4', 'run-level4'],
-  ] as const) {
+  for (const key of LEVELS) {
+    const shot = `run-${key}`;
     await page.waitForFunction((k) => (window as any).__gatto?.scene.levelKey === k, key);
     await clearLevel(page, shot);
     await page.waitForFunction(() => (window as any).__gatto.scene.state?.complete === true);
@@ -86,7 +83,7 @@ test('full run: level 1 → 2 → 3 → 4 → win screen → menu', async ({ pag
   await page.screenshot({ path: 'test-results/win.png' });
   // Every level is saved as completed, with a positive play time.
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('gattoMiao.progress') ?? 'null'));
-  expect(Object.keys(saved.levels).sort()).toEqual(['level1', 'level2', 'level3', 'level4']);
+  expect(Object.keys(saved.levels).sort()).toEqual([...LEVELS].sort());
   for (const rec of Object.values(saved.levels) as { bestFish: number; bestTime: number }[]) {
     expect(rec.bestFish).toBeGreaterThan(0);
     expect(rec.bestTime).toBeGreaterThan(0);

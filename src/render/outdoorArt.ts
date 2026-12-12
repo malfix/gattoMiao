@@ -467,6 +467,75 @@ const topFlag: Painter = (c, r) => {
       }
     }
 };
+/** Frozen pond surface: pale blue, glossy streaks, white cracks. */
+const topIce: Painter = (c, r) => {
+  const g = c.createLinearGradient(0, 0, 64, 64);
+  g.addColorStop(0, '#d8f0fa');
+  g.addColorStop(0.5, '#b4dcee');
+  g.addColorStop(1, '#9cc8e0');
+  c.fillStyle = g;
+  c.fillRect(0, 0, 64, 64);
+  for (let i = 0; i < 10; i++) ell(c, r() * 64, r() * 64, 6 + r() * 12, 3 + r() * 6, pick(r, ['rgba(255,255,255,.25)', 'rgba(120,170,200,.18)']), r() * 3);
+  c.strokeStyle = 'rgba(255,255,255,.55)';
+  c.lineWidth = 1.6;
+  for (let k = 0; k < 3; k++) {
+    const u = 6 + r() * 40;
+    c.beginPath();
+    c.moveTo(u, 4 + r() * 8);
+    c.lineTo(u + 14 + r() * 8, 50 + r() * 10);
+    c.stroke();
+  }
+  for (let k = 0; k < 4; k++) {
+    let x = r() * 64, y = r() * 64;
+    c.strokeStyle = 'rgba(255,255,255,.8)';
+    c.lineWidth = 0.6;
+    c.beginPath();
+    c.moveTo(x, y);
+    for (let s = 0; s < 4; s++) {
+      x += (r() - 0.5) * 18;
+      y += (r() - 0.5) * 18;
+      c.lineTo(x, y);
+    }
+    c.stroke();
+  }
+  speck(c, r, 60, 0, 0, 64, 64, ['rgba(255,255,255,.9)'], 0.4, 0.8);
+};
+const bandIce: Painter = (c, r) => {
+  c.fillStyle = 'rgba(200,236,250,.9)';
+  c.fillRect(0, 0, 64, 5);
+  for (let i = 0; i < 9; i++) {
+    const x = r() * 64, len = 3 + r() * 6;
+    poly(c, [[x - 1.6, 4], [x + 1.6, 4], [x, 4 + len]], 'rgba(220,244,252,.85)');
+  }
+};
+/** Wet mud: dark, glossy puddles, paw prints. */
+const topMudGround: Painter = (c, r) => {
+  c.fillStyle = '#5a3e26';
+  c.fillRect(0, 0, 64, 64);
+  for (let i = 0; i < 16; i++) ell(c, r() * 64, r() * 64, 5 + r() * 9, 4 + r() * 7, pick(r, ['rgba(40,26,14,.45)', 'rgba(110,80,50,.3)']));
+  for (let i = 0; i < 4; i++) {
+    const x = r() * 64, y = r() * 64, rx = 5 + r() * 7, ry = 3 + r() * 4;
+    ell(c, x, y, rx, ry, 'rgba(70,60,50,.8)');
+    ell(c, x - rx * 0.3, y - ry * 0.3, rx * 0.5, ry * 0.3, 'rgba(200,210,220,.3)');
+  }
+  for (let i = 0; i < 3; i++) {
+    const x = 8 + r() * 48, y = 8 + r() * 48;
+    ell(c, x, y, 2.2, 1.8, 'rgba(30,18,8,.6)');
+    for (let k = 0; k < 4; k++) ell(c, x - 2.4 + k * 1.6, y - 2.6 - (k % 3 === 0 ? 0 : 0.7), 0.8, 0.7, 'rgba(30,18,8,.6)');
+  }
+  speck(c, r, 200, 0, 0, 64, 64, ['#6e5034', '#3e2a18', 'rgba(255,255,255,.2)'], 0.5, 1.2);
+};
+const bandMud: Painter = (c, r) => {
+  c.fillStyle = '#4a3220';
+  c.fillRect(0, 0, 64, 4);
+  for (let i = 0; i < 7; i++) {
+    const x = r() * 64, len = 2 + r() * 5;
+    c.fillStyle = 'rgba(74,50,32,.9)';
+    rrect(c, x - 1.4, 2, 2.8, len + 2, 1.4);
+    c.fill();
+  }
+};
+
 const topPlanks: Painter = (c, r) => {
   const w = 64 / 5;
   for (let i = 0; i < 5; i++) {
@@ -601,6 +670,8 @@ const MATERIAL_ART: Record<Material, MaterialArt> = {
   muschio: { top: topMoss, band: bandMoss, body: 'roccia', lip: true, side: (c, r) => sideRock(c, r, [124, 128, 120]) },
   lastre: { top: topFlag, band: bandFlag, body: 'terra', lip: true, dress: (c, r) => blades(c, r, 10, 1.5, 3.5, GREENS, true) },
   assi: { top: topPlanks, band: bandPlanks, body: 'terra', lip: true },
+  ghiaccio: { top: topIce, band: bandIce, body: 'roccia', lip: true, side: (c, r) => sideRock(c, r, [128, 142, 150]) },
+  fango: { top: topMudGround, band: bandMud, body: 'terra' },
 };
 
 /** Grassy materials: get grass decorations and brambles rather than thistles. */
@@ -1424,6 +1495,113 @@ export function drawRaft(c: Ctx, slab: number): void {
     for (let i = 0; i < 10; i++) ell(c, r() * 64, r() * 64, 1.4 + r() * 2, 1 + r(), 'rgba(93,143,52,.55)');
   });
   topLight(c);
+}
+
+/** Weathered, cracked planks that will give way (crumbling platform), TILE_W × (TILE_H + slab). */
+export function drawCrumble(c: Ctx, slab: number): void {
+  const r = rnd(33);
+  for (const f of ['L', 'R'] as const) {
+    inFace(c, f, () => {
+      c.fillStyle = f === 'L' ? '#9a7048' : '#6e4c2c';
+      c.fillRect(0, 0, 64, slab);
+      c.fillStyle = 'rgba(40,20,8,.5)';
+      for (let u = 12.8; u < 64; u += 12.8) c.fillRect(u - 0.5, 0, 1, slab);
+    }, slab);
+    shadeFace(c, f, slab);
+  }
+  inTop(c, () => {
+    topPlanks(c, r);
+    // Pale, sun-bleached wood with dark cracks: reads as fragile next to the sturdy raft.
+    c.fillStyle = 'rgba(230,210,170,.28)';
+    c.fillRect(0, 0, 64, 64);
+    c.strokeStyle = 'rgba(30,15,5,.85)';
+    c.lineWidth = 1.1;
+    for (let k = 0; k < 5; k++) {
+      let u = 6 + r() * 52, v = r() * 64;
+      c.beginPath();
+      c.moveTo(u, v);
+      for (let s = 0; s < 3; s++) {
+        u += (r() - 0.5) * 6;
+        v += 4 + r() * 6;
+        c.lineTo(u, v);
+      }
+      c.stroke();
+    }
+  });
+  topLight(c);
+  lip(c, 0.2);
+}
+
+/** Lever on a stone base, 40 × 44, base centre at (20, 38). Pulled = handle to the right, green knob. */
+export function drawLever(c: Ctx, on: boolean): void {
+  ell(c, 20, 39, 15, 5, 'rgba(20,25,10,.35)');
+  c.fillStyle = '#8e8a80';
+  rrect(c, 9, 30, 22, 9, 3);
+  c.fill();
+  c.fillStyle = '#b4ae9e';
+  rrect(c, 9, 29, 22, 5, 2.5);
+  c.fill();
+  const a = on ? 0.6 : -0.6;
+  const tx = 20 + Math.sin(a) * 22, ty = 31 - Math.cos(a) * 22;
+  c.lineCap = 'round';
+  c.strokeStyle = '#3a2414';
+  c.lineWidth = 5;
+  c.beginPath();
+  c.moveTo(20, 31);
+  c.lineTo(tx, ty);
+  c.stroke();
+  c.strokeStyle = '#a07040';
+  c.lineWidth = 3;
+  c.stroke();
+  c.lineCap = 'butt';
+  const knob = on ? '#5cc44a' : '#e0503a';
+  ell(c, tx, ty, 5.4, 5.4, '#2b2118');
+  ell(c, tx, ty, 4.4, 4.4, knob);
+  ell(c, tx - 1.4, ty - 1.6, 1.6, 1.2, 'rgba(255,255,255,.6)');
+  ell(c, 20, 31, 2.4, 2, '#4a4038');
+}
+
+/** Height of the palisade (gate) in blocks. */
+export const GATE_BLOCKS = 3;
+/** Palisade of sharpened logs filling one cell, TILE_W × (TILE_H + GATE_BLOCKS·TILE_Z); top corner of its base box at (32, ~). */
+export function drawGate(c: Ctx): void {
+  const hz = GATE_BLOCKS * TILE_Z;
+  const r = rnd(41);
+  // Logs along the two visible faces, back to front: left face towards the front corner, then
+  // the right face from its back end towards the front corner.
+  const order: [Face, number][] = [];
+  for (let i = 0; i < 5; i++) order.push(['L', 6 + i * 13]);
+  for (let i = 4; i >= 0; i--) order.push(['R', 6 + i * 13]);
+  for (const [f, u] of order) {
+    const base: Pt = f === 'L' ? [u * 0.5, 16 + u * 0.25 + hz] : [32 + u * 0.5, 32 - u * 0.25 + hz];
+    const top = base[1] - hz + 4 + r() * 4;
+    const x = base[0];
+    const g = c.createLinearGradient(x - 4, 0, x + 4, 0);
+    g.addColorStop(0, f === 'L' ? '#6a4a2a' : '#4a2e14');
+    g.addColorStop(0.4, f === 'L' ? '#b8885a' : '#8a5e38');
+    g.addColorStop(1, '#3a220e');
+    c.fillStyle = g;
+    c.fillRect(x - 3.6, top, 7.2, base[1] - top);
+    poly(c, [[x - 3.6, top], [x, top - 6], [x + 3.6, top]], '#c49a68');
+    c.strokeStyle = 'rgba(30,15,5,.5)';
+    c.lineWidth = 0.6;
+    c.strokeRect(x - 3.6, top, 7.2, base[1] - top);
+    // Rope bands.
+    c.fillStyle = '#d8c49a';
+    c.fillRect(x - 3.6, top + hz * 0.25, 7.2, 2);
+    c.fillRect(x - 3.6, top + hz * 0.65, 7.2, 2);
+  }
+}
+
+/** A small leaf blown by the wind, 10 × 6. */
+export function drawLeaf(c: Ctx): void {
+  ell(c, 5, 3, 4.6, 2.4, '#8cbf4a', 0.3);
+  c.strokeStyle = '#4d7a2a';
+  c.lineWidth = 0.6;
+  c.beginPath();
+  c.moveTo(1, 4);
+  c.lineTo(9, 2);
+  c.stroke();
 }
 
 // ---------------------------------------------------------------- decorations (64 × 48, anchored at DECO_ANCHOR)

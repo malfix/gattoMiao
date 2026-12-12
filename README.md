@@ -1,6 +1,6 @@
 # gattoMiao
 
-Platform 3D in vista isometrica (Phaser 3 + TypeScript). Un gatto attraversa isole di prato, rocce e sentieri circondate dall'acqua, raccoglie pesci, evita granchi, ricci, rane e trappole e torna alla sua cuccia. Specifica completa: [SPEC.md](SPEC.md).
+Platform 3D in vista isometrica (Phaser 3 + TypeScript). Un gatto attraversa isole di prato, rocce e sentieri circondate dall'acqua, raccoglie pesci, evita granchi, ricci, rane e trappole, attraversa assi che crollano, leve, vento, ghiaccio e fango e torna alla sua cuccia. 8 livelli. Specifica completa: [SPEC.md](SPEC.md).
 
 **▶ Gioca online: https://malfix.github.io/gattoMiao/**
 

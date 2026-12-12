@@ -1,5 +1,5 @@
-/** Surface materials (the top block of a column); purely visual. */
-export const MATERIALS = ['prato', 'fiorito', 'erbaalta', 'sentiero', 'ciottoli', 'ghiaia', 'sabbia', 'roccia', 'muschio', 'lastre', 'assi'] as const;
+/** Surface materials (the top block of a column). Visual, except ghiaccio (slippery) and fango (slow): see SURFACES in config. */
+export const MATERIALS = ['prato', 'fiorito', 'erbaalta', 'sentiero', 'ciottoli', 'ghiaia', 'sabbia', 'roccia', 'muschio', 'lastre', 'assi', 'ghiaccio', 'fango'] as const;
 export type Material = (typeof MATERIALS)[number];
 
 export interface CellPoint {
@@ -44,6 +44,34 @@ export interface PlatformDef {
   speed: number;
 }
 
+/** Wooden planks that shake when stood on, then fall (and come back a while later). Top at z (default: the cell surface). */
+export type CrumbleDef = EntityPoint;
+
+/**
+ * Lever on a cell: one scratch pulls it for good. Then a plank bridge rises out of the water on
+ * the `bridge` cells (top at `z`, default the lever's cell height) and the palisades on the
+ * `gate` cells sink into the ground.
+ */
+export interface SwitchDef extends CellPoint {
+  bridge: [number, number][];
+  z?: number;
+  gate: [number, number][];
+}
+
+/**
+ * Gusty wind over the w×d cells from (x, y): pushes the cat at `strength` tiles/s along (dx, dy)
+ * for `on` seconds, then rests `off` seconds (off 0 = always blowing).
+ */
+export interface WindDef extends CellPoint {
+  w: number;
+  d: number;
+  dx: number;
+  dy: number;
+  strength: number;
+  on: number;
+  off: number;
+}
+
 /** Level file as authored (public/levels/*.json). Array fields are optional there. */
 export interface LevelData {
   name: string;
@@ -61,6 +89,9 @@ export interface LevelData {
   platforms?: PlatformDef[];
   /** Bouncy cushions on top of a cell: landing on one throws the cat up (higher with jump held). */
   cushions?: CellPoint[];
+  crumbles?: CrumbleDef[];
+  switches?: SwitchDef[];
+  winds?: WindDef[];
   /** Tutorial tips shown one after another when the level starts. */
   hints?: string[];
   /** Target time in seconds for the time star; omitted = no time star. */

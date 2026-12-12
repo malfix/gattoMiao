@@ -1,0 +1,189 @@
+{
+  "name": "Lo stagno ghiacciato",
+  "par": 40,
+  "heights": [
+    [1, 1, 1, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2],
+    [1, 1, 1, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2],
+    [1, 1, 1, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2],
+    [1, 1, 1, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  "tiles": [
+    ["muschio", "muschio", "muschio", null, null, null, null, null, "roccia", "roccia", "roccia", "roccia", "roccia", "roccia", "roccia", null, null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia"],
+    ["muschio", "muschio", "muschio", null, null, null, null, null, "roccia", "roccia", "roccia", "roccia", "roccia", "roccia", "roccia", null, null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia"],
+    ["muschio", "muschio", "muschio", null, null, null, null, null, "roccia", "roccia", "roccia", "roccia", "roccia", "roccia", "roccia", null, null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia"],
+    ["muschio", "muschio", "muschio", null, null, null, null, null, "roccia", "roccia", "roccia", "roccia", "roccia", "roccia", "roccia", null, null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia"],
+    [null, null, null, null, null, null, null, null, null, null, "fango", "fango", "fango", null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, "fango", "fango", "fango", null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, "fango", "fango", "fango", null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, "fango", "fango", "fango", null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, "fango", "fango", "fango", null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, "ghiaccio", "ghiaccio", "ghiaccio", null, null, "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", null, null, null, null, null, null, null, null, null, null, null, null],
+    ["sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", null, null, "ghiaccio", "ghiaccio", null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", "ghiaccio", null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, "sabbia", null, null, null, null, null, null, null, null, null, null, "ghiaccio", null, null, null, null, null, null, null, null, null, null, null]
+  ],
+  "spawn": {
+    "x": 1,
+    "y": 13
+  },
+  "exit": {
+    "x": 25,
+    "y": 1,
+    "requires": 6
+  },
+  "fish": [
+    {
+      "x": 6,
+      "y": 10
+    },
+    {
+      "x": 13,
+      "y": 14
+    },
+    {
+      "x": 11,
+      "y": 5
+    },
+    {
+      "x": 13,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 1,
+      "y": 8,
+      "z": 1
+    },
+    {
+      "x": 15,
+      "y": 15
+    }
+  ],
+  "crumbles": [
+    {
+      "x": 1,
+      "y": 4,
+      "z": 1
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "z": 1
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "z": 1
+    },
+    {
+      "x": 1,
+      "y": 7,
+      "z": 1
+    },
+    {
+      "x": 1,
+      "y": 8,
+      "z": 1
+    },
+    {
+      "x": 1,
+      "y": 9,
+      "z": 1
+    },
+    {
+      "x": 1,
+      "y": 10,
+      "z": 1
+    },
+    {
+      "x": 1,
+      "y": 11,
+      "z": 1
+    }
+  ],
+  "switches": [
+    {
+      "x": 9,
+      "y": 1,
+      "bridge": [
+        [15, 2],
+        [16, 2],
+        [17, 2],
+        [18, 2],
+        [19, 2],
+        [20, 2],
+        [21, 2],
+        [22, 2],
+        [23, 2]
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 11,
+      "y": 8
+    },
+    {
+      "x": 12,
+      "y": 2
+    }
+  ],
+  "enemies": [
+    {
+      "type": "granchio",
+      "path": [
+        [10, 6],
+        [12, 6]
+      ],
+      "speed": 1.5
+    },
+    {
+      "type": "rana",
+      "path": [
+        [5, 12],
+        [9, 12]
+      ],
+      "speed": 1
+    },
+    {
+      "type": "riccio",
+      "path": [
+        [8, 3],
+        [13, 3]
+      ],
+      "speed": 1.3
+    }
+  ],
+  "winds": [
+    {
+      "x": 15,
+      "y": 0,
+      "w": 9,
+      "d": 4,
+      "dx": 0,
+      "dy": -1,
+      "strength": 2.4,
+      "on": 1.2,
+      "off": 2
+    }
+  ],
+  "hints": ["Sul ghiaccio si scivola: frena in anticipo!", "Nel fango sei lento: il granchio no"]
+}

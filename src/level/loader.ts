@@ -11,6 +11,9 @@ import {
   type LevelData,
   type Material,
   type PlatformDef,
+  type CrumbleDef,
+  type SwitchDef,
+  type WindDef,
 } from './schema';
 
 export class LevelError extends Error {
@@ -41,6 +44,9 @@ export interface Level {
   enemies: EnemyDef[];
   platforms: PlatformDef[];
   cushions: CellPoint[];
+  crumbles: CrumbleDef[];
+  switches: SwitchDef[];
+  winds: WindDef[];
   hints: string[];
   /** Target time in seconds for the time star, if any. */
   par: number | null;
@@ -237,6 +243,64 @@ export function parseLevel(raw: unknown): Level {
     ];
   });
 
+  const crumbles: CrumbleDef[] = list('crumbles').flatMap((v, i) => {
+    const p = cell(v, `crumbles[${i}]`);
+    if (!p || !isObj(v)) return [];
+    const z = optZ(v, `crumbles[${i}]`);
+    if (z === undefined && h(p.x, p.y) === 0) fail(`crumbles[${i}]: over void needs an explicit z`);
+    return [z === undefined ? p : { ...p, z }];
+  });
+
+  const cells = (v: unknown, where: string): [number, number][] => {
+    if (v === undefined) return [];
+    if (!Array.isArray(v)) return void fail(`${where}: must be an array of [x, y]`), [];
+    return v.flatMap((c: unknown, i: number) => {
+      if (!Array.isArray(c) || c.length !== 2 || !isInt(c[0]) || !isInt(c[1])) return void fail(`${where}[${i}]: must be [x, y] (integers)`), [];
+      const [x, y] = c as [number, number];
+      if (width && depth && !inBounds({ x, y })) fail(`${where}[${i}]: (${x},${y}) is outside the map`);
+      return [[x, y] as [number, number]];
+    });
+  };
+
+  const switches: SwitchDef[] = list('switches').flatMap((v, i) => {
+    const where = `switches[${i}]`;
+    const p = cell(v, where, { solid: true });
+    if (!p || !isObj(v)) return [];
+    const bridge = cells(v.bridge, `${where}.bridge`);
+    const gate = cells(v.gate, `${where}.gate`);
+    if (!bridge.length && !gate.length) fail(`${where}: needs bridge and/or gate cells`);
+    for (const [x, y] of gate) if (h(x, y) === 0) fail(`${where}.gate: (${x},${y}) is over void (height 0)`);
+    const z = optZ(v, where);
+    const sw: SwitchDef = { ...p, bridge, gate };
+    if (z !== undefined) sw.z = z;
+    return [sw];
+  });
+
+  const winds: WindDef[] = list('winds').flatMap((v, i) => {
+    const where = `winds[${i}]`;
+    const p = cell(v, where);
+    if (!p || !isObj(v)) return [];
+    for (const k of ['w', 'd'] as const) if (!isInt(v[k]) || (v[k] as number) <= 0) fail(`${where}.${k}: must be an integer > 0`);
+    if (!isNum(v.dx) || !isNum(v.dy) || Math.hypot(v.dx, v.dy) === 0) fail(`${where}: dx, dy must be numbers, not both 0`);
+    if (!isNum(v.strength) || v.strength <= 0) fail(`${where}.strength: must be a number > 0`);
+    for (const k of ['on', 'off'] as const) if (v[k] !== undefined && (!isNum(v[k]) || (v[k] as number) < 0)) fail(`${where}.${k}: must be a number >= 0`);
+    const dx = isNum(v.dx) ? v.dx : 1;
+    const dy = isNum(v.dy) ? v.dy : 0;
+    const len = Math.hypot(dx, dy) || 1;
+    return [
+      {
+        ...p,
+        w: isInt(v.w) ? v.w : 1,
+        d: isInt(v.d) ? v.d : 1,
+        dx: dx / len,
+        dy: dy / len,
+        strength: isNum(v.strength) ? v.strength : 1,
+        on: isNum(v.on) ? v.on : 2,
+        off: isNum(v.off) ? v.off : 0,
+      },
+    ];
+  });
+
   const hints = list('hints').flatMap((v, i) => {
     if (typeof v !== 'string') return void fail(`hints[${i}]: must be a string`), [];
     return [v];
@@ -252,7 +316,7 @@ export function parseLevel(raw: unknown): Level {
   if (exit.requires > total) fail(`exit.requires: needs ${exit.requires} fish but the level only has ${total}`);
 
   if (problems.length) throw new LevelError(name, problems);
-  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, hints, par };
+  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, crumbles, switches, winds, hints, par };
 }
 
 export type { LevelData };

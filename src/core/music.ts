@@ -52,6 +52,10 @@ export const THEMES: Record<string, Theme> = {
   level2: { id: 'level2', root: 67, scale: MAJOR, chords: [0, 4, 5, 3], bpm: 118, drums: 'full', seed: 37 },
   level3: { id: 'level3', root: 62, scale: DORIAN, chords: [0, 6, 5, 6], bpm: 126, drums: 'full', seed: 53 },
   level4: { id: 'level4', root: 57, scale: MINOR, chords: [0, 5, 2, 6], bpm: 92, drums: 'soft', seed: 71 },
+  level5: { id: 'level5', root: 64, scale: MAJOR, chords: [0, 5, 3, 4], bpm: 132, drums: 'full', seed: 89 },
+  level6: { id: 'level6', root: 60, scale: DORIAN, chords: [0, 3, 0, 4], bpm: 104, drums: 'full', seed: 97 },
+  level7: { id: 'level7', root: 62, scale: MINOR, chords: [0, 6, 5, 4], bpm: 120, drums: 'soft', seed: 103 },
+  level8: { id: 'level8', root: 59, scale: MINOR, chords: [0, 5, 3, 6], bpm: 100, drums: 'soft', seed: 113 },
 };
 
 /** MIDI note of scale degree `d` (may be negative or ≥ 7: wraps into other octaves). */
