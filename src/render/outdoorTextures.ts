@@ -20,7 +20,6 @@ import {
   drawLever,
   GATE_BLOCKS,
   drawDeco,
-  drawEnemy,
   drawFish,
   drawFoam,
   drawKennel,
@@ -30,10 +29,6 @@ import {
   drawThistles,
   drawWater,
   drawWaterRect,
-  ENEMY_FEET_Y,
-  ENEMY_FRAMES,
-  ENEMY_H,
-  ENEMY_W,
   HAZARD_PAD,
   MUSHROOM_PX,
   WATER_FRAMES,
@@ -42,6 +37,7 @@ import {
   type Edge,
   type Wet,
 } from './outdoorArt';
+import { drawEnemy, ENEMY_FEET_Y, ENEMY_FRAMES, ENEMY_H, ENEMY_W } from './enemyArt';
 
 /**
  * Outdoor textures live as frames of a few large canvas "atlas" pages rather than one texture

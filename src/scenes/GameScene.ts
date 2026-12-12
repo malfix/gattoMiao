@@ -43,7 +43,9 @@ import { fishTotal, heightAt, LevelError, parseLevel, type Level } from '../leve
 import type { CellPoint } from '../level/schema';
 import { afterimage, dust, ring, scratchFx, sparkle } from '../render/effects';
 import { TerrainRenderer } from '../render/TerrainRenderer';
-import { audio, type StepKind } from '../systems/AudioSystem';
+import { audio } from '../systems/AudioSystem';
+import { stepKindFor, type StepKind } from '../core/footsteps';
+import { applyMood, iris } from '../render/transitions';
 import { InputSystem } from '../systems/InputSystem';
 import { progressStore } from '../systems/progressStore';
 import { assistMode, catBreed, keyBindings, screenEffects, showGhost } from '../systems/settings';
@@ -220,8 +222,8 @@ export class GameScene extends Phaser.Scene {
     this.controls = new InputSystem(this);
 
     this.setupCamera(level);
-    this.applyMood(level);
-    this.iris(true);
+    applyMood(this, level.mood);
+    iris(this, this.catView.sprite, true);
     this.scene.launch('Hud');
     this.time.delayedCall(50, () => this.toast(levelName(this.levelKey, level.name), 'title'));
     levelHints(this.levelKey, level.hints).forEach((h, i) => this.time.delayedCall(1600 + i * 2800, () => this.toast(fillKeyHints(h, keyBindings.get(), touchInput.active ? touchLabels() : undefined), 'hint')));
@@ -415,82 +417,10 @@ export class GameScene extends Phaser.Scene {
     return { surface, pushX: push.x, pushY: push.y, assist: assistMode.get() };
   }
 
-  /**
-   * Iris transition centred on the cat: opens at the start of the level, closes at the end.
-   * Drawn as a ring of triangles from the hole out to far beyond the view.
-   */
-  private iris(opening: boolean): void {
-    const g = this.add.graphics().setDepth(2e7);
-    const state = { r: opening ? 0 : 520 };
-    const N = 48;
-    const R = 3000;
-    const draw = () => {
-      const s = this.catView!.sprite;
-      const cx = s.x;
-      const cy = s.y - 12;
-      g.clear().fillStyle(0x1d1a24, 1);
-      for (let i = 0; i < N; i++) {
-        const a0 = (i / N) * Math.PI * 2;
-        const a1 = ((i + 1) / N) * Math.PI * 2;
-        const [c0, s0, c1, s1] = [Math.cos(a0), Math.sin(a0), Math.cos(a1), Math.sin(a1)];
-        const r = state.r;
-        g.fillTriangle(cx + c0 * r, cy + s0 * r, cx + c0 * R, cy + s0 * R, cx + c1 * R, cy + s1 * R);
-        g.fillTriangle(cx + c0 * r, cy + s0 * r, cx + c1 * R, cy + s1 * R, cx + c1 * r, cy + s1 * r);
-      }
-    };
-    draw();
-    this.tweens.add({
-      targets: state,
-      r: opening ? 520 : 0,
-      duration: opening ? 650 : 600,
-      ease: opening ? 'Quad.In' : 'Quad.Out',
-      onUpdate: draw,
-      onComplete: () => opening && g.destroy(),
-    });
-  }
-
-  /** Colour wash for the level's light (multiply blend over the whole view). */
-  private applyMood(level: Level): void {
-    const MOOD: Record<string, { color: number; alpha: number }> = {
-      alba: { color: 0xffe0d0, alpha: 1 },
-      tramonto: { color: 0xffc890, alpha: 1 },
-      nuvole: { color: 0xc8d0d8, alpha: 1 },
-      gelo: { color: 0xd4e6ff, alpha: 1 },
-    };
-    const m = level.mood ? MOOD[level.mood] : undefined;
-    if (!m) return;
-    this.add
-      .rectangle(0, 0, 8000, 8000, m.color, m.alpha)
-      .setScrollFactor(0)
-      .setDepth(1.5e7)
-      .setBlendMode(Phaser.BlendModes.MULTIPLY);
-  }
-
   /** What the cat is walking on, for the footstep sound. */
   private stepKind(): StepKind {
     const b = this.cat!.body;
-    if (b.ground) return 'wood'; // rafts, planks, bridges, crates
-    const m = this.level!.materials[Math.floor(b.y)]?.[Math.floor(b.x)];
-    switch (m) {
-      case 'sentiero':
-        return 'dirt';
-      case 'sabbia':
-        return 'sand';
-      case 'assi':
-        return 'wood';
-      case 'ghiaccio':
-        return 'ice';
-      case 'fango':
-        return 'mud';
-      case 'ciottoli':
-      case 'ghiaia':
-      case 'roccia':
-      case 'muschio':
-      case 'lastre':
-        return 'stone';
-      default:
-        return 'grass';
-    }
+    return stepKindFor(this.level!.materials[Math.floor(b.y)]?.[Math.floor(b.x)], b.ground !== null);
   }
 
   /** Camera shake, unless screen effects are turned off in the settings. */
@@ -550,7 +480,7 @@ export class GameScene extends Phaser.Scene {
     if ('newBell' in r && r.newBell) this.toast(t('game.bellSaved', { n: bellCount(progressStore.get(), LEVELS), total: LEVELS.length }), 'title');
     audio.play('checkpoint');
     this.tweens.add({ targets: sprite, scale: 0, alpha: 0, duration: 500, ease: 'Back.In' });
-    this.time.delayedCall(this.isCustom ? 1500 : 700, () => this.iris(false));
+    this.time.delayedCall(this.isCustom ? 1500 : 700, () => iris(this, sprite, false));
     this.time.delayedCall(this.isCustom ? 2200 : 1400, () => {
       if (this.isCustom) return this.backToEditor();
       const next = nextLevel(LEVELS, this.levelKey);

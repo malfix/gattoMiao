@@ -5,7 +5,7 @@ import { isVulnerable, makeBrain, stepBrain, type EnemyBrain, type EnemySense } 
 import { worldToScreen } from '../core/iso';
 import type { CollisionWorld } from '../core/world';
 import type { EnemyDef, EnemyType } from '../level/schema';
-import { ENEMY_FRAMES, HOG_BALL_FRAME } from '../render/outdoorArt';
+import { ENEMY_FRAMES, HOG_BALL_FRAME } from '../render/enemyArt';
 import { ENEMY_ORIGIN_Y, ENEMY_RES, enemyKey, tex } from '../render/outdoorTextures';
 import { TILE_Z } from '../config';
 

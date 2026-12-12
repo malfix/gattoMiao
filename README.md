@@ -51,6 +51,9 @@ npm run build        # build di produzione in dist/
 | Seleziona livello (dal menu) | L | — |
 | Scegli il gatto (dal menu) | G | — |
 | Comandi: rimappa tastiera e gamepad (dal menu) | O | Y |
+| Impostazioni: volumi, accessibilità (dal menu) | I | — |
+| Statistiche (dal menu) | T | — |
+| Editor di livelli (dal menu) | E | — |
 
 I tasti del gamepad sono rimappabili dalla schermata **Opzioni** (menu → O / Y): scegli l'azione, premi A o Invio, poi il nuovo tasto.
 La configurazione è salvata nel browser (`localStorage`, chiave `gattoMiao.padBindings`). Il d-pad resta riservato al movimento;

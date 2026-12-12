@@ -1,5 +1,6 @@
 import { composeLoop, midiToHz, stepSeconds, THEMES, type Loop, type NoteEvent } from '../core/music';
 import { musicVolume, sfxVolume } from './settings';
+import type { StepKind } from '../core/footsteps';
 
 /**
  * Tiny synthesized SFX and procedural music (core/music.ts) via Web Audio (no audio files).
@@ -24,8 +25,6 @@ export type Sfx =
   | 'lever'
   | 'gust'
   | 'bell';
-
-export type StepKind = 'grass' | 'dirt' | 'sand' | 'stone' | 'wood' | 'ice' | 'mud';
 
 const MASTER_VOLUME = 0.25;
 const MUSIC_VOLUME = 0.55;
