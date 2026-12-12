@@ -10,6 +10,7 @@ import { audio } from '../systems/AudioSystem';
 import { assistMode, bigText, catName, catSkin, keyBindings, padBindings } from '../systems/settings';
 import { describeKeys } from '../core/keyBindings';
 import { MenuNav } from './menuNav';
+import { printStore } from '../systems/printStore';
 import { CUSTOM_LEVEL } from '../editor/model';
 import { TouchControls } from '../ui/TouchControls';
 import { CAT_DISPLAY_SCALE, catHeadKey, ensureCatTextures } from '../render/catArt';
@@ -27,6 +28,7 @@ export class HudScene extends Phaser.Scene {
   private fishIcon!: Phaser.GameObjects.Image;
   private bellIcon!: Phaser.GameObjects.Image;
   private bossText!: Phaser.GameObjects.Text;
+  private pawText!: Phaser.GameObjects.Text;
   /** F3: frames per second and objects in the game scene. */
   private fpsText!: Phaser.GameObjects.Text;
   private toastText!: Phaser.GameObjects.Text;
@@ -65,6 +67,7 @@ export class HudScene extends Phaser.Scene {
 
     const { width, height } = VIEW;
     this.timeText = this.add.text(width - 16, 14, '', FONT).setOrigin(1, 0);
+    this.pawText = this.add.text(bigText.get() ? 320 : 276, 14, '', { ...FONT, color: '#ffcf4a' }).setVisible(false);
     this.fpsText = this.add.text(width - 16, 40, '', { ...FONT, fontSize: '13px', color: '#9ff59f', strokeThickness: 3 }).setOrigin(1, 0).setVisible(false);
     this.input.keyboard?.on('keydown-F3', () => this.fpsText.setVisible(!this.fpsText.visible));
     this.bossText = this.add.text(width / 2, 14, '', { ...FONT, color: '#ff9f8a' }).setOrigin(0.5, 0).setVisible(false);
@@ -143,6 +146,7 @@ export class HudScene extends Phaser.Scene {
   private quitLabel(): string {
     const game = this.scene.get('Game') as GameScene;
     if (!game.isCustom) return t('pause.quit');
+    if (game.levelKey.startsWith('daily:')) return t('pause.quit');
     return game.levelKey === CUSTOM_LEVEL ? t('pause.editor') : t('pause.gallery');
   }
 
@@ -197,6 +201,7 @@ export class HudScene extends Phaser.Scene {
     } else this.timeText.setText(formatTime(game.elapsed));
     this.fishText.setColor(isExitOpen(s) ? '#9ff59f' : '#fff4dc');
     if (this.fpsText.visible) this.fpsText.setText(`${this.game.loop.actualFps.toFixed(0)} fps · ${game.children.length} obj`);
+    this.pawText.setVisible(game.printTotal > 0).setText(`🐾${printStore.count(game.levelKey)}/${game.printTotal}`);
     const sg = game.seagull;
     this.bossText.setVisible(!!sg && !sg.defeated);
     if (sg) this.bossText.setText(`${sg.crow ? t('game.crow') : t('game.boss')} ${'♥'.repeat(sg.boss.hp)}${'♡'.repeat(3 - sg.boss.hp)}`);

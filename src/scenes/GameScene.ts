@@ -21,6 +21,9 @@ import { installDebug } from '../debug';
 import { Breakable } from '../entities/Breakable';
 import { CatView } from '../entities/CatView';
 import { Bell } from '../entities/Bell';
+import { PawPrint } from '../entities/PawPrint';
+import { printSpots } from '../core/prints';
+import { printStore } from '../systems/printStore';
 import { Seagull } from '../entities/Seagull';
 import { Crumble } from '../entities/Crumble';
 import { GhostView } from '../entities/GhostView';
@@ -61,7 +64,9 @@ import { checkTips } from './game/tips';
 import { NightMask } from '../render/night';
 import type { LevelData } from '../level/schema';
 import { galleryIdOf, galleryStore } from '../systems/galleryStore';
-import { levelHints, levelName, t } from '../core/i18n';
+import { dailyDateOf, dailyStore } from '../systems/dailyStore';
+import { dailyNameEn, generateDaily } from '../core/daily';
+import { getLang, levelHints, levelName, t } from '../core/i18n';
 import { bellCount, formatTime, levelStars, starString } from '../core/progress';
 
 interface GameSceneData {
@@ -104,6 +109,9 @@ export class GameScene extends Phaser.Scene {
   levers: Lever[] = [];
   winds: Wind[] = [];
   bell?: Bell;
+  prints: PawPrint[] = [];
+  /** Paw prints of this level (0 in variants and custom levels). */
+  printTotal = 0;
   seagull?: Seagull;
   ghost?: GhostView;
   private recorder = new GhostRecorder();
@@ -158,6 +166,8 @@ export class GameScene extends Phaser.Scene {
     this.levers = [];
     this.winds = [];
     this.bell = undefined;
+    this.prints = [];
+    this.printTotal = 0;
     this.seagull = undefined;
     this.ghost = undefined;
     this.recorder = new GhostRecorder();
@@ -182,7 +192,7 @@ export class GameScene extends Phaser.Scene {
    * share link (gallery). Read from localStorage; records do not count towards progress.
    */
   get isCustom(): boolean {
-    return this.levelKey === CUSTOM_LEVEL || galleryIdOf(this.levelKey) !== null;
+    return this.levelKey === CUSTOM_LEVEL || galleryIdOf(this.levelKey) !== null || dailyDateOf(this.levelKey) !== null;
   }
 
   /** Leaves a custom level: back to the editor (a separate page mode) or to the gallery. */
@@ -193,13 +203,15 @@ export class GameScene extends Phaser.Scene {
     }
     audio.duckMusic(false);
     this.scene.stop('Hud');
-    this.scene.start('Gallery');
+    this.scene.start(dailyDateOf(this.levelKey) ? 'Menu' : 'Gallery');
   }
 
   /** Raw JSON of a custom level. */
   private customData(): unknown {
     const id = galleryIdOf(this.levelKey);
     if (id) return galleryStore.get(id)?.level ?? null;
+    const date = dailyDateOf(this.levelKey);
+    if (date) return generateDaily(date);
     return JSON.parse(localStorage.getItem(PLAYTEST_KEY) ?? 'null');
   }
 
@@ -237,6 +249,14 @@ export class GameScene extends Phaser.Scene {
 
     this.setupCamera(level);
     applyMood(this, level.mood);
+    // Hidden paw prints (shipped levels only, not in variants).
+    if (!this.isCustom && !this.variant) {
+      const spots = printSpots(level);
+      this.printTotal = spots.length;
+      spots.forEach((p, i) => {
+        if (!printStore.has(this.levelKey, i)) this.prints.push(new PawPrint(this, i, p.x + 0.5, p.y + 0.5, p.z));
+      });
+    }
     if (this.variant === 'notte') {
       const night = new NightMask(this, level.width, level.depth);
       this.night = night;
@@ -248,7 +268,10 @@ export class GameScene extends Phaser.Scene {
     }
     iris(this, this.catView.sprite, true);
     this.scene.launch('Hud');
-    const title = levelName(this.baseKey, level.name) + (this.variant ? ` — ${t(`variant.${this.variant}`)}` : '');
+    const day = dailyDateOf(this.levelKey);
+    const title = day
+      ? t('daily.title', { name: getLang() === 'en' ? dailyNameEn(level.name) : level.name, date: day })
+      : levelName(this.baseKey, level.name) + (this.variant ? ` — ${t(`variant.${this.variant}`)}` : '');
     this.time.delayedCall(50, () => this.toast(title, 'title'));
     levelHints(this.baseKey, level.hints).forEach((h, i) => this.time.delayedCall(1600 + i * 2800, () => this.toast(fillKeyHints(h, keyBindings.get(), touchInput.active ? touchLabels() : undefined), 'hint')));
     installDebug(this);
@@ -441,7 +464,8 @@ export class GameScene extends Phaser.Scene {
     const state = this.state!;
     const level = this.level!;
     const gid = galleryIdOf(this.levelKey);
-    const galleryBest = gid ? galleryStore.complete(gid, this.elapsed, state.fish) : false;
+    const day = dailyDateOf(this.levelKey);
+    const galleryBest = gid ? galleryStore.complete(gid, this.elapsed, state.fish) : day ? dailyStore.complete(day, this.elapsed) : false;
     const r = this.isCustom
       ? { newBestTime: galleryBest, newBestFish: false, newNoHit: false, newBell: false }
       : progressStore.complete(this.levelKey, { fish: state.fish, time: this.elapsed, hits: this.hits, bell: !!this.bell?.collected });

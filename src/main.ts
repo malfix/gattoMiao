@@ -17,6 +17,7 @@ import { StatsScene } from './scenes/StatsScene';
 import { SettingsScene } from './scenes/SettingsScene';
 import { GalleryScene, importLevelCode } from './scenes/GalleryScene';
 import { MapScene } from './scenes/MapScene';
+import { AlbumScene } from './scenes/AlbumScene';
 import { codeFromText } from './core/levelCode';
 import { galleryKey } from './systems/galleryStore';
 
@@ -60,7 +61,7 @@ function startGame(playLevel?: string): void {
     },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { gamepad: true },
-    scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, StatsScene, SettingsScene, GalleryScene, MapScene, GameScene, HudScene, WinScene, GameOverScene],
+    scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, StatsScene, SettingsScene, GalleryScene, MapScene, AlbumScene, GameScene, HudScene, WinScene, GameOverScene],
   });
 
   // Offline play / installable app. Not in debug: tests intercept requests that a worker would bypass.

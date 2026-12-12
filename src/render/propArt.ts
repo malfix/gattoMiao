@@ -728,3 +728,18 @@ export function drawPlate(c: Ctx): void {
   ell(c, cx, cy + 0.5, 3.2, 2.2, 'rgba(70,60,50,.6)');
   for (const [dx, dy] of [[-3.5, -2.6], [-1.2, -3.8], [1.2, -3.8], [3.5, -2.6]] as const) ell(c, cx + dx, cy + dy, 1, 0.8, 'rgba(70,60,50,.6)');
 }
+
+/** A golden paw print (hidden collectible), 20 × 16. */
+export function drawPawPrint(c: Ctx): void {
+  const gold = '#ffcf4a', dark = 'rgba(110,70,10,.8)';
+  const pad = (x: number, y: number, rx: number, ry: number) => {
+    ell(c, x + 0.6, y + 0.8, rx, ry, dark);
+    ell(c, x, y, rx, ry, gold);
+    ell(c, x - rx * 0.3, y - ry * 0.35, rx * 0.4, ry * 0.3, 'rgba(255,255,230,.8)');
+  };
+  pad(10, 10.5, 4.6, 3.8);
+  pad(4, 5.5, 2, 2.4);
+  pad(8, 3, 2, 2.4);
+  pad(12, 3, 2, 2.4);
+  pad(16, 5.5, 2, 2.4);
+}

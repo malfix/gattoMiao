@@ -7,6 +7,10 @@ import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } fro
 import { audio } from '../systems/AudioSystem';
 import { progressStore } from '../systems/progressStore';
 import { galleryStore } from '../systems/galleryStore';
+import { printStore } from '../systems/printStore';
+import { dailyKey, dailyStore } from '../systems/dailyStore';
+import { todayKey } from '../core/daily';
+import { formatTime } from '../core/progress';
 import { catBreed, catSkin, keyBindings, language, padBindings } from '../systems/settings';
 import { breedName, t } from '../core/i18n';
 import { applyDocumentLanguage } from '../systems/documentLanguage';
@@ -45,13 +49,13 @@ export class MenuScene extends Phaser.Scene {
     this.leaving = false;
     audio.playMusic('menu');
     this.add
-      .text(width / 2, height * 0.16, 'gattoMiao', { ...TEXT, fontSize: '72px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 10 })
+      .text(width / 2, height * 0.12, 'gattoMiao', { ...TEXT, fontSize: '72px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 10 })
       .setOrigin(0.5);
     const breed = catBreed.get();
     const skin = catSkin();
     ensureCatTextures(this, skin);
     const cat = this.add
-      .image(width / 2, height * 0.38, catTextureKey(skin, 'idle'))
+      .image(width * 0.15, height * 0.5, catTextureKey(skin, 'idle'))
       .setOrigin(0.5, CAT_ORIGIN_Y)
       .setScale(CAT_DISPLAY_SCALE * 2.6 * breed.size);
     // Hop in place every so often: jump pose going up, fall pose coming down, idle in between.
@@ -74,18 +78,20 @@ export class MenuScene extends Phaser.Scene {
     const done = Object.keys(progressStore.get().levels).filter((k) => (LEVELS as readonly string[]).includes(k)).length;
     this.items = [
       { label: t('menu.newGame'), run: () => this.startGame() },
+      { label: this.dailyLabel(), run: () => this.startDaily() },
       { label: t('menu.levels', { done, total: LEVELS.length }), run: () => this.go('Map') },
       { label: t('menu.cat', { breed: breedName(breed) }), run: () => this.go('CatSelect') },
       { label: t('menu.controls'), run: () => this.go('Options') },
       { label: t('menu.language'), run: () => this.toggleLanguage() },
       { label: t('menu.settings'), run: () => this.go('Settings') },
       { label: t('menu.stats'), run: () => this.go('Stats') },
+      { label: t('menu.album', { n: printStore.count() }), run: () => this.go('Album') },
       { label: t('menu.gallery', { n: galleryStore.list().length }), run: () => this.go('Gallery') },
       { label: t('menu.editor'), run: () => openEditor() },
     ];
     this.itemTexts = this.items.map((_, i) =>
       this.add
-        .text(width / 2, height * 0.42 + i * 25, '', { ...TEXT, fontSize: '20px' })
+        .text(width / 2, height * 0.245 + i * 24, '', { ...TEXT, fontSize: '20px' })
         .setOrigin(0.5)
         .setInteractive({ useHandCursor: true })
         .on('pointerover', () => this.select(i))
@@ -118,6 +124,8 @@ export class MenuScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-O', () => this.go('Options'));
     this.input.keyboard?.on('keydown-L', () => this.go('LevelSelect'));
     this.input.keyboard?.on('keydown-P', () => this.go('Map'));
+    this.input.keyboard?.on('keydown-D', () => this.startDaily());
+    this.input.keyboard?.on('keydown-B', () => this.go('Album'));
     this.input.keyboard?.on('keydown-G', () => this.go('CatSelect'));
     this.input.keyboard?.on('keydown-E', () => !this.leaving && openEditor());
     this.input.keyboard?.on('keydown-T', () => this.go('Stats'));
@@ -154,7 +162,24 @@ export class MenuScene extends Phaser.Scene {
     );
   }
 
-  private go(scene: 'LevelSelect' | 'Map' | 'Options' | 'CatSelect' | 'Stats' | 'Settings' | 'Gallery'): void {
+  private dailyLabel(): string {
+    const best = dailyStore.best(todayKey());
+    return best === null ? t('menu.daily') : t('menu.dailyBest', { time: formatTime(best) });
+  }
+
+  /** Today's generated challenge (core/daily.ts): a fresh run on it. */
+  private startDaily(): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    audio.unlock();
+    audio.play('select');
+    const key = dailyKey(todayKey());
+    this.registry.set('run', newRun(key));
+    this.cameras.main.fadeOut(250);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('Game', { levelKey: key }));
+  }
+
+  private go(scene: 'LevelSelect' | 'Map' | 'Options' | 'CatSelect' | 'Stats' | 'Settings' | 'Gallery' | 'Album'): void {
     if (this.leaving) return;
     this.leaving = true;
     audio.unlock();

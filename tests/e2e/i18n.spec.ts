@@ -22,7 +22,7 @@ test('an English browser gets English; the menu switches language and remembers 
   await press(page, 'Escape');
   await page.waitForFunction(() => (window as any).__game.scene.isActive('Menu'));
 
-  await press(page, 'ArrowDown', 4); // → Language: English
+  await press(page, 'ArrowDown', 5); // → Language: English
   await press(page, 'Enter');
   await page.waitForFunction(() => (window as any).__game.scene.getScene('Menu').items?.[0]?.label === 'Nuova partita');
   expect(await page.evaluate(() => localStorage.getItem('gattoMiao.lang'))).toBe('it');

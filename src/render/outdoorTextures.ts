@@ -36,6 +36,7 @@ import {
   drawLever,
   drawMud,
   drawMushroom,
+  drawPawPrint,
   drawPlate,
   drawRaft,
   drawStone,
@@ -194,6 +195,7 @@ export const OUT = {
   bell: 'bell',
   stone: 'stone',
   plate: 'plate',
+  paw: 'paw',
 } as const;
 
 export const gullKey = (frame: number) => `gull-${frame}`;
@@ -321,6 +323,7 @@ export function generateOutdoorTextures(scene: Phaser.Scene): void {
   add(OUT.bell, 24, 28, drawBell);
   add(OUT.stone, 12, 10, drawStone);
   add(OUT.plate, TILE_W, TILE_H, drawPlate);
+  add(OUT.paw, 20, 16, drawPawPrint);
   add(OUT.brambles, TILE_W, TILE_H + HAZARD_PAD, (c) => drawBrambles(c));
   add(OUT.thistles, TILE_W, TILE_H + HAZARD_PAD, (c) => drawThistles(c));
   add(OUT.mud, TILE_W, TILE_H + HAZARD_PAD, (c) => drawMud(c));

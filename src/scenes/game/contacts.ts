@@ -1,4 +1,6 @@
-import { KILL_Z, STEP } from '../../config';
+import { KILL_Z, LEVELS, STEP } from '../../config';
+import { PRINTS_PER_LEVEL } from '../../core/prints';
+import { printStore } from '../../systems/printStore';
 import { TIDE_DANGER, TIDE_FLOODS } from '../../core/mechanics';
 import { intersects } from '../../core/aabb';
 import { entityDepth } from '../../core/depth';
@@ -54,7 +56,16 @@ export function touchContacts(s: GameScene, bossHurt: boolean): void {
       }
     }
 
-    if (s.bell && !s.bell.collected && intersects(catBox, s.bell.hitbox)) {
+    for (const pr of s.prints) {
+    if (pr.collected || !intersects(catBox, pr.hitbox)) continue;
+    pr.collect();
+    printStore.add(s.levelKey, pr.index);
+    audio.play('checkpoint');
+    sparkle(s, pr.sprite.x, pr.sprite.y, pr.sprite.depth + 1, 0xffcf4a, 12, 30);
+    s.toast(t('game.paw', { n: printStore.count(), total: LEVELS.length * PRINTS_PER_LEVEL }));
+  }
+
+  if (s.bell && !s.bell.collected && intersects(catBox, s.bell.hitbox)) {
       s.bell.collect();
       audio.play('bell');
       sparkle(s, s.bell.sprite.x, s.bell.sprite.y, s.bell.sprite.depth + 1, 0xffd24a, 16, 40);
