@@ -309,7 +309,7 @@ export function generateOutdoorTextures(scene: Phaser.Scene): void {
   }
 
   for (const type of ENEMY_TYPES)
-    for (let f = 0; f < ENEMY_FRAMES[type]; f++) {
+    for (let f = 0; f < ENEMY_FRAMES[type] + (type === 'riccio' ? 1 : 0); f++) {
       const sprite = penSprite(ENEMY_W, ENEMY_H, ENEMY_RES, (p) => drawEnemy(p, type, f), 4, 32);
       add(enemyKey(type, f), sprite.width, sprite.height, (c) => c.drawImage(sprite, 0, 0));
     }

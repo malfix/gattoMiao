@@ -238,7 +238,7 @@ export class GameScene extends Phaser.Scene {
     // Platforms move first so riders are carried by this step's displacement.
     for (const p of this.platforms) p.update(STEP);
     const ev = updateCat(cat, input, STEP, this.world!);
-    for (const r of this.roombas) r.update(STEP);
+    for (const r of this.roombas) r.update(STEP, cat.body.x, cat.body.y, cat.body.z);
     const view = this.catView!;
     if (this.mode !== 'play') return;
     this.elapsed += STEP;
@@ -270,6 +270,13 @@ export class GameScene extends Phaser.Scene {
       }
       for (const r of this.roombas)
         if (!r.dead && intersects(hb, r.hitbox)) {
+          if (!r.vulnerable) {
+            if (ev.scratched) {
+              r.deflect();
+              audio.play('tink');
+            }
+            continue;
+          }
           r.kill();
           audio.play('zap');
           this.freeze = HITSTOP_KILL;

@@ -36,7 +36,11 @@ Platform 3D in vista isometrica. Gatto attraversa livelli all'aperto a più alte
 - 0 vite = Game Over → riparte dal livello da cui è iniziata la partita (livello 1 con "Nuova partita").
 
 ## Pericoli
-- **Nemici mobili**: granchio, riccio o rana (`type`), stesso comportamento: pattuglia un percorso (lista waypoint). Contatto = −1 vita. Muore con un graffio. La rana segue il percorso a balzi (solo grafica). Nei file vecchi `"roomba"` vale come granchio.
+- **Nemici mobili**: granchio, riccio o rana (`type`) su un percorso (lista waypoint). Contatto = −1 vita. Muoiono con un graffio. Comportamenti (`core/enemyAI.ts`, funzioni pure):
+  - **granchio**: se il gatto è entro 2,6 caselle sulla sua stessa quota lo nota («!», 0,35 s) e lo insegue a 1,7× la velocità (max 3,4), senza mai lasciare le celle alla quota del percorso né allontanarsi oltre 1,5 caselle dal suo riquadro; perso il gatto (oltre 4 caselle o su un'altra quota) torna al punto da cui era partito.
+  - **riccio**: cammina 2,6 s, trema 0,45 s, si appallottola per 1,6 s. Appallottolato il graffio rimbalza («tink»): va saltato o aspettato.
+  - **rana**: avanza a balzi di 1 casella (0,42 s, alta 0,75: il gatto, alto 0,6, ci passa sotto) con 0,55 s di sosta.
+  Nei file vecchi `"roomba"` vale come granchio.
 - **Trappole statiche**: `spikes` (danno; rovi su terreno erboso, cardi su pietra e sabbia), `water` (danno; disegnata come pozza di fango).
 - **Piattaforme mobili**: si muovono tra waypoint, trasportano il gatto.
 - **Rompibili**: cassette di legno, graffio le rompe; possono contenere pesci o liberare un passaggio.

@@ -17,7 +17,8 @@ export type Sfx =
   | 'zap'
   | 'win'
   | 'select'
-  | 'boing';
+  | 'boing'
+  | 'tink';
 
 const MASTER_VOLUME = 0.25;
 const MUSIC_VOLUME = 0.55;
@@ -264,6 +265,9 @@ class AudioSystem {
       case 'boing':
         this.tone('sine', 140, 520, 0.18, 0.5);
         return this.tone('triangle', 260, 780, 0.22, 0.25, 0.04);
+      case 'tink': // scratch bouncing off spines
+        this.tone('square', 1800, 1500, 0.05, 0.25);
+        return this.tone('sine', 2400, 2200, 0.09, 0.2, 0.03);
     }
   }
 }

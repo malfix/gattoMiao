@@ -964,7 +964,32 @@ function drawFrog(p: Pen, f: number, outline: boolean): void {
   p.line(cx - 5.5, by - 1.4, cx + 5.5, by - 1.4, 0.6, OUTLINE, 0.8);
 }
 
+/** Hedgehog curled into a spiky ball (immune to scratches). */
+function drawHogBall(p: Pen, outline: boolean): void {
+  const cx = 24, cy = 22;
+  p.ellipse(cx, cy + 2, 22, 18, 0x6b4a33);
+  const spines: [number, number, number, number, number, number, number][] = [];
+  for (let row = 0; row < 2; row++)
+    for (let k = 0; k < 22; k++) {
+      const a = (k / 22) * TAU + row * 0.14;
+      const rx = 9.5 - row * 2.5, ry = 8 - row * 2;
+      const bx = cx + Math.cos(a) * rx, by = cy + 2 - Math.sin(a) * ry;
+      const tx = cx + Math.cos(a) * (rx + 6), ty = cy + 2 - Math.sin(a) * (ry + 5.5);
+      if (ty > 31.5) continue;
+      const nx = -Math.sin(a) * 1.7, ny = -Math.cos(a) * 1.7;
+      spines.push([bx - nx, by - ny, tx, ty, bx + nx, by + ny, row ? 0x7a5a3e : 0x4a3222]);
+    }
+  for (const s of spines) p.tri(s[0], s[1], s[2], s[3], s[4], s[5], s[6]);
+  if (outline) return;
+  for (const s of spines) p.line(s[2] + (s[0] - s[2]) * 0.25, s[3] + (s[1] - s[3]) * 0.25, s[2], s[3], 0.6, 0xeadcc0, 0.9);
+  p.circle(cx + 7, cy + 6, 1.4, 0x1d1a18);
+}
+
+/** Frame index of the curled hedgehog (after its walk frames). */
+export const HOG_BALL_FRAME = ENEMY_FRAMES.riccio;
+
 export function drawEnemy(p: Pen, type: EnemyType, frame: number): void {
+  if (type === 'riccio' && frame === HOG_BALL_FRAME) return drawHogBall(p, p.outline);
   const fn = type === 'granchio' ? drawCrab : type === 'riccio' ? drawHog : drawFrog;
   fn(p, frame, p.outline);
 }
