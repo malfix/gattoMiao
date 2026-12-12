@@ -1,6 +1,6 @@
 /** Which drawing of the cat to show, chosen from its physical state. Pure: no Phaser. */
 
-export type PoseName = 'idle' | 'blink' | 'run' | 'jump' | 'fall' | 'dash' | 'scratch' | 'sit' | 'sleep';
+export type PoseName = 'idle' | 'blink' | 'run' | 'jump' | 'fall' | 'dash' | 'scratch' | 'sit' | 'sleep' | 'climb';
 
 /** Frames per pose; every frame is a separate generated texture. */
 export const POSE_FRAMES: Record<PoseName, number> = {
@@ -13,6 +13,7 @@ export const POSE_FRAMES: Record<PoseName, number> = {
   scratch: 1,
   sit: 2,
   sleep: 2,
+  climb: 1,
 };
 
 export interface PoseInput {

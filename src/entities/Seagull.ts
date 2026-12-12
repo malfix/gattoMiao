@@ -22,6 +22,8 @@ export class Seagull {
   private readonly target: Phaser.GameObjects.Image;
   private stoneViews: StoneView[] = [];
   private time = 0;
+  /** Night variant: the dive target and stone marks draw above the darkness. */
+  private markDepth: number | null = null;
 
   constructor(
     private scene: Phaser.Scene,
@@ -36,6 +38,11 @@ export class Seagull {
     this.sprite = scene.add.image(0, 0, ...tex(scene, gullKey(0))).setOrigin(0.5, GULL_ORIGIN_Y).setScale(SCALE);
   }
 
+  /** Keeps the warning marks visible above the night darkness. */
+  markOverNight(): void {
+    this.markDepth = 1.7e7;
+  }
+
   get vulnerable(): boolean {
     return bossVulnerable(this.boss);
   }
@@ -45,7 +52,7 @@ export class Seagull {
   }
 
   /** Steps the boss; returns whether the cat got hurt (by the dive or a stone) and if the dive slammed. */
-  update(dt: number, cat: { x: number; y: number; z: number }, sense: BossSense): { hurt: boolean; slammed: boolean } {
+  update(dt: number, cat: { x: number; y: number; z: number }, sense: BossSense): { hurt: boolean; slammed: boolean; aimed: boolean } {
     this.time += dt;
     const b = this.boss;
     const ev = stepBoss(b, dt, sense);
@@ -59,7 +66,7 @@ export class Seagull {
         this.scene.tweens.add({ targets: chip, x: p.x + Math.cos(a) * 14, y: p.y + Math.sin(a) * 7 - 6, alpha: 0, duration: 280, onComplete: () => chip.destroy() });
       }
     }
-    return { hurt, slammed: ev.slammed };
+    return { hurt, slammed: ev.slammed, aimed: ev.aimed };
   }
 
   /** A scratch: true if it landed (the seagull was dazed). */
@@ -98,7 +105,7 @@ export class Seagull {
     this.target.setVisible(aiming);
     if (aiming) {
       const tp = worldToScreen(Math.floor(b.tx), Math.floor(b.ty), b.floorZ);
-      this.target.setPosition(tp.x, tp.y).setAlpha(b.phase === 'dive' ? 0.6 : 0.3 + 0.2 * Math.sin(this.time * 18)).setDepth(entityDepth(b.tx, b.ty, b.floorZ, 0.5, 0.5));
+      this.target.setPosition(tp.x, tp.y).setAlpha(b.phase === 'dive' ? 0.6 : 0.3 + 0.2 * Math.sin(this.time * 18)).setDepth(this.markDepth ?? entityDepth(b.tx, b.ty, b.floorZ, 0.5, 0.5));
     }
     // Stones: falling sprite + a shrinking mark where it will land.
     while (this.stoneViews.length < b.stones.length)
@@ -116,7 +123,7 @@ export class Seagull {
       const gp = worldToScreen(st.x, st.y, st.groundZ);
       v.img.setPosition(sp.x, sp.y).setDepth(1.45e7).setAngle(this.time * 300);
       const k = 1 - st.t / 0.9;
-      v.mark.setPosition(gp.x, gp.y).setScale(0.6 + k * 0.5).setAlpha(0.25 + k * 0.4).setDepth(entityDepth(st.x, st.y, st.groundZ, 0, 1));
+      v.mark.setPosition(gp.x, gp.y).setScale(0.6 + k * 0.5).setAlpha(0.25 + k * 0.4).setDepth(this.markDepth ?? entityDepth(st.x, st.y, st.groundZ, 0, 1));
     });
   }
 }

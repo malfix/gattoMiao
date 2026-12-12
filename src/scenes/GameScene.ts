@@ -54,6 +54,7 @@ import { buildEntities } from './game/build';
 import { catFeedback } from './game/feedback';
 import { scratchHits } from './game/combat';
 import { touchContacts } from './game/contacts';
+import { checkTips } from './game/tips';
 import { NightMask } from '../render/night';
 import type { LevelData } from '../level/schema';
 import { galleryIdOf, galleryStore } from '../systems/galleryStore';
@@ -231,7 +232,15 @@ export class GameScene extends Phaser.Scene {
 
     this.setupCamera(level);
     applyMood(this, level.mood);
-    if (this.variant === 'notte') this.night = new NightMask(this);
+    if (this.variant === 'notte') {
+      const night = new NightMask(this, level.width, level.depth);
+      this.night = night;
+      // What matters stays findable in the dark: fish, the bell and the cat bed glow.
+      for (const f of this.fish) night.glow(f.sprite, 0x9fe8ff, () => !f.collected);
+      if (this.bell) night.glow(this.bell.sprite, 0xffd24a, () => !this.bell!.collected);
+      night.glow(this.exit!.sprite, 0xffe0a0, () => true, 1.6);
+      this.seagull?.markOverNight();
+    }
     iris(this, this.catView.sprite, true);
     this.scene.launch('Hud');
     const title = levelName(this.baseKey, level.name) + (this.variant ? ` — ${t(`variant.${this.variant}`)}` : '');
@@ -283,7 +292,7 @@ export class GameScene extends Phaser.Scene {
     // Blink while invulnerable.
     this.catView!.setAlpha(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0 ? 0.3 : 1);
     this.catView!.sync(this.cat!, this.world!, Math.min(dt, 0.1));
-    this.night?.follow(this.catView!.sprite.x, this.catView!.sprite.y);
+    this.night?.follow(this.catView!.sprite.x, this.catView!.sprite.y, dt);
   }
 
   /**
@@ -329,6 +338,7 @@ export class GameScene extends Phaser.Scene {
       const w = this.world!;
       const r = this.seagull.update(STEP, cat.body, { catX: cat.body.x, catY: cat.body.y, groundAt: (x, y) => w.surfaceBelow(x, y, 99) ?? 0 });
       bossHurt = r.hurt;
+      if (r.aimed) audio.play('screech');
       if (r.slammed) {
         audio.play('break');
         this.shake(220, 0.006);
@@ -352,6 +362,7 @@ export class GameScene extends Phaser.Scene {
     if (isDashing(cat) && this.stepCount % 3 === 0) afterimage(this, view.sprite);
 
     touchContacts(this, bossHurt);
+    if (this.stepCount % 60 === 0) checkTips(this);
   }
 
   /** Cronometro: out of time. The level starts over (lives are kept). */

@@ -67,3 +67,21 @@ describe('seagull boss', () => {
     expect(run(b, 0.1).landed.some((s) => s.x === 1)).toBe(true);
   });
 });
+
+describe('seagull last phase', () => {
+  it('with one hp left it dives twice in a row, crying out at each aim', () => {
+    const b = makeBoss(6, 6, 3, 1);
+    b.hp = 1;
+    b.timer = 0.01;
+    let aims = 0;
+    let slams = 0;
+    for (let i = 0; i < 2400 && b.phase !== 'dazed'; i++) {
+      const ev = stepBoss(b, DT, sense);
+      if (ev.aimed) aims++;
+      if (ev.slammed) slams++;
+    }
+    expect(b.phase).toBe('dazed');
+    expect(aims).toBe(2);
+    expect(slams).toBe(2);
+  });
+});

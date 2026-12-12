@@ -20,6 +20,9 @@ const SILHOUETTE_COLOR = 0xffd27f;
 const LAND_SQUASH_TIME = 0.14;
 /** Fall speed (tiles/s) that maps to a full-strength landing. */
 const HARD_LANDING_VZ = 14;
+/** Duration of the climb-onto-a-ledge pose, s, and how far below the ledge the sprite starts, px. */
+const CLIMB_TIME = 0.18;
+const CLIMB_DROP = 14;
 
 /**
  * Renders a Cat: animated sprite for the chosen breed, drop shadow, landing guide while airborne,
@@ -37,6 +40,8 @@ export class CatView {
   private time = 0;
   /** Seconds standing still doing nothing (sit / nap poses). */
   private idleTime = 0;
+  /** Seconds left of the climb-onto-a-ledge animation. */
+  private climbT = 0;
   /** Called on each footfall of the run cycle (footstep sounds). */
   onStep?: () => void;
   private zzz?: Phaser.GameObjects.Text;
@@ -83,6 +88,12 @@ export class CatView {
     this.guideLine.setVisible(false);
     this.silhouette.setVisible(false);
     this.shadow.setVisible(false);
+  }
+
+  /** The cat just pulled itself up onto a ledge: play the climb for a moment. */
+  grab(): void {
+    this.climbT = CLIMB_TIME;
+    this.squash = 0;
   }
 
   /** Floating "z" over a napping cat. */
@@ -134,7 +145,8 @@ export class CatView {
     const still = b.grounded && speed < 0.05 && !isDashing(cat) && cat.scratchTimer <= 0;
     this.idleTime = still ? this.idleTime + dt : 0;
     const prevPose = this.pose;
-    this.pose = choosePose({
+    this.climbT = Math.max(0, this.climbT - dt);
+    this.pose = this.climbT > 0 ? { name: 'climb', frame: 0 } : choosePose({
       idleTime: this.idleTime,
       grounded: b.grounded,
       vz: b.vz,
@@ -156,7 +168,8 @@ export class CatView {
 
     const p = worldToScreen(b.x, b.y, b.z);
     const depth = entityDepth(b.x, b.y, b.z, b.r);
-    this.sprite.setTexture(key).setFlipX(dir.flip).setPosition(p.x, p.y + 2).setDepth(depth).setAlpha(this.alpha);
+    const climbDrop = (this.climbT / CLIMB_TIME) * CLIMB_DROP;
+    this.sprite.setTexture(key).setFlipX(dir.flip).setPosition(p.x, p.y + 2 + climbDrop).setDepth(depth).setAlpha(this.alpha);
 
     // Stretch when rising fast, squash when falling, squash hard on landing.
     let sx = 1;

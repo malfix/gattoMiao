@@ -91,6 +91,9 @@ function poseParams(pose: PoseName, frame: number): PoseParams {
     case 'sit':
       // Haunches down, hind paws under the body, front legs straight, head up; the tail swishes.
       return { ...REST, feet: [f(-1, 0), f(-1, 0), f(5, 0), f(5, 0)], bodyDy: 2.5, stretch: -4, tailAngle: frame ? -0.5 : -0.75, tailCurl: frame ? 1.6 : 1.9, headDy: -1.2 };
+    case 'climb':
+      // Pulling up onto a ledge: front paws up and forward on the edge, hind legs pushing below.
+      return { ...REST, feet: [f(5, -9), f(4, -8), f(-2, 1), f(-1, 1)], bodyDy: -3, stretch: 1, tailAngle: 1.3, tailCurl: 0.4, headDy: -2.5, earsBack: true };
     case 'sleep':
       // Loaf: legs tucked away, head down, eyes shut; slow breathing.
       return { ...REST, feet: [f(1, -3), f(1, -3), f(-1, -3), f(-1, -3)], bodyDy: frame ? 3.6 : 4, stretch: -2, tailAngle: -1, tailCurl: 2.2, headDy: 3.5, eyesClosed: true, earsBack: true };

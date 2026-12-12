@@ -25,7 +25,8 @@ export type Sfx =
   | 'lever'
   | 'gust'
   | 'bell'
-  | 'grab';
+  | 'grab'
+  | 'screech';
 
 const MASTER_VOLUME = 0.25;
 const MUSIC_VOLUME = 0.55;
@@ -327,6 +328,9 @@ class AudioSystem {
       case 'grab': // pulling up onto a ledge
         this.noise(0.06, 0.25, 1500);
         return this.tone('triangle', 330, 520, 0.08, 0.25);
+      case 'screech': // the seagull aims: a falling cry
+        this.tone('sawtooth', 1400, 900, 0.18, 0.18);
+        return this.tone('sawtooth', 1250, 700, 0.22, 0.16, 0.16);
       case 'gust':
         return this.noise(0.9, 0.18, 500);
       case 'tink': // scratch bouncing off spines

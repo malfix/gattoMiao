@@ -41,6 +41,10 @@ export interface Boss {
   stoneTimer: number;
   /** Arena floor height (z when standing). */
   floorZ: number;
+  /** Dives still to chain without circling (last phase: two dives in a row). */
+  chain: number;
+  /** Phase after the next rise: back to circling, or straight into another aim. */
+  afterRise: 'circle' | 'aim';
 }
 
 export const BOSS_HP = 3;
@@ -51,6 +55,8 @@ export const STONE_RADIUS = 0.45;
 export const AIM_TIME = 0.8;
 export const DIVE_TIME = 0.5;
 export const RISE_TIME = 0.7;
+/** Aim time of a chained dive (shorter: it is already angry). */
+export const CHAIN_AIM_TIME = 0.55;
 /** Hit radius of the boss body (touching it hurts, except while dazed). */
 export const BOSS_RADIUS = 0.45;
 
@@ -79,6 +85,8 @@ export function makeBoss(cx: number, cy: number, radius: number, floorZ: number)
     stones: [],
     stoneTimer: stoneEvery(BOSS_HP),
     floorZ,
+    chain: 0,
+    afterRise: 'circle',
   };
 }
 
@@ -94,12 +102,14 @@ export interface BossEvents {
   landed: Stone[];
   /** The dive hit the ground this step. */
   slammed: boolean;
+  /** It started aiming this step (the moment for a warning cry). */
+  aimed: boolean;
 }
 
 const ease = (t: number) => t * t * (3 - 2 * t);
 
 export function stepBoss(b: Boss, dt: number, s: BossSense): BossEvents {
-  const ev: BossEvents = { landed: [], slammed: false };
+  const ev: BossEvents = { landed: [], slammed: false, aimed: false };
   // Stones in flight.
   for (const st of b.stones) st.t -= dt;
   ev.landed = b.stones.filter((st) => st.t <= 0);
@@ -118,8 +128,9 @@ export function stepBoss(b: Boss, dt: number, s: BossSense): BossEvents {
       }
       b.timer -= dt;
       if (b.timer <= 0) {
-        b.phase = 'aim';
-        b.timer = AIM_TIME;
+        startAim(b, ev);
+        // Last phase: a second dive follows the first one.
+        b.chain = b.hp === 1 ? 1 : 0;
       }
       break;
     }
@@ -144,10 +155,16 @@ export function stepBoss(b: Boss, dt: number, s: BossSense): BossEvents {
       const ground = s.groundAt(b.tx, b.ty);
       b.z = b.sz + (ground - b.sz) * k;
       if (b.timer <= 0) {
-        b.phase = 'dazed';
-        b.timer = dazedTime(b.hp);
         b.z = ground;
         ev.slammed = true;
+        if (b.chain > 0) {
+          // Straight back up for the next dive: no daze in between.
+          b.chain--;
+          startRise(b, 'aim');
+        } else {
+          b.phase = 'dazed';
+          b.timer = dazedTime(b.hp);
+        }
       }
       break;
     }
@@ -165,9 +182,12 @@ export function stepBoss(b: Boss, dt: number, s: BossSense): BossEvents {
       b.y = b.sy + (ey - b.sy) * k;
       b.z = b.sz + (b.floorZ + FLY_HEIGHT - b.sz) * k;
       if (b.timer <= 0) {
-        b.phase = 'circle';
-        b.timer = circleTime(b.hp);
-        b.stoneTimer = stoneEvery(b.hp);
+        if (b.afterRise === 'aim') startAim(b, ev, CHAIN_AIM_TIME);
+        else {
+          b.phase = 'circle';
+          b.timer = circleTime(b.hp);
+          b.stoneTimer = stoneEvery(b.hp);
+        }
       }
       break;
     }
@@ -179,7 +199,14 @@ export function stepBoss(b: Boss, dt: number, s: BossSense): BossEvents {
   return ev;
 }
 
-function startRise(b: Boss): void {
+function startAim(b: Boss, ev: BossEvents, time = AIM_TIME): void {
+  b.phase = 'aim';
+  b.timer = time;
+  ev.aimed = true;
+}
+
+function startRise(b: Boss, then: 'circle' | 'aim' = 'circle'): void {
+  b.afterRise = then;
   b.phase = 'rise';
   b.timer = RISE_TIME;
   b.sx = b.x;
