@@ -47,6 +47,7 @@ export interface Level {
   platforms: PlatformDef[];
   cushions: CellPoint[];
   bell: EntityPoint | null;
+  boss: { x: number; y: number; radius: number } | null;
   crumbles: CrumbleDef[];
   switches: SwitchDef[];
   winds: WindDef[];
@@ -257,6 +258,16 @@ export function parseLevel(raw: unknown): Level {
     }
   }
 
+  let boss: Level['boss'] = null;
+  if (raw.boss !== undefined) {
+    const p = cell(raw.boss, 'boss', { solid: true });
+    if (p && isObj(raw.boss)) {
+      const r = raw.boss.radius ?? 3;
+      if (!isNum(r) || r <= 0) fail('boss.radius: must be a number > 0');
+      boss = { ...p, radius: isNum(r) && r > 0 ? r : 3 };
+    }
+  }
+
   const crumbles: CrumbleDef[] = list('crumbles').flatMap((v, i) => {
     const p = cell(v, `crumbles[${i}]`);
     if (!p || !isObj(v)) return [];
@@ -336,7 +347,7 @@ export function parseLevel(raw: unknown): Level {
   if (exit.requires > total) fail(`exit.requires: needs ${exit.requires} fish but the level only has ${total}`);
 
   if (problems.length) throw new LevelError(name, problems);
-  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, bell, crumbles, switches, winds, hints, par, mood };
+  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, bell, boss, crumbles, switches, winds, hints, par, mood };
 }
 
 export type { LevelData };

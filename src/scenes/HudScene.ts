@@ -26,6 +26,7 @@ export class HudScene extends Phaser.Scene {
   private timeText!: Phaser.GameObjects.Text;
   private fishIcon!: Phaser.GameObjects.Image;
   private bellIcon!: Phaser.GameObjects.Image;
+  private bossText!: Phaser.GameObjects.Text;
   private toastText!: Phaser.GameObjects.Text;
   private hintText!: Phaser.GameObjects.Text;
   private titleText!: Phaser.GameObjects.Text;
@@ -62,6 +63,7 @@ export class HudScene extends Phaser.Scene {
 
     const { width, height } = VIEW;
     this.timeText = this.add.text(width - 16, 14, '', FONT).setOrigin(1, 0);
+    this.bossText = this.add.text(width / 2, 14, '', { ...FONT, color: '#ff9f8a' }).setOrigin(0.5, 0).setVisible(false);
     this.toastText = this.add.text(width / 2, height - 60, '', { ...FONT, fontSize: px(22) }).setOrigin(0.5).setAlpha(0);
     this.hintText = this.add
       .text(width / 2, height - 100, '', { ...FONT, fontSize: px(18), color: '#bfe6ff', align: 'center', wordWrap: { width: width - 80 } })
@@ -187,6 +189,9 @@ export class HudScene extends Phaser.Scene {
     this.fishText.setText(`${s.fish} / ${s.required}`);
     this.timeText.setText(formatTime(game.elapsed));
     this.fishText.setColor(isExitOpen(s) ? '#9ff59f' : '#fff4dc');
+    const sg = game.seagull;
+    this.bossText.setVisible(!!sg && !sg.defeated);
+    if (sg) this.bossText.setText(`${t('game.boss')} ${'♥'.repeat(sg.boss.hp)}${'♡'.repeat(3 - sg.boss.hp)}`);
     const bell = !!game.bell?.collected;
     if (bell && !this.bellIcon.visible) {
       this.bellIcon.setVisible(true).setScale(2);

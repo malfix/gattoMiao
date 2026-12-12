@@ -34,6 +34,15 @@ async function clearLevel(page: Page, shot: string): Promise<void> {
     await teleport(page, f.x, f.y, f.z);
     await sim(page, 0.08);
   }
+  // Boss level: beat the seagull (its fight has its own test, boss.spec.ts).
+  await page.evaluate(() => {
+    const s = (window as any).__gatto.scene;
+    if (!s.seagull) return;
+    s.seagull.boss.phase = 'down';
+    s.seagull.boss.hp = 0;
+    s.state.bossAlive = false;
+    s.exit.open();
+  });
   const st = await page.evaluate(() => (window as any).__gatto.scene.state);
   expect(st.fish).toBeGreaterThanOrEqual(st.required);
   const e = await page.evaluate(() => {

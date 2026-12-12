@@ -67,4 +67,4 @@ export const START_LIVES = 7;
 /** Seconds of invulnerability after a respawn. */
 export const INVULN_TIME = 1.5;
 /** Level keys in play order (public/levels/<key>.json). */
-export const LEVELS = ['level1', 'level2', 'level3', 'level4', 'level5', 'level6', 'level7', 'level8'] as const;
+export const LEVELS = ['level1', 'level2', 'level3', 'level4', 'level5', 'level6', 'level7', 'level8', 'level9'] as const;

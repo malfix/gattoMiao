@@ -189,6 +189,7 @@ const BIG_JUMP_EXTRA = 0.3; // double jump / dash set-up
 const BOUNCE_TIME = 1.3; // cushion bounce + double jump
 const SCRATCH_TIME = 0.35; // open a crate
 const LEVER_TIME = 2; // detour to a lever and back, on average
+const BOSS_TIME = 20; // a good boss fight: three dive-and-scratch rounds
 
 /** Seconds to make one move; platform-only surfaces add the average wait for the ride. */
 function moveCost(level: Level, from: number, m: Move): number {
@@ -261,7 +262,7 @@ export function routeEstimate(level: Level): number {
     for (let i = 1; i <= fish.length; i++) if (!(taken & (1 << i))) go(i, taken | (1 << i), count + 1, t + cost(at, i));
   };
   go(0, 1, 0, 0);
-  return best + level.switches.length * LEVER_TIME;
+  return best + level.switches.length * LEVER_TIME + (level.boss ? BOSS_TIME : 0);
 }
 
 /** True if some reachable surface is on cell (x, y). */

@@ -23,15 +23,24 @@ export interface LevelState {
   checkpoint: Vec3;
   checkpointId: number;
   complete: boolean;
+  /** A boss still stands between the cat and the exit. */
+  bossAlive: boolean;
 }
 
 export const newRun = (startLevel: string = LEVELS[0]): RunState => ({ lives: START_LIVES, totalFish: 0, startLevel });
 
-export function newLevelState(required: number, spawn: Vec3): LevelState {
-  return { fish: 0, required, checkpoint: { ...spawn }, checkpointId: -1, complete: false };
+export function newLevelState(required: number, spawn: Vec3, boss = false): LevelState {
+  return { fish: 0, required, checkpoint: { ...spawn }, checkpointId: -1, complete: false, bossAlive: boss };
 }
 
-export const isExitOpen = (s: LevelState) => s.fish >= s.required;
+export const isExitOpen = (s: LevelState) => s.fish >= s.required && !s.bossAlive;
+
+/** The boss is beaten. Returns true if that just opened the exit. */
+export function defeatBoss(s: LevelState): boolean {
+  const was = isExitOpen(s);
+  s.bossAlive = false;
+  return !was && isExitOpen(s);
+}
 
 /** Adds a fish. Returns true if this fish just opened the exit. */
 export function collectFish(s: LevelState): boolean {

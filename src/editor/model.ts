@@ -11,7 +11,13 @@ export const PLAYTEST_KEY = 'gattoMiao.customLevel';
 /** Level key the game uses for a play-tested level. */
 export const CUSTOM_LEVEL = 'custom';
 
-export type Level = Required<Omit<LevelData, 'tiles' | 'par' | 'bell' | 'mood'>> & { tiles: (Material | null)[][]; par?: number; bell?: EntityPoint; mood?: Mood };
+export type Level = Required<Omit<LevelData, 'tiles' | 'par' | 'bell' | 'mood' | 'boss'>> & {
+  tiles: (Material | null)[][];
+  par?: number;
+  bell?: EntityPoint;
+  mood?: Mood;
+  boss?: CellPoint & { radius?: number };
+};
 
 export function newLevel(w = 12, d = 10): Level {
   const heights = Array.from({ length: d }, (_, y) => Array.from({ length: w }, (_, x) => (x === 0 || y === 0 || x === w - 1 || y === d - 1 ? 0 : 1)));
@@ -61,6 +67,7 @@ export function normalize(raw: LevelData): Level {
     ...(raw.par !== undefined ? { par: raw.par } : {}),
     ...(raw.bell ? { bell: { ...raw.bell } } : {}),
     ...(raw.mood ? { mood: raw.mood } : {}),
+    ...(raw.boss ? { boss: { ...raw.boss } } : {}),
   };
 }
 
@@ -75,6 +82,7 @@ export function toJSON(l: Level): LevelData {
   out.exit = l.exit;
   for (const k of ['fish', 'checkpoints', 'breakables', 'hazards', 'enemies', 'platforms', 'cushions'] as const) if (l[k].length) out[k] = l[k];
   if (l.bell) out.bell = l.bell;
+  if (l.boss) out.boss = l.boss;
   for (const k of ['crumbles', 'switches', 'winds', 'hints'] as const) if (l[k].length) out[k] = l[k];
   return out as unknown as LevelData;
 }
@@ -96,6 +104,7 @@ export function resize(l: Level, w: number, d: number): void {
   if (!ok(l.spawn)) l.spawn = { x: 0, y: 0 };
   if (!ok(l.exit)) l.exit = { ...l.exit, x: w - 1, y: d - 1 };
   if (l.bell && !ok(l.bell)) delete l.bell;
+  if (l.boss && !ok(l.boss)) delete l.boss;
   l.fish = l.fish.filter(ok);
   l.checkpoints = l.checkpoints.filter(ok);
   l.breakables = l.breakables.filter(ok);
@@ -164,6 +173,13 @@ export function setSpawn(l: Level, x: number, y: number): void {
 export function setExit(l: Level, x: number, y: number): void {
   if (inside(l, x, y)) l.exit = { ...l.exit, x, y };
 }
+/** Places the seagull boss's arena centre here, or removes the boss if it is already here. */
+export function toggleBoss(l: Level, x: number, y: number): void {
+  if (!inside(l, x, y) || l.heights[y]![x] === 0) return;
+  if (l.boss && at(l.boss, x, y)) delete l.boss;
+  else l.boss = { x, y, radius: l.boss?.radius ?? 3 };
+}
+
 /** Moves the level's single bell here, or removes it if it is already here. `z` for void cells. */
 export function toggleBell(l: Level, x: number, y: number, z?: number): void {
   if (!inside(l, x, y)) return;
@@ -221,6 +237,7 @@ export function pathCrosses(path: readonly (readonly [number, number])[], x: num
 export function eraseAt(l: Level, x: number, y: number): void {
   const not = (p: CellPoint) => !at(p, x, y);
   if (l.bell && !not(l.bell)) delete l.bell;
+  if (l.boss && !not(l.boss)) delete l.boss;
   l.fish = l.fish.filter(not);
   l.checkpoints = l.checkpoints.filter(not);
   l.breakables = l.breakables.filter(not);

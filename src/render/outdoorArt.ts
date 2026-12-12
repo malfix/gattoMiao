@@ -1484,6 +1484,13 @@ export function drawBell(c: Ctx): void {
   ell(c, 9, 11, 1.6, 3.4, 'rgba(255,255,255,.65)', -0.3);
 }
 
+/** A stone dropped by the seagull, 12 × 10. */
+export function drawStone(c: Ctx): void {
+  ell(c, 6, 5.5, 5, 4, '#5e5a54');
+  ell(c, 5.5, 5, 4.4, 3.4, '#8e8a80');
+  ell(c, 4.2, 3.8, 1.6, 1, 'rgba(255,255,255,.45)');
+}
+
 /** A small leaf blown by the wind, 10 × 6. */
 export function drawLeaf(c: Ctx): void {
   ell(c, 5, 3, 4.6, 2.4, '#8cbf4a', 0.3);

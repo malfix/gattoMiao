@@ -141,3 +141,62 @@ export function drawEnemy(p: Pen, type: EnemyType, frame: number): void {
   fn(p, frame, p.outline);
 }
 
+
+// ---------------------------------------------------------------- seagull boss (pen, 64 × 48, feet at y 44)
+export const GULL_W = 64;
+export const GULL_H = 48;
+export const GULL_FEET_Y = 44;
+/** Frames: 0 wings up, 1 wings down, 2 standing dazed, 3 diving (wings swept back). */
+export const GULL_FRAMES = 4;
+
+export function drawSeagull(p: Pen, frame: number): void {
+  const W = 0xf4f4f0, G = 0x9aa4ae, D = 0x4a525a, Y = 0xf2b632, O = 0xe07a2a;
+  const outline = p.outline;
+  const cx = 32;
+  if (frame === 2) {
+    // Standing, dazed: body upright on orange legs, wings folded.
+    p.line(cx - 4, 36, cx - 5, 44, 2, O);
+    p.line(cx + 4, 36, cx + 5, 44, 2, O);
+    p.ellipse(cx - 6, 44, 6, 2, O);
+    p.ellipse(cx + 6, 44, 6, 2, O);
+    p.ellipse(cx, 29, 20, 18, W);
+    p.ellipse(cx - 5, 29, 10, 15, G);
+    p.ellipse(cx + 5, 29, 10, 15, G);
+    p.tri(cx - 8, 36, cx - 14, 41, cx - 4, 38, D);
+    p.circle(cx, 15, 7.5, W);
+    p.tri(cx + 4, 15, cx + 15, 17, cx + 4, 19, Y);
+    if (outline) return;
+    p.circle(cx + 7.5, 17.4, 1, 0xd8342a);
+    // Spiral eyes and stars: dazed.
+    for (const s of [-1, 1]) {
+      p.circle(cx + s * 3, 13.5, 1.8, 0x1d1a18);
+      p.circle(cx + s * 3, 13.5, 0.9, 0xffffff);
+    }
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2;
+      p.circle(cx + Math.cos(a) * 9, 5 + Math.sin(a) * 2.5, 1.6, 0xffd24a);
+    }
+    return;
+  }
+  const up = frame === 0;
+  const dive = frame === 3;
+  // Wings.
+  for (const s of [-1, 1]) {
+    if (dive) {
+      p.tri(cx + s * 3, 24, cx + s * 10, 18, cx + s * 2, 34, G);
+      continue;
+    }
+    const tipY = up ? 4 : 34;
+    const midY = up ? 14 : 28;
+    p.tri(cx + s * 4, 22, cx + s * 18, midY, cx + s * 6, 28, G);
+    p.tri(cx + s * 16, midY - 1, cx + s * 30, tipY, cx + s * 18, midY + 4, G);
+    if (!outline) p.tri(cx + s * 25, tipY + (up ? 1 : -1), cx + s * 30, tipY, cx + s * 27, tipY + (up ? 5 : -5), D);
+  }
+  p.ellipse(cx, 25, dive ? 12 : 16, dive ? 22 : 12, W);
+  p.tri(cx - 4, dive ? 34 : 28, cx + 4, dive ? 34 : 28, cx, dive ? 40 : 33, W);
+  p.circle(cx, dive ? 33 : 18, 6.5, W);
+  p.tri(cx - 2, dive ? 37 : 20, cx + 2, dive ? 37 : 20, cx, dive ? 45 : 27, Y);
+  if (outline) return;
+  for (const s of [-1, 1]) p.circle(cx + s * 2.6, dive ? 32 : 17, 1.1, 0x1d1a18);
+  p.ellipse(cx, 27, 8, 4, 0xe6e8ea, 0.8);
+}

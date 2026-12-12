@@ -163,6 +163,8 @@ const IT = {
   'game.hurt': 'Miao!',
   'game.lever': 'Clac! Qualcosa si è mosso…',
   'game.bell': 'Din don! Un campanellino segreto!',
+  'game.bossDown': 'Il gabbiano se ne va!',
+  'game.boss': 'Gabbiano',
   'game.bellSaved': '🔔 Campanellino conservato!  {n} / {total}',
   'game.complete': 'Livello completato!  {stars}',
   'game.par': ' (obiettivo {time})',
@@ -331,6 +333,8 @@ const EN: Record<MsgKey, string> = {
   'game.hurt': 'Meow!',
   'game.lever': 'Clack! Something moved…',
   'game.bell': 'Ding dong! A secret bell!',
+  'game.bossDown': 'The seagull flies off!',
+  'game.boss': 'Seagull',
   'game.bellSaved': '🔔 Bell kept!  {n} / {total}',
   'game.complete': 'Level complete!  {stars}',
   'game.par': ' (target {time})',
@@ -389,6 +393,7 @@ export const LEVELS_EN: Record<string, { name: string; hints: string[] }> = {
   level5: { name: 'The old planks', hints: ["The old planks creak: don't stop!", 'They give way half a second after you step on them, then come back'] },
   level6: { name: 'The mill', hints: ['{scratch}: scratch the lever!', 'Levers raise bridges and lower palisades'] },
   level7: { name: 'The windy pass', hints: ['The wind blows in gusts: the leaves warn you', 'Cross in the lull, or brace against the wind'] },
+  level9: { name: 'The lighthouse', hints: ['The seagull drops stones: keep moving!', 'After a dive it is dazed: scratch it!'] },
   level8: { name: 'The frozen pond', hints: ['Ice is slippery: brake early!', 'In the mud you are slow: the crab is not'] },
 };
 

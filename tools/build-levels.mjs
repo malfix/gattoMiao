@@ -399,4 +399,41 @@ const cellsLine = (x0, y0, x1, y1) => planks(x0, y0, x1, y1, 0).map(({ x, y }) =
     hints: ['Sul ghiaccio si scivola: frena in anticipo!', 'Nel fango sei lento: il granchio no'],
   });
 }
+// ---------------- Level 9: Il faro (the seagull boss)
+// A round arena: the seagull circles dropping stones on you, then dives at a marked spot and stays
+// dazed for a moment: scratch it then. Three hits and the path to the lighthouse terrace opens.
+{
+  const heights = parse([
+    '......2222......',
+    '......2222......',
+    '....11111111....',
+    '...1111111111...',
+    '..113111111311..',
+    '..112111111211..',
+    '..111111111111..',
+    '..111111111111..',
+    '..111111111111..',
+    '..111211112111..',
+    '...1111111111...',
+    '....11111111....',
+    '.......11.......',
+    '.......11.......',
+    '......1111......',
+    '......1111......',
+  ]);
+  save(9, {
+    name: 'Il faro',
+    mood: 'tramonto',
+    par: 60,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => (y <= 1 ? 'lastre' : h >= 3 ? 'roccia' : h === 2 ? 'ciottoli' : y >= 12 ? 'assi' : shore(heights, x, y) ? 'sabbia' : 'prato')),
+    bell: { x: 4, y: 4 }, // secret
+    spawn: { x: 7, y: 14 },
+    exit: { x: 7, y: 0, requires: 3 },
+    boss: { x: 7, y: 7, radius: 3.5 },
+    fish: [{ x: 3, y: 7 }, { x: 12, y: 7 }, { x: 11, y: 4 }, { x: 7, y: 9 }, { x: 8, y: 3 }],
+    checkpoints: [{ x: 7, y: 11 }],
+    hints: ['Il gabbiano lancia sassi: non stare fermo!', 'Quando si tuffa resta stordito: graffialo!'],
+  });
+}
 console.log('levels written');

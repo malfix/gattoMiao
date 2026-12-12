@@ -11,6 +11,7 @@ import { bodyBox } from '../core/physics';
 import {
   activateCheckpoint,
   collectFish,
+  defeatBoss,
   isExitOpen,
   loseLife,
   newLevelState,
@@ -25,6 +26,8 @@ import { installDebug } from '../debug';
 import { Breakable } from '../entities/Breakable';
 import { CatView } from '../entities/CatView';
 import { Bell } from '../entities/Bell';
+import { Seagull } from '../entities/Seagull';
+import { box } from '../core/aabb';
 import { Crumble } from '../entities/Crumble';
 import { GhostView } from '../entities/GhostView';
 import { GhostRecorder } from '../core/ghost';
@@ -98,6 +101,7 @@ export class GameScene extends Phaser.Scene {
   levers: Lever[] = [];
   winds: Wind[] = [];
   bell?: Bell;
+  seagull?: Seagull;
   ghost?: GhostView;
   private recorder = new GhostRecorder();
   private cushionBoxes: Box3[] = [];
@@ -140,6 +144,7 @@ export class GameScene extends Phaser.Scene {
     this.levers = [];
     this.winds = [];
     this.bell = undefined;
+    this.seagull = undefined;
     this.ghost = undefined;
     this.recorder = new GhostRecorder();
     this.cushionBoxes = [];
@@ -203,7 +208,8 @@ export class GameScene extends Phaser.Scene {
     this.world = new CollisionWorld(level.heights);
 
     const spawn = this.cellTop(level.spawn);
-    this.state = newLevelState(level.exit.requires, spawn);
+    this.state = newLevelState(level.exit.requires, spawn, !!level.boss);
+    if (level.boss) this.seagull = new Seagull(this, level.boss.x + 0.5, level.boss.y + 0.5, level.boss.radius, heightAt(level, level.boss.x, level.boss.y));
 
     for (const f of level.fish) {
       const c = this.cellTop(f);
@@ -287,6 +293,7 @@ export class GameScene extends Phaser.Scene {
     if (this.mode === 'play') this.updateLookAhead(Math.min(dt, 0.1));
     for (const p of this.platforms) p.render();
     for (const c of this.crumbles) c.render();
+    this.seagull?.render();
     if (this.mode === 'play') this.ghost?.update(this.elapsed);
     if (this.mode === 'exiting') return; // the exit tween owns the sprite now
     // Blink while invulnerable.
@@ -333,6 +340,16 @@ export class GameScene extends Phaser.Scene {
       if (e === 'fell') audio.play('crack');
     }
     for (const r of this.roombas) r.update(STEP, cat.body.x, cat.body.y, cat.body.z);
+    let bossHurt = false;
+    if (this.seagull && this.mode === 'play') {
+      const w = this.world!;
+      const r = this.seagull.update(STEP, cat.body, { catX: cat.body.x, catY: cat.body.y, groundAt: (x, y) => w.surfaceBelow(x, y, 99) ?? 0 });
+      bossHurt = r.hurt;
+      if (r.slammed) {
+        audio.play('break');
+        this.shake(220, 0.006);
+      }
+    }
     const view = this.catView!;
     if (this.mode !== 'play') return;
     this.elapsed += STEP;
@@ -363,6 +380,23 @@ export class GameScene extends Phaser.Scene {
     // Scratch vs crates, enemies and levers.
     const hb = scratchHitbox(cat);
     if (hb) {
+      const sg = this.seagull;
+      if (sg && ev.scratched && sg.vulnerable) {
+        const bz = sg.boss;
+        if (intersects(hb, box(bz.x - 0.5, bz.y - 0.5, bz.z, bz.x + 0.5, bz.y + 0.5, bz.z + 0.9)) && sg.hit()) {
+          audio.play('zap');
+          this.freeze = HITSTOP_KILL * 2;
+          this.shake(160, 0.007);
+          if (sg.defeated) {
+            audio.play('win');
+            this.toast(t('game.bossDown'), 'title');
+            if (defeatBoss(state)) {
+              audio.play('open');
+              this.exit!.open();
+            }
+          }
+        }
+      }
       for (const lv of this.levers)
         if (!lv.pulled && intersects(hb, lv.hitbox) && lv.pull()) {
           audio.play('lever');
@@ -441,7 +475,7 @@ export class GameScene extends Phaser.Scene {
       }
     }
 
-    if (this.roombas.some((r) => !r.dead && intersects(catBox, r.hitbox))) this.hurt();
+    if (bossHurt || this.roombas.some((r) => !r.dead && intersects(catBox, r.hitbox))) this.hurt();
     else if (this.hazards.some((h) => intersects(catBox, h.hitbox))) this.hurt();
 
     if (cat.body.z < KILL_Z) this.hurt(true);

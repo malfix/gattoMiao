@@ -93,6 +93,8 @@ export interface LevelData {
   platforms?: PlatformDef[];
   /** Bouncy cushions on top of a cell: landing on one throws the cat up (higher with jump held). */
   cushions?: CellPoint[];
+  /** Seagull boss circling over the arena centred on this cell (radius in tiles, default 3). The exit opens only once it is beaten. */
+  boss?: CellPoint & { radius?: number };
   /** Secret golden bell (one per level, optional): collected bells unlock extra cat breeds. */
   bell?: EntityPoint;
   crumbles?: CrumbleDef[];

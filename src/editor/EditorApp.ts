@@ -25,6 +25,7 @@ import {
   setSpawn,
   toggle,
   toggleBell,
+  toggleBoss,
   toggleLeverCell,
   toJSON,
   width,
@@ -38,6 +39,7 @@ type Tool =
   | 'spawn'
   | 'exit'
   | 'bell'
+  | 'boss'
   | CellKind
   | 'enemy'
   | 'platform'
@@ -53,6 +55,7 @@ const IT = {
   spawn: 'Partenza',
   exit: 'Cuccia',
   bell: 'Campanellino',
+  boss: 'Gabbiano (boss)',
   fish: 'Pesce',
   checkpoint: 'Checkpoint',
   crate: 'Cassetta',
@@ -123,6 +126,7 @@ const EN: typeof IT = {
   spawn: 'Start',
   exit: 'Cat bed',
   bell: 'Bell',
+  boss: 'Seagull (boss)',
   fish: 'Fish',
   checkpoint: 'Checkpoint',
   crate: 'Crate',
@@ -223,6 +227,7 @@ const TOOLS: { id: Tool; icon: string; key?: string }[] = [
   { id: 'exit', icon: ICONS.exit!, key: 'x' },
   { id: 'fish', icon: ICONS.fish!, key: 'f' },
   { id: 'bell', icon: '🔔', key: 'b' },
+  { id: 'boss', icon: '🐦' },
   { id: 'crate', icon: ICONS.crate! },
   { id: 'crateFish', icon: '📦🐟' },
   { id: 'checkpoint', icon: ICONS.checkpoint!, key: 'c' },
@@ -732,6 +737,8 @@ export class EditorApp {
         return this.edit(() => setExit(l, x, y));
       case 'bell':
         return this.edit(() => toggleBell(l, x, y, this.zVoid));
+      case 'boss':
+        return this.edit(() => toggleBoss(l, x, y));
       case 'enemy':
       case 'platform':
         if (alt) return this.finishPath();
@@ -949,6 +956,16 @@ export class EditorApp {
     for (const e of l.enemies) {
       drawPath(e.path, ENEMY_COLOR[e.type]);
       icon(ICONS[e.type]!, e.path[0]![0], e.path[0]![1]);
+    }
+    if (l.boss) {
+      const r = l.boss.radius ?? 3;
+      g.strokeStyle = 'rgba(255,90,74,.8)';
+      g.setLineDash([5, 4]);
+      g.beginPath();
+      g.arc((l.boss.x + 0.5) * C, (l.boss.y + 0.5) * C, r * C, 0, Math.PI * 2);
+      g.stroke();
+      g.setLineDash([]);
+      icon('🐦', l.boss.x, l.boss.y);
     }
     if (l.bell) {
       icon('🔔', l.bell.x, l.bell.y);

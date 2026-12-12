@@ -1,0 +1,88 @@
+{
+  "name": "Il faro",
+  "mood": "tramonto",
+  "par": 60,
+  "heights": [
+    [0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0],
+    [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+    [0, 0, 1, 1, 3, 1, 1, 1, 1, 1, 1, 3, 1, 1, 0, 0],
+    [0, 0, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2, 1, 1, 0, 0],
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+    [0, 0, 1, 1, 1, 2, 1, 1, 1, 1, 2, 1, 1, 1, 0, 0],
+    [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+    [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0]
+  ],
+  "tiles": [
+    ["lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre"],
+    ["lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre"],
+    ["prato", "prato", "prato", "prato", "sabbia", "sabbia", "prato", "prato", "prato", "prato", "sabbia", "sabbia", "prato", "prato", "prato", "prato"],
+    ["prato", "prato", "prato", "sabbia", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "sabbia", "prato", "prato", "prato"],
+    ["prato", "prato", "sabbia", "prato", "roccia", "prato", "prato", "prato", "prato", "prato", "prato", "roccia", "prato", "sabbia", "prato", "prato"],
+    ["prato", "prato", "sabbia", "prato", "ciottoli", "prato", "prato", "prato", "prato", "prato", "prato", "ciottoli", "prato", "sabbia", "prato", "prato"],
+    ["prato", "prato", "sabbia", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "sabbia", "prato", "prato"],
+    ["prato", "prato", "sabbia", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "sabbia", "prato", "prato"],
+    ["prato", "prato", "sabbia", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "sabbia", "prato", "prato"],
+    ["prato", "prato", "sabbia", "prato", "prato", "ciottoli", "prato", "prato", "prato", "prato", "ciottoli", "prato", "prato", "sabbia", "prato", "prato"],
+    ["prato", "prato", "prato", "sabbia", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "prato", "sabbia", "prato", "prato", "prato"],
+    ["prato", "prato", "prato", "prato", "sabbia", "sabbia", "sabbia", "prato", "prato", "sabbia", "sabbia", "sabbia", "prato", "prato", "prato", "prato"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"]
+  ],
+  "bell": {
+    "x": 4,
+    "y": 4
+  },
+  "spawn": {
+    "x": 7,
+    "y": 14
+  },
+  "exit": {
+    "x": 7,
+    "y": 0,
+    "requires": 3
+  },
+  "boss": {
+    "x": 7,
+    "y": 7,
+    "radius": 3.5
+  },
+  "fish": [
+    {
+      "x": 3,
+      "y": 7
+    },
+    {
+      "x": 12,
+      "y": 7
+    },
+    {
+      "x": 11,
+      "y": 4
+    },
+    {
+      "x": 7,
+      "y": 9
+    },
+    {
+      "x": 8,
+      "y": 3
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 7,
+      "y": 11
+    }
+  ],
+  "hints": ["Il gabbiano lancia sassi: non stare fermo!", "Quando si tuffa resta stordito: graffialo!"]
+}

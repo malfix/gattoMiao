@@ -14,6 +14,7 @@ import {
   drawBrambles,
   drawBell,
   drawCrate,
+  drawStone,
   drawCrumble,
   drawGate,
   drawLeaf,
@@ -37,7 +38,7 @@ import {
   type Edge,
   type Wet,
 } from './outdoorArt';
-import { drawEnemy, ENEMY_FEET_Y, ENEMY_FRAMES, ENEMY_H, ENEMY_W } from './enemyArt';
+import { drawEnemy, drawSeagull, ENEMY_FEET_Y, ENEMY_FRAMES, ENEMY_H, ENEMY_W, GULL_FEET_Y, GULL_FRAMES, GULL_H, GULL_W } from './enemyArt';
 
 /**
  * Outdoor textures live as frames of a few large canvas "atlas" pages rather than one texture
@@ -188,7 +189,11 @@ export const OUT = {
   gate: 'gate',
   leaf: 'leaf',
   bell: 'bell',
+  stone: 'stone',
 } as const;
+
+export const gullKey = (frame: number) => `gull-${frame}`;
+export const GULL_ORIGIN_Y = GULL_FEET_Y / GULL_H;
 
 /** Enemy sprites are drawn at 2× and shown at half scale. */
 export const ENEMY_RES = 2;
@@ -310,6 +315,7 @@ export function generateOutdoorTextures(scene: Phaser.Scene): void {
   });
   add(OUT.leaf, 10, 6, drawLeaf);
   add(OUT.bell, 24, 28, drawBell);
+  add(OUT.stone, 12, 10, drawStone);
   add(OUT.brambles, TILE_W, TILE_H + HAZARD_PAD, (c) => drawBrambles(c));
   add(OUT.thistles, TILE_W, TILE_H + HAZARD_PAD, (c) => drawThistles(c));
   add(OUT.mud, TILE_W, TILE_H + HAZARD_PAD, (c) => drawMud(c));
@@ -330,6 +336,11 @@ export function generateOutdoorTextures(scene: Phaser.Scene): void {
       const sprite = penSprite(ENEMY_W, ENEMY_H, ENEMY_RES, (p) => drawEnemy(p, type, f), 4, 32);
       add(enemyKey(type, f), sprite.width, sprite.height, (c) => c.drawImage(sprite, 0, 0));
     }
+
+  for (let f = 0; f < GULL_FRAMES; f++) {
+    const sprite = penSprite(GULL_W, GULL_H, ENEMY_RES, (p) => drawSeagull(p, f), 6, 44);
+    add(gullKey(f), sprite.width, sprite.height, (c) => c.drawImage(sprite, 0, 0));
+  }
 
   DECO_KINDS.forEach((kind, k) => {
     for (let v = 0; v < DECO_VARIANTS; v++) add(decoKey(kind, v), DECO_W, DECO_H, (c) => drawDeco(c, kind, 31 + v * 10 + k));
