@@ -1,3 +1,4 @@
+// Profiles a running preview build (npm run build && npx vite preview). Usage: node tools/profile.mjs [gpu]
 import { chromium } from 'playwright';
 const gpu = process.argv[2] === 'gpu';
 const b = await chromium.launch(gpu ? { args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] } : {});
