@@ -46,13 +46,25 @@ export interface Cat {
   scratchCooldown: number;
   /** Increments every swing, so targets can be hit once per swing. */
   scratchId: number;
+  /** Height of the last surface stood on: ledge grabs reach at most LEDGE_MAX_RISE above it. */
+  lastGroundZ: number;
 }
 
 export interface CatEvents {
   jumped: 0 | 1 | 2;
   dashed: boolean;
   scratched: boolean;
+  /** Pulled itself up onto a ledge this step. */
+  grabbed: boolean;
 }
+
+/**
+ * Ledge grab: hitting a wall in the air with the feet at most LEDGE_REACH below its top, the cat
+ * pulls itself up. Small enough that a single jump still cannot climb +2 (apex 1.6), and never
+ * more than LEDGE_MAX_RISE above the last ground (so +3 walls and palisades stay out of reach).
+ */
+export const LEDGE_REACH = 0.3;
+export const LEDGE_MAX_RISE = 2;
 
 export function makeCat(x: number, y: number, z: number): Cat {
   return {
@@ -71,6 +83,7 @@ export function makeCat(x: number, y: number, z: number): Cat {
     scratchTimer: 0,
     scratchCooldown: 0,
     scratchId: 0,
+    lastGroundZ: z,
   };
 }
 
@@ -221,9 +234,16 @@ export function updateCat(cat: Cat, input: CatInput, dt: number, world: Collisio
   // (unless a wall stopped that axis).
   b.vx += env.pushX;
   b.vy += env.pushY;
+  const wantX = b.vx;
+  const wantY = b.vy;
   moveBody(b, dt, world);
   if (b.vx !== 0) b.vx -= env.pushX;
   if (b.vy !== 0) b.vy -= env.pushY;
+  let grabbed = false;
+  if (!b.grounded && !isDashing(cat)) {
+    if (wantX !== 0 && b.vx === 0) grabbed = tryLedge(cat, world, Math.sign(wantX), 0);
+    if (!grabbed && wantY !== 0 && b.vy === 0) grabbed = tryLedge(cat, world, 0, Math.sign(wantY));
+  }
 
   // --- timers
   cat.jumpBuffer = Math.max(0, cat.jumpBuffer - dt);
@@ -242,6 +262,7 @@ export function updateCat(cat: Cat, input: CatInput, dt: number, world: Collisio
   cat.scratchTimer = Math.max(0, cat.scratchTimer - dt);
   cat.scratchCooldown = Math.max(0, cat.scratchCooldown - dt);
   if (b.grounded) {
+    cat.lastGroundZ = b.z;
     cat.airDashUsed = false;
     cat.jumps = 0;
     cat.coyote = CAT.coyoteTime * timing;
@@ -250,5 +271,50 @@ export function updateCat(cat: Cat, input: CatInput, dt: number, world: Collisio
     // Walked off a ledge and coyote expired: only the air jump is left.
     if (cat.jumps === 0 && cat.coyote === 0) cat.jumps = 1;
   }
-  return { jumped, dashed, scratched };
+  return { jumped, dashed, scratched, grabbed };
+}
+
+/** Pulls the cat up onto the terrain column it just bumped into along (sx, sy), if within reach. */
+function tryLedge(cat: Cat, world: CollisionWorld, sx: number, sy: number): boolean {
+  const b = cat.body;
+  const cx = Math.floor(b.x + sx * (b.r + 0.05));
+  const cy = Math.floor(b.y + sy * (b.r + 0.05));
+  const top = world.heightAt(cx, cy);
+  if (top <= b.z || top - b.z > LEDGE_REACH || top - cat.lastGroundZ > LEDGE_MAX_RISE + 1e-6) return false;
+  // Just inside the ledge, with room to stand.
+  const nx = sx ? (sx > 0 ? cx + b.r + 0.02 : cx + 1 - b.r - 0.02) : b.x;
+  const ny = sy ? (sy > 0 ? cy + b.r + 0.02 : cy + 1 - b.r - 0.02) : b.y;
+  const room = box(nx - b.r, ny - b.r, top + 1e-3, nx + b.r, ny + b.r, top + b.h);
+  if (world.query(room).length) return false;
+  b.x = nx;
+  b.y = ny;
+  b.z = top;
+  b.vz = 0;
+  b.grounded = true;
+  b.ground = null;
+  return true;
+}
+
+/** Height the double jump adds from rest: v² / 2g. */
+const DOUBLE_JUMP_RISE = (CAT.doubleJumpVelocity * CAT.doubleJumpVelocity) / (2 * GRAVITY);
+
+/**
+ * The ledge in front of an airborne cat (first column, within 1.5 tiles along its facing, whose top
+ * is above its feet) and whether it can still get up there: rise left in this jump, plus the
+ * double jump if unused, plus the ledge grab. Null when nothing is ahead or the cat is grounded.
+ */
+export function ledgeAhead(cat: Cat, world: CollisionWorld): { cx: number; cy: number; top: number; reachable: boolean } | null {
+  const b = cat.body;
+  if (b.grounded) return null;
+  for (const d of [0.5, 1, 1.5]) {
+    const cx = Math.floor(b.x + cat.facingX * d);
+    const cy = Math.floor(b.y + cat.facingY * d);
+    if (cx === Math.floor(b.x) && cy === Math.floor(b.y)) continue;
+    const top = world.heightAt(cx, cy);
+    if (top <= b.z) continue;
+    const rise = Math.max(0, b.vz) ** 2 / (2 * GRAVITY) + (cat.jumps < 2 ? DOUBLE_JUMP_RISE : 0);
+    const grab = top - cat.lastGroundZ <= LEDGE_MAX_RISE + 1e-6 ? LEDGE_REACH : 0;
+    return { cx, cy, top, reachable: top <= b.z + rise + grab };
+  }
+  return null;
 }

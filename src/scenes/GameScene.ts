@@ -72,6 +72,8 @@ const CAMERA_PADDING = 96;
 /** Deep water, behind the repeating water background (visible only during camera shake). */
 const WATER_COLOR = '#22657e';
 const CAMERA_LERP = 0.12;
+/** Camera aims this far below the cat (px), so more of what is above shows. */
+const CAMERA_OFFSET_Y = 20;
 const LOCKED_HINT_COOLDOWN = 2;
 /** Hit-stop after scratching an enemy, seconds: the world freezes briefly to sell the impact. */
 const HITSTOP_KILL = 0.07;
@@ -249,7 +251,22 @@ export class GameScene extends Phaser.Scene {
     this.render(dt);
   }
 
+  /** Camera look-ahead: leads the cat in the direction it runs, smoothly. */
+  private lookAhead = { x: 0, y: 0 };
+  private updateLookAhead(dt: number): void {
+    const b = this.cat!.body;
+    const LEAD = 0.28; // seconds of travel shown ahead
+    const MAX = 90;
+    const tx = Phaser.Math.Clamp((b.vx - b.vy) * 32 * LEAD, -MAX, MAX);
+    const ty = Phaser.Math.Clamp((b.vx + b.vy) * 16 * LEAD, -MAX * 0.6, MAX * 0.6);
+    const k = 1 - Math.exp(-dt * 3);
+    this.lookAhead.x += (tx - this.lookAhead.x) * k;
+    this.lookAhead.y += (ty - this.lookAhead.y) * k;
+    this.cameras.main.setFollowOffset(-this.lookAhead.x, CAMERA_OFFSET_Y - this.lookAhead.y);
+  }
+
   private render(dt: number): void {
+    if (this.mode === 'play') this.updateLookAhead(Math.min(dt, 0.1));
     for (const p of this.platforms) p.render();
     for (const c of this.crumbles) c.render();
     if (this.mode === 'play') this.ghost?.update(this.elapsed);
@@ -314,6 +331,10 @@ export class GameScene extends Phaser.Scene {
       statsStore.add('jumps');
     }
     if (ev.dashed) audio.play('dash');
+    if (ev.grabbed) {
+      audio.play('grab');
+      dust(this, cat.body.x, cat.body.y, cat.body.z, entityDepth(cat.body.x, cat.body.y, cat.body.z, cat.body.r, 6), 0.3);
+    }
     const b = cat.body;
     const fxDepth = entityDepth(b.x, b.y, b.z, b.r, 6);
     if (ev.jumped === 1) dust(this, b.x, b.y, b.z, fxDepth, 0.35);
@@ -528,7 +549,7 @@ export class GameScene extends Phaser.Scene {
     cam.setBounds(x, y, w, h);
     cam.setBackgroundColor(WATER_COLOR);
     this.terrain?.addWaterBackground(x, y, w, h);
-    cam.startFollow(this.catView!.sprite, true, CAMERA_LERP, CAMERA_LERP, 0, 20);
+    cam.startFollow(this.catView!.sprite, true, CAMERA_LERP, CAMERA_LERP, 0, CAMERA_OFFSET_Y);
   }
 
   private showError(message: string): void {

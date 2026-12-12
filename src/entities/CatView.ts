@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { Breed } from '../core/breeds';
-import { isDashing, type Cat } from '../core/cat';
+import { isDashing, ledgeAhead, type Cat } from '../core/cat';
 import { choosePose, viewFor, type Pose } from '../core/catPose';
 import { entityDepth } from '../core/depth';
 import { worldToScreen } from '../core/iso';
@@ -31,6 +31,8 @@ export class CatView {
   private readonly guideTile: Phaser.GameObjects.Image;
   private readonly guideLine: Phaser.GameObjects.Graphics;
   private readonly silhouette: Phaser.GameObjects.Image;
+  /** Outline on the ledge ahead while airborne: green = still reachable, red = too high. */
+  private readonly ledgeMark: Phaser.GameObjects.Image;
   private readonly baseScale: number;
   private time = 0;
   /** Seconds standing still doing nothing (sit / nap poses). */
@@ -57,6 +59,7 @@ export class CatView {
     this.shadow = scene.add.image(0, 0, TEX.shadow).setAlpha(SHADOW_ALPHA);
     this.guideTile = scene.add.image(0, 0, TEX.guide).setOrigin(0.5, 0).setVisible(false);
     this.guideLine = scene.add.graphics().setVisible(false);
+    this.ledgeMark = scene.add.image(0, 0, TEX.guide).setOrigin(0.5, 0).setVisible(false);
     this.sprite = scene.add.image(0, 0, catTextureKey(breed.id, 'idle')).setOrigin(0.5, CAT_ORIGIN_Y).setScale(this.baseScale);
     this.silhouette = scene.add
       .image(0, 0, catTextureKey(breed.id, 'idle'))
@@ -74,6 +77,7 @@ export class CatView {
   /** Hides the helpers (guide, silhouette, shadow), e.g. while the exit animation plays. */
   hideExtras(): void {
     this.zzz?.setVisible(false);
+    this.ledgeMark.setVisible(false);
     this.guideTile.setVisible(false);
     this.guideLine.setVisible(false);
     this.silhouette.setVisible(false);
@@ -199,6 +203,18 @@ export class CatView {
         g.fillStyle(0xffffff, 0.55);
         for (let y = p.y + 6; y < gp.y - 2; y += 7) g.fillRect(p.x - 1, y, 2, 3.5);
       }
+    }
+
+    // --- ledge ahead: can I still get up there?
+    const ledge = ledgeAhead(cat, world);
+    this.ledgeMark.setVisible(!!ledge);
+    if (ledge) {
+      const tp = worldToScreen(ledge.cx, ledge.cy, ledge.top);
+      this.ledgeMark
+        .setPosition(tp.x, tp.y)
+        .setTintFill(ledge.reachable ? 0x7cff8a : 0xff6a5a)
+        .setAlpha(0.35 + 0.15 * Math.sin(this.time * 12))
+        .setDepth(entityDepth(ledge.cx + 0.5, ledge.cy + 0.5, ledge.top, 0.5, 1));
     }
 
     // --- silhouette when terrain in front covers the cat

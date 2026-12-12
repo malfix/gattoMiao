@@ -24,7 +24,8 @@ export type Sfx =
   | 'crack'
   | 'lever'
   | 'gust'
-  | 'bell';
+  | 'bell'
+  | 'grab';
 
 const MASTER_VOLUME = 0.25;
 const MUSIC_VOLUME = 0.55;
@@ -323,6 +324,9 @@ class AudioSystem {
       case 'bell':
         [1568, 2093, 1568, 2637].forEach((f, i) => this.tone('sine', f, f * 0.995, 0.35, 0.35, i * 0.09));
         return;
+      case 'grab': // pulling up onto a ledge
+        this.noise(0.06, 0.25, 1500);
+        return this.tone('triangle', 330, 520, 0.08, 0.25);
       case 'gust':
         return this.noise(0.9, 0.18, 500);
       case 'tink': // scratch bouncing off spines
