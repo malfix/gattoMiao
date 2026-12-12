@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { LOW_QUALITY } from './quality';
 
 /**
  * HiDPI ("Retina") rendering. The game is designed on a GAME_WIDTH × GAME_HEIGHT grid; on a
@@ -9,7 +10,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../config';
  *
  * Capped at 2: a 3× phone would draw 2.25× more pixels than 2× for a difference hard to see.
  */
-export const DPR = typeof window !== 'undefined' && (window.devicePixelRatio || 1) >= 1.5 && hasHardwareWebGL() ? 2 : 1;
+export const DPR = typeof window !== 'undefined' && !LOW_QUALITY && (window.devicePixelRatio || 1) >= 1.5 && hasHardwareWebGL() ? 2 : 1;
 
 /**
  * The high-res atlas frames rely on the WebGL batcher (see outdoorTextures.addFrame), and 4× the

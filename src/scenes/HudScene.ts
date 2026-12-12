@@ -27,6 +27,8 @@ export class HudScene extends Phaser.Scene {
   private fishIcon!: Phaser.GameObjects.Image;
   private bellIcon!: Phaser.GameObjects.Image;
   private bossText!: Phaser.GameObjects.Text;
+  /** F3: frames per second and objects in the game scene. */
+  private fpsText!: Phaser.GameObjects.Text;
   private toastText!: Phaser.GameObjects.Text;
   private hintText!: Phaser.GameObjects.Text;
   private titleText!: Phaser.GameObjects.Text;
@@ -63,6 +65,8 @@ export class HudScene extends Phaser.Scene {
 
     const { width, height } = VIEW;
     this.timeText = this.add.text(width - 16, 14, '', FONT).setOrigin(1, 0);
+    this.fpsText = this.add.text(width - 16, 40, '', { ...FONT, fontSize: '13px', color: '#9ff59f', strokeThickness: 3 }).setOrigin(1, 0).setVisible(false);
+    this.input.keyboard?.on('keydown-F3', () => this.fpsText.setVisible(!this.fpsText.visible));
     this.bossText = this.add.text(width / 2, 14, '', { ...FONT, color: '#ff9f8a' }).setOrigin(0.5, 0).setVisible(false);
     this.toastText = this.add.text(width / 2, height - 60, '', { ...FONT, fontSize: px(22) }).setOrigin(0.5).setAlpha(0);
     this.hintText = this.add
@@ -192,6 +196,7 @@ export class HudScene extends Phaser.Scene {
       this.timeText.setText(`⏱ ${formatTime(left)}`).setColor(left < 10 ? '#ff8a7a' : '#fff4dc');
     } else this.timeText.setText(formatTime(game.elapsed));
     this.fishText.setColor(isExitOpen(s) ? '#9ff59f' : '#fff4dc');
+    if (this.fpsText.visible) this.fpsText.setText(`${this.game.loop.actualFps.toFixed(0)} fps · ${game.children.length} obj`);
     const sg = game.seagull;
     this.bossText.setVisible(!!sg && !sg.defeated);
     if (sg) this.bossText.setText(`${t('game.boss')} ${'♥'.repeat(sg.boss.hp)}${'♡'.repeat(3 - sg.boss.hp)}`);

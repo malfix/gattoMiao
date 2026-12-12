@@ -1,23 +1,18 @@
 import Phaser from 'phaser';
 import { setupView, VIEW } from '../render/hidpi';
-import { INVULN_TIME, KILL_Z, LEVELS, MAX_STEPS_PER_FRAME, NORMAL_SURFACE, STEP, SURFACES } from '../config';
-import { intersects, type Box3 } from '../core/aabb';
-import { isDashing, makeCat, NO_INPUT, placeCat, scratchHitbox, updateCat, type Cat, type CatEnv } from '../core/cat';
+import { INVULN_TIME, LEVELS, MAX_STEPS_PER_FRAME, NORMAL_SURFACE, STEP, SURFACES } from '../config';
+import type { Box3 } from '../core/aabb';
+import { isDashing, makeCat, NO_INPUT, placeCat, updateCat, type Cat, type CatEnv } from '../core/cat';
 import { windAt } from '../core/mechanics';
 import { cushionBounce } from '../core/cushion';
 import { entityDepth } from '../core/depth';
-import { heightmapScreenBounds, worldToScreen } from '../core/iso';
+import { heightmapScreenBounds } from '../core/iso';
 import { bodyBox } from '../core/physics';
 import {
-  activateCheckpoint,
-  collectFish,
-  defeatBoss,
-  isExitOpen,
   loseLife,
   newLevelState,
   newRun,
   nextLevel,
-  tryExit,
   type LevelState,
   type RunState,
 } from '../core/rules';
@@ -27,7 +22,6 @@ import { Breakable } from '../entities/Breakable';
 import { CatView } from '../entities/CatView';
 import { Bell } from '../entities/Bell';
 import { Seagull } from '../entities/Seagull';
-import { box } from '../core/aabb';
 import { Crumble } from '../entities/Crumble';
 import { GhostView } from '../entities/GhostView';
 import { GhostRecorder } from '../core/ghost';
@@ -44,7 +38,7 @@ import { MovingPlatform } from '../entities/MovingPlatform';
 import { Roomba } from '../entities/Roomba';
 import { fishTotal, heightAt, LevelError, parseLevel, type Level } from '../level/loader';
 import type { CellPoint } from '../level/schema';
-import { afterimage, dust, ring, scratchFx, sparkle } from '../render/effects';
+import { afterimage, ring } from '../render/effects';
 import { TerrainRenderer } from '../render/TerrainRenderer';
 import { audio } from '../systems/AudioSystem';
 import { stepKindFor, type StepKind } from '../core/footsteps';
@@ -56,10 +50,14 @@ import { fillKeyHints } from '../core/keyBindings';
 import { touchInput, touchLabels } from '../systems/touchInput';
 import { CUSTOM_LEVEL, PLAYTEST_KEY } from '../editor/model';
 import { mirrorLevel, splitKey, type VariantId } from '../core/variants';
+import { buildEntities } from './game/build';
+import { catFeedback } from './game/feedback';
+import { scratchHits } from './game/combat';
+import { touchContacts } from './game/contacts';
 import { NightMask } from '../render/night';
 import type { LevelData } from '../level/schema';
 import { galleryIdOf, galleryStore } from '../systems/galleryStore';
-import { levelHints, levelName, t, tn } from '../core/i18n';
+import { levelHints, levelName, t } from '../core/i18n';
 import { bellCount, formatTime, levelStars, starString } from '../core/progress';
 
 interface GameSceneData {
@@ -81,9 +79,6 @@ const WATER_COLOR = '#22657e';
 const CAMERA_LERP = 0.12;
 /** Camera aims this far below the cat (px), so more of what is above shows. */
 const CAMERA_OFFSET_Y = 20;
-const LOCKED_HINT_COOLDOWN = 2;
-/** Hit-stop after scratching an enemy, seconds: the world freezes briefly to sell the impact. */
-const HITSTOP_KILL = 0.07;
 
 export class GameScene extends Phaser.Scene {
   level?: Level;
@@ -107,7 +102,7 @@ export class GameScene extends Phaser.Scene {
   seagull?: Seagull;
   ghost?: GhostView;
   private recorder = new GhostRecorder();
-  private cushionBoxes: Box3[] = [];
+  cushionBoxes: Box3[] = [];
   /** Simulated seconds since the level started (drives wind gusts). */
   clock = 0;
   exit?: Exit;
@@ -116,15 +111,15 @@ export class GameScene extends Phaser.Scene {
   invuln = 0;
   /** Play time in this level, seconds (pause and the exit animation excluded). */
   elapsed = 0;
-  private catView?: CatView;
-  private controls?: InputSystem;
+  catView?: CatView;
+  controls?: InputSystem;
   private accumulator = 0;
-  private stepCount = 0;
-  private lockedHintCooldown = 0;
+  stepCount = 0;
+  lockedHintCooldown = 0;
   /** Debug/tests: simulation advances only through advance(), never with real time. */
   manualClock = false;
   /** Seconds left of hit-stop (simulation frozen, rendering continues). */
-  private freeze = 0;
+  freeze = 0;
   /** Lives lost in this level so far (for the no-hit star). */
   hits = 0;
 
@@ -224,35 +219,7 @@ export class GameScene extends Phaser.Scene {
 
     const spawn = this.cellTop(level.spawn);
     this.state = newLevelState(level.exit.requires, spawn, !!level.boss);
-    if (level.boss) this.seagull = new Seagull(this, level.boss.x + 0.5, level.boss.y + 0.5, level.boss.radius, heightAt(level, level.boss.x, level.boss.y));
-
-    for (const f of level.fish) {
-      const c = this.cellTop(f);
-      this.fish.push(new Fish(this, c.x, c.y, f.z ?? c.z));
-    }
-    for (const d of level.breakables) this.breakables.push(new Breakable(this, this.world, d, heightAt(level, d.x, d.y)));
-    level.checkpoints.forEach((p, i) => {
-      const c = this.cellTop(p);
-      this.checkpoints.push(new Checkpoint(this, i, c.x, c.y, c.z));
-    });
-    for (const h of level.hazards) this.hazards.push(new Hazard(this, h.type, h.x, h.y, heightAt(level, h.x, h.y), level.materials[h.y]![h.x]!));
-    for (const d of level.platforms) this.platforms.push(new MovingPlatform(this, this.world, d));
-    for (const d of level.enemies) this.roombas.push(new Roomba(this, this.world, d));
-    for (const p of level.cushions) {
-      const c = this.cellTop(p);
-      this.cushions.push(new Cushion(this, p.x, p.y, c.z));
-    }
-    this.cushionBoxes = this.cushions.map((c) => c.box);
-    for (const c of level.crumbles) this.crumbles.push(new Crumble(this, this.world, c.x, c.y, c.z ?? heightAt(level, c.x, c.y)));
-    for (const d of level.switches) this.levers.push(new Lever(this, this.world, d, heightAt(level, d.x, d.y)));
-    if (level.bell && !this.variant) {
-      const c = this.cellTop(level.bell);
-      this.bell = new Bell(this, c.x, c.y, level.bell.z ?? c.z);
-    }
-    const world = this.world;
-    for (const w of level.winds) this.winds.push(new Wind(this, w, (x, y) => world.surfaceBelow(x, y, 99) ?? 0));
-    const e = this.cellTop(level.exit);
-    this.exit = new Exit(this, e.x, e.y, e.z, isExitOpen(this.state));
+    buildEntities(this, level);
 
     this.cat = makeCat(spawn.x, spawn.y, spawn.z);
     const best = this.isCustom || !showGhost.get() ? null : ghostStore.get(this.levelKey);
@@ -340,7 +307,6 @@ export class GameScene extends Phaser.Scene {
 
   private fixedUpdate(): void {
     const cat = this.cat!;
-    const state = this.state!;
     this.stepCount++;
     this.invuln = Math.max(0, this.invuln - STEP);
     this.lockedHintCooldown = Math.max(0, this.lockedHintCooldown - STEP);
@@ -380,124 +346,12 @@ export class GameScene extends Phaser.Scene {
       audio.play('boing');
       ring(this, cat.body.x, cat.body.y, cat.body.z, entityDepth(cat.body.x, cat.body.y, cat.body.z, cat.body.r, 6));
     }
-    if (ev.jumped) {
-      audio.play(ev.jumped === 1 ? 'jump' : 'doubleJump');
-      statsStore.add('jumps');
-    }
-    if (ev.dashed) audio.play('dash');
-    if (ev.grabbed) {
-      audio.play('grab');
-      dust(this, cat.body.x, cat.body.y, cat.body.z, entityDepth(cat.body.x, cat.body.y, cat.body.z, cat.body.r, 6), 0.3);
-    }
-    const b = cat.body;
-    const fxDepth = entityDepth(b.x, b.y, b.z, b.r, 6);
-    if (ev.jumped === 1) dust(this, b.x, b.y, b.z, fxDepth, 0.35);
-    if (ev.jumped === 2) ring(this, b.x, b.y, b.z, fxDepth);
-    if (ev.dashed && b.grounded) dust(this, b.x - cat.facingX * 0.3, b.y - cat.facingY * 0.3, b.z, fxDepth, 0.5);
-    if (ev.scratched) audio.play('scratch');
+    catFeedback(this, ev);
 
-    // Scratch vs crates, enemies and levers.
-    const hb = scratchHitbox(cat);
-    if (hb) {
-      const sg = this.seagull;
-      if (sg && ev.scratched && sg.vulnerable) {
-        const bz = sg.boss;
-        if (intersects(hb, box(bz.x - 0.5, bz.y - 0.5, bz.z, bz.x + 0.5, bz.y + 0.5, bz.z + 0.9)) && sg.hit()) {
-          audio.play('zap');
-          this.freeze = HITSTOP_KILL * 2;
-          this.shake(160, 0.007);
-          if (sg.defeated) {
-            audio.play('win');
-            this.toast(t('game.bossDown'), 'title');
-            if (defeatBoss(state)) {
-              audio.play('open');
-              this.exit!.open();
-            }
-          }
-        }
-      }
-      for (const lv of this.levers)
-        if (!lv.pulled && intersects(hb, lv.hitbox) && lv.pull()) {
-          audio.play('lever');
-          this.shake(250, 0.003);
-          this.toast(t('game.lever'));
-        }
-      if (ev.scratched) scratchFx(this, hb, entityDepth(cat.body.x, cat.body.y, cat.body.z, cat.body.r, 8), view.sprite.flipX);
-      for (const br of this.breakables) {
-        if (br.broken || !intersects(hb, br.solid.box)) continue;
-        br.break();
-        audio.play('break');
-        statsStore.add('crates');
-        this.shake(90, 0.003);
-        if (br.def.contains === 'fish') this.fish.push(new Fish(this, br.x, br.y, br.z, true));
-      }
-      for (const r of this.roombas)
-        if (!r.dead && intersects(hb, r.hitbox)) {
-          if (!r.vulnerable) {
-            if (ev.scratched) {
-              r.deflect();
-              audio.play('tink');
-            }
-            continue;
-          }
-          r.kill();
-          audio.play('zap');
-          statsStore.add('enemies');
-          this.freeze = HITSTOP_KILL;
-          this.shake(120, 0.005);
-          const rp = r.sprite.getCenter();
-          sparkle(this, rp.x, rp.y, r.sprite.depth + 1, 0xff8a5a, 12, 34);
-        }
-    }
+    scratchHits(this, ev);
     if (isDashing(cat) && this.stepCount % 3 === 0) afterimage(this, view.sprite);
 
-    const catBox = bodyBox(cat.body);
-
-    for (const f of this.fish) {
-      if (f.collected || !intersects(catBox, f.hitbox)) continue;
-      f.collect();
-      audio.play('pickup');
-      statsStore.add('fish');
-      sparkle(this, f.sprite.x, f.sprite.y, f.sprite.depth + 1, 0x9fe8ff);
-      if (collectFish(state)) {
-        audio.play('open');
-        this.exit!.open();
-        this.toast(t('game.exitOpen'));
-      }
-    }
-
-    if (this.bell && !this.bell.collected && intersects(catBox, this.bell.hitbox)) {
-      this.bell.collect();
-      audio.play('bell');
-      sparkle(this, this.bell.sprite.x, this.bell.sprite.y, this.bell.sprite.depth + 1, 0xffd24a, 16, 40);
-      this.toast(t('game.bell'));
-    }
-
-    for (const cp of this.checkpoints) {
-      if (!intersects(catBox, cp.hitbox)) continue;
-      if (activateCheckpoint(state, cp.id, { x: cp.x, y: cp.y, z: cp.z })) {
-        for (const other of this.checkpoints) if (other !== cp) other.deactivate();
-        cp.activate();
-        audio.play('checkpoint');
-        const cpp = worldToScreen(cp.x, cp.y, cp.z);
-        sparkle(this, cpp.x, cpp.y - 6, fxDepth + 1, 0x9ff59f, 14, 36);
-        this.toast(t('game.checkpoint'));
-      }
-    }
-
-    if (intersects(catBox, this.exit!.hitbox)) {
-      if (tryExit(state, this.run)) this.completeLevel();
-      else if (!state.complete && this.lockedHintCooldown === 0) {
-        const missing = state.required - state.fish;
-        this.toast(tn('game.needFish', missing));
-        this.lockedHintCooldown = LOCKED_HINT_COOLDOWN;
-      }
-    }
-
-    if (bossHurt || this.roombas.some((r) => !r.dead && intersects(catBox, r.hitbox))) this.hurt();
-    else if (this.hazards.some((h) => intersects(catBox, h.hitbox))) this.hurt();
-
-    if (cat.body.z < KILL_Z) this.hurt(true);
+    touchContacts(this, bossHurt);
   }
 
   /** Cronometro: out of time. The level starts over (lives are kept). */
@@ -524,7 +378,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** Camera shake, unless screen effects are turned off in the settings. */
-  private shake(ms: number, intensity: number): void {
+  shake(ms: number, intensity: number): void {
     if (screenEffects.get()) this.cameras.main.shake(ms, intensity);
   }
 
@@ -556,7 +410,7 @@ export class GameScene extends Phaser.Scene {
     this.toast(t('game.hurt'));
   }
 
-  private completeLevel(): void {
+  completeLevel(): void {
     this.mode = 'exiting';
     this.catView!.hideExtras();
     const sprite = this.catView!.sprite;
@@ -605,7 +459,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** Centre of a cell's top surface. */
-  private cellTop(p: CellPoint): { x: number; y: number; z: number } {
+  cellTop(p: CellPoint): { x: number; y: number; z: number } {
     return { x: p.x + 0.5, y: p.y + 0.5, z: heightAt(this.level!, p.x, p.y) };
   }
 

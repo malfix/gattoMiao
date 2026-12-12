@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { t } from '../core/i18n';
 import { setupView, VIEW } from '../render/hidpi';
 import { audio } from '../systems/AudioSystem';
-import { assistMode, bigText, musicVolume, screenEffects, sfxVolume, showGhost } from '../systems/settings';
+import { assistMode, bigText, lowQuality, musicVolume, screenEffects, sfxVolume, showGhost } from '../systems/settings';
 import { addBackButton, MenuNav } from './menuNav';
 import { decodeSave, encodeSave, saveEntries } from '../core/saveCode';
 
@@ -51,6 +51,15 @@ export class SettingsScene extends Phaser.Scene {
       { label: t('settings.screenFx'), help: t('settings.screenFxHelp'), value: () => yesNo(screenEffects.get()), change: flip(screenEffects) },
       { label: t('settings.bigText'), help: t('settings.bigTextHelp'), value: () => yesNo(bigText.get()), change: flip(bigText) },
       { label: t('settings.ghost'), help: t('settings.ghostHelp'), value: () => yesNo(showGhost.get()), change: flip(showGhost) },
+      {
+        label: t('settings.lowQuality'),
+        help: t('settings.lowQualityHelp'),
+        value: () => yesNo(lowQuality.get()),
+        change: () => {
+          lowQuality.set(!lowQuality.get());
+          window.location.reload();
+        },
+      },
       { label: t('settings.export'), help: t('settings.exportHelp'), value: () => '▶', change: (d) => d === 0 && void this.exportSave() },
       { label: t('settings.import'), help: t('settings.importHelp'), value: () => '▶', change: (d) => d === 0 && void this.importSave() },
     ];
@@ -59,7 +68,7 @@ export class SettingsScene extends Phaser.Scene {
       .text(width / 2, height * 0.1, t('settings.title'), { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
       .setOrigin(0.5);
     this.texts = this.items.map((_, i) => {
-      const y = height * 0.21 + i * 36;
+      const y = height * 0.19 + i * 33;
       const row = this.add
         .text(width / 2 - 330, y, '', { ...TEXT, fontSize: '22px' })
         .setInteractive({ useHandCursor: true })
@@ -110,7 +119,7 @@ export class SettingsScene extends Phaser.Scene {
     this.cursor = i;
     const item = this.items[i]!;
     item.change(dir);
-    if (i >= 2 && i < 6) audio.play('select');
+    if (i >= 2 && i < 7) audio.play('select');
     this.refresh();
   }
 

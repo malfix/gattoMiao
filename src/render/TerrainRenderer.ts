@@ -6,6 +6,7 @@ import { heightAt, type Level } from '../level/loader';
 import type { Material } from '../level/schema';
 import { cellHash } from './canvasKit';
 import { DPR } from './hidpi';
+import { LOW_QUALITY } from './quality';
 import { BLOCK_PAD, BLOCK_TEX_H, DECO_ANCHOR, DECO_H, DECO_W, WATER_FRAMES, type DecoKind, type Edge } from './outdoorArt';
 import { aoKey, DECO_VARIANTS, decoKey, EDGES, ensureColumnTexture, flushAtlas, foamKey, rimKey, tex, waterKey, waterRectKey } from './outdoorTextures';
 
@@ -22,7 +23,7 @@ export const WATER_Z = 0.2;
 /** Cells of water drawn as tiles around the map (beyond them, the repeating background). */
 const WATER_MARGIN = 2;
 /** Water animation speed, frames per second. */
-const WATER_FPS = 8;
+const WATER_FPS = LOW_QUALITY ? 4 : 8;
 /** Material variants per block, picked per cell so repeated blocks don't look stamped. */
 const VARIANTS = 3;
 
@@ -79,7 +80,7 @@ export class TerrainRenderer {
           .setDepth(blockDepth(cx, cy, h - 1));
         this.blocks.push(img);
         this.addEdgeOverlays(cx, cy, h);
-        if (!reserved.has(`${cx},${cy}`)) this.addLandDeco(cx, cy, h, material);
+        if (!LOW_QUALITY && !reserved.has(`${cx},${cy}`)) this.addLandDeco(cx, cy, h, material);
       }
     }
     flushAtlas(scene);
@@ -130,7 +131,7 @@ export class TerrainRenderer {
     this.water.push({ img, shallow, foam });
     // Water lilies on open water inside the map.
     const inside = cx >= 0 && cy >= 0 && cx < level.width && cy < level.depth;
-    if (inside && !shallow && !reserved.has(`${cx},${cy}`) && cellHash(cx, cy) % 13 === 0) this.addDeco('ninfee', cx, cy, WATER_Z, depth + 0.2);
+    if (!LOW_QUALITY && inside && !shallow && !reserved.has(`${cx},${cy}`) && cellHash(cx, cy) % 13 === 0) this.addDeco('ninfee', cx, cy, WATER_Z, depth + 0.2);
   }
 
   private addLandDeco(cx: number, cy: number, h: number, m: Material): void {

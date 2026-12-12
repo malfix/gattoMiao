@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { Mood } from '../level/schema';
+import { LOW_QUALITY } from './quality';
 
 const IRIS_COLOR = 0x1d1a24;
 const IRIS_OPEN_RADIUS = 520;
@@ -49,7 +50,7 @@ const MOOD_COLOR: Record<Mood, number> = {
 
 /** Colour wash for a level's light: one screen-sized quad, multiply blend, above the world. */
 export function applyMood(scene: Phaser.Scene, mood: Mood | null): void {
-  if (!mood) return;
+  if (!mood || LOW_QUALITY) return;
   scene.add
     .rectangle(0, 0, 8000, 8000, MOOD_COLOR[mood], 1)
     .setScrollFactor(0)

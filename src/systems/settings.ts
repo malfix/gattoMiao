@@ -154,3 +154,6 @@ export const catName = {
     storage.set(NAME_KEY, name);
   },
 };
+
+/** Low quality (render/quality.ts): applied at startup, so changing it reloads the page. */
+export const lowQuality = flag('gattoMiao.lowQuality', false);
