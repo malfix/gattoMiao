@@ -1,6 +1,6 @@
 /** Which drawing of the cat to show, chosen from its physical state. Pure: no Phaser. */
 
-export type PoseName = 'idle' | 'blink' | 'run' | 'jump' | 'fall' | 'dash' | 'scratch';
+export type PoseName = 'idle' | 'blink' | 'run' | 'jump' | 'fall' | 'dash' | 'scratch' | 'sit' | 'sleep';
 
 /** Frames per pose; every frame is a separate generated texture. */
 export const POSE_FRAMES: Record<PoseName, number> = {
@@ -11,6 +11,8 @@ export const POSE_FRAMES: Record<PoseName, number> = {
   fall: 1,
   dash: 1,
   scratch: 1,
+  sit: 2,
+  sleep: 2,
 };
 
 export interface PoseInput {
@@ -25,6 +27,8 @@ export interface PoseInput {
   runDistance: number;
   /** Seconds since the scene started (drives idle and blinking). */
   time: number;
+  /** Seconds standing still on the ground, doing nothing (0 when omitted). */
+  idleTime?: number;
 }
 
 export interface Pose {
@@ -39,6 +43,12 @@ export const RUN_MIN_SPEED = 0.4;
 /** Rising faster than this shows the jump drawing, otherwise the fall one. */
 const JUMP_MIN_VZ = 1;
 const IDLE_FRAME_TIME = 0.55;
+/** Standing still this long, the cat sits down; then curls up and naps. */
+export const SIT_AFTER = 4;
+export const SLEEP_AFTER = 10;
+/** Sit: tail swish frame time; sleep: breathing frame time. */
+const SIT_FRAME_TIME = 0.8;
+const SLEEP_FRAME_TIME = 1.2;
 const BLINK_PERIOD = 3.3;
 const BLINK_TIME = 0.13;
 
@@ -86,6 +96,12 @@ export function choosePose(s: PoseInput): Pose {
   if (s.dashing) return { name: 'dash', frame: 0 };
   if (!s.grounded) return { name: s.vz > JUMP_MIN_VZ ? 'jump' : 'fall', frame: 0 };
   if (s.speed > RUN_MIN_SPEED) return { name: 'run', frame: Math.floor(s.runDistance / RUN_STRIDE) % POSE_FRAMES.run };
+  const idle = s.idleTime ?? 0;
+  if (idle >= SLEEP_AFTER) return { name: 'sleep', frame: Math.floor(idle / SLEEP_FRAME_TIME) % POSE_FRAMES.sleep };
+  if (idle >= SIT_AFTER) {
+    if (s.time % BLINK_PERIOD < BLINK_TIME) return { name: 'blink', frame: 0 };
+    return { name: 'sit', frame: Math.floor(idle / SIT_FRAME_TIME) % POSE_FRAMES.sit };
+  }
   if (s.time % BLINK_PERIOD < BLINK_TIME) return { name: 'blink', frame: 0 };
   return { name: 'idle', frame: Math.floor(s.time / IDLE_FRAME_TIME) % POSE_FRAMES.idle };
 }

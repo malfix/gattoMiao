@@ -1,4 +1,4 @@
-import type { BreakableDef, CellPoint, EnemyType, EntityPoint, LevelData, Material, PlatformDef, SwitchDef, WindDef } from '../level/schema';
+import type { BreakableDef, CellPoint, EnemyType, EntityPoint, LevelData, Material, Mood, PlatformDef, SwitchDef, WindDef } from '../level/schema';
 
 /**
  * Level editor operations: pure edits of a LevelData (the JSON format of public/levels).
@@ -11,7 +11,7 @@ export const PLAYTEST_KEY = 'gattoMiao.customLevel';
 /** Level key the game uses for a play-tested level. */
 export const CUSTOM_LEVEL = 'custom';
 
-export type Level = Required<Omit<LevelData, 'tiles' | 'par' | 'bell'>> & { tiles: (Material | null)[][]; par?: number; bell?: EntityPoint };
+export type Level = Required<Omit<LevelData, 'tiles' | 'par' | 'bell' | 'mood'>> & { tiles: (Material | null)[][]; par?: number; bell?: EntityPoint; mood?: Mood };
 
 export function newLevel(w = 12, d = 10): Level {
   const heights = Array.from({ length: d }, (_, y) => Array.from({ length: w }, (_, x) => (x === 0 || y === 0 || x === w - 1 || y === d - 1 ? 0 : 1)));
@@ -60,6 +60,7 @@ export function normalize(raw: LevelData): Level {
     hints: [...(raw.hints ?? [])],
     ...(raw.par !== undefined ? { par: raw.par } : {}),
     ...(raw.bell ? { bell: { ...raw.bell } } : {}),
+    ...(raw.mood ? { mood: raw.mood } : {}),
   };
 }
 
@@ -67,6 +68,7 @@ export function normalize(raw: LevelData): Level {
 export function toJSON(l: Level): LevelData {
   const out: Record<string, unknown> = { name: l.name };
   if (l.par !== undefined) out.par = l.par;
+  if (l.mood) out.mood = l.mood;
   out.heights = l.heights;
   if (l.tiles.some((r) => r.some((m) => m !== null))) out.tiles = l.tiles;
   out.spawn = l.spawn;

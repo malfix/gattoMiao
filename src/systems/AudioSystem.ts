@@ -25,6 +25,8 @@ export type Sfx =
   | 'gust'
   | 'bell';
 
+export type StepKind = 'grass' | 'dirt' | 'sand' | 'stone' | 'wood' | 'ice' | 'mud';
+
 const MASTER_VOLUME = 0.25;
 const MUSIC_VOLUME = 0.55;
 /** Music volume while the game is paused. */
@@ -249,6 +251,30 @@ class AudioSystem {
     g.gain.value = vol;
     src.connect(f).connect(g).connect(this.sfxBus);
     src.start();
+  }
+
+  /** A soft footstep on a kind of ground. */
+  footstep(kind: StepKind): void {
+    if (!this.ctx || this.muted) return;
+    const v = 0.35;
+    switch (kind) {
+      case 'grass':
+        return this.noise(0.05, 0.12 * v * 2, 2500);
+      case 'dirt':
+        return this.noise(0.05, 0.18 * v * 2, 900);
+      case 'sand':
+        return this.noise(0.07, 0.14 * v * 2, 1800);
+      case 'stone':
+        this.noise(0.025, 0.2 * v * 2, 3000);
+        return this.tone('triangle', 900, 700, 0.03, 0.08 * v * 2);
+      case 'wood':
+        return this.tone('triangle', 260, 180, 0.06, 0.25 * v * 2);
+      case 'ice':
+        return this.tone('sine', 2200, 1900, 0.04, 0.08 * v * 2);
+      case 'mud':
+        this.tone('sine', 180, 90, 0.09, 0.2 * v * 2);
+        return this.noise(0.06, 0.08 * v * 2, 400);
+    }
   }
 
   play(s: Sfx): void {

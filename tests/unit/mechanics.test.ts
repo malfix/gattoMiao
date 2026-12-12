@@ -189,3 +189,14 @@ describe('assist mode', () => {
     expect(late(true)).toBe(true);
   });
 });
+
+describe('idle poses', () => {
+  it('sits down after a while standing still, then naps', async () => {
+    const { choosePose, SIT_AFTER, SLEEP_AFTER } = await import('../../src/core/catPose');
+    const base = { grounded: true, vz: 0, speed: 0, dashing: false, scratching: false, runDistance: 0, time: 1 };
+    expect(choosePose({ ...base, idleTime: SIT_AFTER - 0.1 }).name).toBe('idle');
+    expect(choosePose({ ...base, idleTime: SIT_AFTER + 0.1 }).name).toBe('sit');
+    expect(choosePose({ ...base, idleTime: SLEEP_AFTER + 0.1 }).name).toBe('sleep');
+    expect(choosePose({ ...base, idleTime: SLEEP_AFTER + 0.1, speed: 2 }).name).toBe('run');
+  });
+});

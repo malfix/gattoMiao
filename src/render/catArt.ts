@@ -87,6 +87,12 @@ function poseParams(pose: PoseName, frame: number): PoseParams {
       return { ...REST, feet: [f(8, -4), f(7, -3), f(-8, -3), f(-7, -2)], bodyDy: -1.5, stretch: 6, tailAngle: 1.3, tailCurl: 0.1, earsBack: true, headDy: 0.5 };
     case 'scratch':
       return { ...REST, feet: [f(0, 0), f(2, 0), f(-1, 0), f(0, 0)], bodyDy: 0.6, tailAngle: 0.2, tailCurl: -1.8, pawUp: true, headDy: 0.6 };
+    case 'sit':
+      // Haunches down, hind paws under the body, front legs straight, head up; the tail swishes.
+      return { ...REST, feet: [f(-1, 0), f(-1, 0), f(5, 0), f(5, 0)], bodyDy: 2.5, stretch: -4, tailAngle: frame ? -0.5 : -0.75, tailCurl: frame ? 1.6 : 1.9, headDy: -1.2 };
+    case 'sleep':
+      // Loaf: legs tucked away, head down, eyes shut; slow breathing.
+      return { ...REST, feet: [f(1, -3), f(1, -3), f(-1, -3), f(-1, -3)], bodyDy: frame ? 3.6 : 4, stretch: -2, tailAngle: -1, tailCurl: 2.2, headDy: 3.5, eyesClosed: true, earsBack: true };
   }
 }
 

@@ -2,7 +2,7 @@ import { LEVELS } from '../config';
 import { getLang } from '../core/i18n';
 import { pulledLevers, reachableFrom, reaches, routeEstimate, suggestedPar } from '../level/graph';
 import { LevelError, parseLevel, type Level as ParsedLevel } from '../level/loader';
-import { ENEMY_TYPES, MATERIALS, type EnemyType, type LevelData, type Material } from '../level/schema';
+import { ENEMY_TYPES, MATERIALS, MOODS, type EnemyType, type LevelData, type Material, type Mood } from '../level/schema';
 import {
   addEnemy,
   addLever,
@@ -69,6 +69,7 @@ const IT = {
   size: 'Dimensioni',
   requires: 'Pesci per la cuccia',
   par: 'Tempo obiettivo (s)',
+  mood: 'Atmosfera',
   hints: 'Suggerimenti (uno per riga)',
   options: 'Opzioni strumento',
   value: 'Valore',
@@ -135,6 +136,7 @@ const EN: typeof IT = {
   size: 'Size',
   requires: 'Fish to open the bed',
   par: 'Target time (s)',
+  mood: 'Mood',
   hints: 'Hints (one per line)',
   options: 'Tool options',
   value: 'Value',
@@ -397,6 +399,9 @@ export class EditorApp {
     req.onchange = () => this.edit(() => (l.exit.requires = Math.max(0, Math.round(Number(req.value)))));
     const par = el('input', { type: 'number', value: String(l.par ?? ''), min: '1' });
     par.onchange = () => this.edit(() => (l.par = Number(par.value) > 0 ? Number(par.value) : undefined));
+    const mood = el('select');
+    for (const m of ['', ...MOODS]) mood.append(el('option', { value: m, textContent: m || '—', selected: (l.mood ?? '') === m }));
+    mood.onchange = () => this.edit(() => (mood.value ? (l.mood = mood.value as Mood) : delete l.mood));
     const hints = el('textarea', { value: l.hints.join('\n') });
     hints.onchange = () => this.edit(() => (l.hints = hints.value.split('\n').map((s) => s.trim()).filter(Boolean)));
 
@@ -415,6 +420,8 @@ export class EditorApp {
       req,
       el('label', { textContent: t.par }),
       par,
+      el('label', { textContent: t.mood }),
+      mood,
       el('label', { textContent: t.hints }),
       hints,
       el('div', { className: 'help', textContent: t.legend }),

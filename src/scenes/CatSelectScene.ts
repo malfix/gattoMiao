@@ -50,6 +50,11 @@ const REEL: ReelFrame[] = [
     ['scratch', 0, 3],
     ['idle', 0, 3],
     ['dash', 0, 3],
+    ['idle', 0, 3],
+    ['sit', 0, 6],
+    ['sit', 1, 6],
+    ['sleep', 0, 8],
+    ['sleep', 1, 8],
   ] as [PoseName, number, number][]).flatMap(([pose, frame, n]) =>
     Array.from({ length: n }, (): ReelFrame => ({ pose, frame, view: 'side', flip: false })),
   ),
@@ -76,6 +81,7 @@ export class CatSelectScene extends Phaser.Scene {
 
   create(): void {
     setupView(this);
+    this.cameras.main.fadeIn(180, 29, 26, 36);
     const { width, height } = VIEW;
     this.leaving = false;
     this.reelIndex = 0;

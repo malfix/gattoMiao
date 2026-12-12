@@ -182,6 +182,7 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
   ]);
   save(4, {
     name: 'La radura',
+    mood: 'tramonto',
     par: 35,
     heights,
     tiles: tilesBy(heights, (x, y, h) =>
@@ -235,6 +236,7 @@ const cellsLine = (x0, y0, x1, y1) => planks(x0, y0, x1, y1, 0).map(({ x, y }) =
   ]);
   save(5, {
     name: 'Le assi vecchie',
+    mood: 'alba',
     par: 25,
     heights,
     tiles: tilesBy(heights, (x, y, h) => (h >= 4 ? 'roccia' : x >= 12 ? (shore(heights, x, y) ? 'sabbia' : 'ghiaia') : shore(heights, x, y) ? 'sabbia' : null)),
@@ -324,6 +326,7 @@ const cellsLine = (x0, y0, x1, y1) => planks(x0, y0, x1, y1, 0).map(({ x, y }) =
   ]);
   save(7, {
     name: 'Il passo del vento',
+    mood: 'nuvole',
     par: 25,
     heights,
     tiles: tilesBy(heights, (x, y, h) => (h >= 2 ? 'lastre' : y === 11 && x >= 4 && x <= 12 ? 'assi' : x === 15 && y <= 7 ? 'assi' : shore(heights, x, y) ? 'sabbia' : null)),
@@ -370,6 +373,7 @@ const cellsLine = (x0, y0, x1, y1) => planks(x0, y0, x1, y1, 0).map(({ x, y }) =
   const holes = new Set(['8,11', '9,11', '11,13', '12,13']);
   save(8, {
     name: 'Lo stagno ghiacciato',
+    mood: 'gelo',
     par: 40,
     heights,
     tiles: tilesBy(heights, (x, y, h) => {

@@ -72,6 +72,10 @@ export interface WindDef extends CellPoint {
   off: number;
 }
 
+/** Light of the level: a colour wash over the whole scene (none = plain daylight). */
+export const MOODS = ['alba', 'tramonto', 'nuvole', 'gelo'] as const;
+export type Mood = (typeof MOODS)[number];
+
 /** Level file as authored (public/levels/*.json). Array fields are optional there. */
 export interface LevelData {
   name: string;
@@ -98,4 +102,5 @@ export interface LevelData {
   hints?: string[];
   /** Target time in seconds for the time star; omitted = no time star. */
   par?: number;
+  mood?: Mood;
 }

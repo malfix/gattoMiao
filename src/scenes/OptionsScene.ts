@@ -55,6 +55,7 @@ export class OptionsScene extends Phaser.Scene {
 
   create(): void {
     setupView(this);
+    this.cameras.main.fadeIn(180, 29, 26, 36);
     const { width, height } = VIEW;
     this.cursor = 0;
     this.slot = 0;

@@ -1,6 +1,8 @@
 import {
   ENEMY_TYPES,
   MATERIALS,
+  MOODS,
+  type Mood,
   type BreakableDef,
   type CellPoint,
   type EnemyDef,
@@ -51,6 +53,7 @@ export interface Level {
   hints: string[];
   /** Target time in seconds for the time star, if any. */
   par: number | null;
+  mood: Mood | null;
 }
 
 /** Every fish in the level: loose ones plus those inside breakables. */
@@ -323,11 +326,17 @@ export function parseLevel(raw: unknown): Level {
     else fail('par: must be a positive number of seconds');
   }
 
+  let mood: Mood | null = null;
+  if (raw.mood !== undefined) {
+    if ((MOODS as readonly unknown[]).includes(raw.mood)) mood = raw.mood as Mood;
+    else fail(`mood: must be one of ${MOODS.join(', ')}`);
+  }
+
   const total = fishTotal({ fish, breakables });
   if (exit.requires > total) fail(`exit.requires: needs ${exit.requires} fish but the level only has ${total}`);
 
   if (problems.length) throw new LevelError(name, problems);
-  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, bell, crumbles, switches, winds, hints, par };
+  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, bell, crumbles, switches, winds, hints, par, mood };
 }
 
 export type { LevelData };

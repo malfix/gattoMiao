@@ -1,5 +1,6 @@
 {
   "name": "Il passo del vento",
+  "mood": "nuvole",
   "par": 25,
   "heights": [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2],

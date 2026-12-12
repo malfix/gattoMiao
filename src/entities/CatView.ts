@@ -33,6 +33,11 @@ export class CatView {
   private readonly silhouette: Phaser.GameObjects.Image;
   private readonly baseScale: number;
   private time = 0;
+  /** Seconds standing still doing nothing (sit / nap poses). */
+  private idleTime = 0;
+  /** Called on each footfall of the run cycle (footstep sounds). */
+  onStep?: () => void;
+  private zzz?: Phaser.GameObjects.Text;
   private runDistance = 0;
   private pose: Pose = { name: 'idle', frame: 0 };
   private wasGrounded = true;
@@ -68,14 +73,33 @@ export class CatView {
 
   /** Hides the helpers (guide, silhouette, shadow), e.g. while the exit animation plays. */
   hideExtras(): void {
+    this.zzz?.setVisible(false);
     this.guideTile.setVisible(false);
     this.guideLine.setVisible(false);
     this.silhouette.setVisible(false);
     this.shadow.setVisible(false);
   }
 
+  /** Floating "z" over a napping cat. */
+  private napZzz(on: boolean, x: number, y: number, z: number): void {
+    if (!on) {
+      this.zzz?.setVisible(false);
+      return;
+    }
+    const p = worldToScreen(x, y, z);
+    this.zzz ??= this.scene.add.text(0, 0, 'z', { fontFamily: 'monospace', fontSize: '14px', fontStyle: 'bold', color: '#ffffff', stroke: '#2b2118', strokeThickness: 3 }).setResolution(2);
+    const ph = (this.time * 0.6) % 1;
+    this.zzz
+      .setVisible(true)
+      .setText(ph < 0.33 ? 'z' : ph < 0.66 ? 'zZ' : 'zZz')
+      .setPosition(p.x + 8 + ph * 6, p.y - 26 - ph * 10)
+      .setAlpha(1 - ph * 0.6)
+      .setDepth(this.sprite.depth + 1);
+  }
+
   /** Called on respawn/teleport: no landing effects for the snap. */
   reset(): void {
+    this.idleTime = 0;
     this.wasGrounded = true;
     this.airVz = 0;
     this.squash = 0;
@@ -102,8 +126,11 @@ export class CatView {
     this.squash = Math.max(0, this.squash - dt);
 
     // --- pose
+    const still = b.grounded && speed < 0.05 && !isDashing(cat) && cat.scratchTimer <= 0;
+    this.idleTime = still ? this.idleTime + dt : 0;
     const prevPose = this.pose;
     this.pose = choosePose({
+      idleTime: this.idleTime,
       grounded: b.grounded,
       vz: b.vz,
       speed,
@@ -113,8 +140,11 @@ export class CatView {
       time: this.time,
     });
     // A paw hits the ground on run frames 0 and 2: small puff.
-    if (this.pose.name === 'run' && this.pose.frame % 2 === 0 && (prevPose.name !== 'run' || prevPose.frame !== this.pose.frame))
+    if (this.pose.name === 'run' && this.pose.frame % 2 === 0 && (prevPose.name !== 'run' || prevPose.frame !== this.pose.frame)) {
       dust(this.scene, b.x - cat.facingX * 0.15, b.y - cat.facingY * 0.15, b.z, entityDepth(b.x, b.y, b.z, b.r, 4), 0.05);
+      if (this.pose.frame === 0) this.onStep?.();
+    }
+    this.napZzz(this.pose.name === 'sleep', b.x, b.y, b.z);
     // One of 8 screen directions: 5 drawn views, 3 of them mirrored.
     const dir = viewFor(cat.facingX, cat.facingY);
     const key = catTextureKey(this.breed.id, this.pose.name, this.pose.frame, dir.view);
