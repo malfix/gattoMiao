@@ -187,7 +187,10 @@ export class HudScene extends Phaser.Scene {
     if (!s || !game.run) return;
     this.livesText.setText(assistMode.get() ? '× ∞' : `× ${game.run.lives}`);
     this.fishText.setText(`${s.fish} / ${s.required}`);
-    this.timeText.setText(formatTime(game.elapsed));
+    if (game.timeLimit !== null) {
+      const left = Math.max(0, game.timeLimit - game.elapsed);
+      this.timeText.setText(`⏱ ${formatTime(left)}`).setColor(left < 10 ? '#ff8a7a' : '#fff4dc');
+    } else this.timeText.setText(formatTime(game.elapsed));
     this.fishText.setColor(isExitOpen(s) ? '#9ff59f' : '#fff4dc');
     const sg = game.seagull;
     this.bossText.setVisible(!!sg && !sg.defeated);

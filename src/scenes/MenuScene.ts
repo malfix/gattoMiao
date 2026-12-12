@@ -74,7 +74,7 @@ export class MenuScene extends Phaser.Scene {
     const done = Object.keys(progressStore.get().levels).filter((k) => (LEVELS as readonly string[]).includes(k)).length;
     this.items = [
       { label: t('menu.newGame'), run: () => this.startGame() },
-      { label: t('menu.levels', { done, total: LEVELS.length }), run: () => this.go('LevelSelect') },
+      { label: t('menu.levels', { done, total: LEVELS.length }), run: () => this.go('Map') },
       { label: t('menu.cat', { breed: breedName(breed) }), run: () => this.go('CatSelect') },
       { label: t('menu.controls'), run: () => this.go('Options') },
       { label: t('menu.language'), run: () => this.toggleLanguage() },
@@ -117,6 +117,7 @@ export class MenuScene extends Phaser.Scene {
     });
     this.input.keyboard?.on('keydown-O', () => this.go('Options'));
     this.input.keyboard?.on('keydown-L', () => this.go('LevelSelect'));
+    this.input.keyboard?.on('keydown-P', () => this.go('Map'));
     this.input.keyboard?.on('keydown-G', () => this.go('CatSelect'));
     this.input.keyboard?.on('keydown-E', () => !this.leaving && openEditor());
     this.input.keyboard?.on('keydown-T', () => this.go('Stats'));
@@ -153,7 +154,7 @@ export class MenuScene extends Phaser.Scene {
     );
   }
 
-  private go(scene: 'LevelSelect' | 'Options' | 'CatSelect' | 'Stats' | 'Settings' | 'Gallery'): void {
+  private go(scene: 'LevelSelect' | 'Map' | 'Options' | 'CatSelect' | 'Stats' | 'Settings' | 'Gallery'): void {
     if (this.leaving) return;
     this.leaving = true;
     audio.unlock();

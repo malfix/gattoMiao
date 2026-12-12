@@ -2,11 +2,25 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../../src/config';
+import { mirrorLevel } from '../../src/core/variants';
 import { heightAt, parseLevel, type Level } from '../../src/level/loader';
 import { platformCells, pulledLevers, reachableFrom, reaches, routeEstimate } from '../../src/level/graph';
 
 const dir = join(__dirname, '../../public/levels');
 const load = (file: string): Level => parseLevel(JSON.parse(readFileSync(join(dir, file), 'utf8')));
+
+describe('mirror variant', () => {
+  for (const key of LEVELS)
+    it(`${key} mirrored is still valid and beatable`, () => {
+      const raw = JSON.parse(readFileSync(join(dir, `${key}.json`), 'utf8'));
+      const m = parseLevel(mirrorLevel(raw));
+      const r = reachableFrom(m, m.spawn.x, m.spawn.y);
+      expect(reaches(r, m.exit.x, m.exit.y)).toBe(true);
+      for (const f of m.fish) expect(reaches(r, f.x, f.y), `fish ${f.x},${f.y}`).toBe(true);
+      // Mirroring twice gives the level back.
+      expect(mirrorLevel(mirrorLevel(raw))).toEqual(raw);
+    });
+});
 
 describe('level list', () => {
   it('every level in LEVELS has a file', () => {

@@ -70,6 +70,10 @@ Scottish Fold). Cambia solo l'aspetto, non le abilità. Con ←/→ scegli un **
 Le razze sono dati in `src/core/breeds.ts` (colori, mantello, orecchie, coda, pelo lungo, taglia): per aggiungerne
 una basta una voce lì; `src/render/catArt.ts` disegna da codice ogni posa (idle, corsa, salto, caduta, scatto, graffio).
 
+### Mappa e varianti
+
+**Seleziona livello** apre la **mappa** del mondo: un'isola per livello, il nono è il faro col gabbiano. Con ↑/↓ scegli una **variante** dei livelli già finiti, sbloccata dalle stelle: Notte (6★), Specchio (12★), Cronometro (18★). L dalla mappa o dal menu apre l'elenco classico.
+
 ### Progressi
 
 Completare un livello sblocca il successivo e salva i record (più pesci, miglior tempo, senza danni) nel browser.

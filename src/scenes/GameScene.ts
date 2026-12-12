@@ -55,6 +55,9 @@ import { assistMode, catBreed, catSkin, keyBindings, screenEffects, showGhost } 
 import { fillKeyHints } from '../core/keyBindings';
 import { touchInput, touchLabels } from '../systems/touchInput';
 import { CUSTOM_LEVEL, PLAYTEST_KEY } from '../editor/model';
+import { mirrorLevel, splitKey, type VariantId } from '../core/variants';
+import { NightMask } from '../render/night';
+import type { LevelData } from '../level/schema';
 import { galleryIdOf, galleryStore } from '../systems/galleryStore';
 import { levelHints, levelName, t, tn } from '../core/i18n';
 import { bellCount, formatTime, levelStars, starString } from '../core/progress';
@@ -129,8 +132,18 @@ export class GameScene extends Phaser.Scene {
     super('Game');
   }
 
+  /** Shipped level file behind the key, and the variant played (null = the level as is). */
+  baseKey = 'level1';
+  variant: VariantId | null = null;
+  /** Cronometro variant: seconds allowed (null = no limit). */
+  timeLimit: number | null = null;
+  private night?: NightMask;
+
   init(data: GameSceneData): void {
     this.levelKey = data.levelKey ?? 'level1';
+    ({ base: this.baseKey, variant: this.variant } = this.isCustom ? { base: this.levelKey, variant: null } : splitKey(this.levelKey));
+    this.timeLimit = null;
+    this.night = undefined;
     this.accumulator = 0;
     this.stepCount = 0;
     this.breakables = [];
@@ -160,7 +173,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   preload(): void {
-    if (!this.isCustom) this.load.json(this.levelKey, `levels/${this.levelKey}.json`);
+    if (!this.isCustom) this.load.json(this.baseKey, `levels/${this.baseKey}.json`);
   }
 
   /**
@@ -195,14 +208,16 @@ export class GameScene extends Phaser.Scene {
     this.run = this.registry.get('run') as RunState;
 
     try {
-      this.level = parseLevel(this.isCustom ? this.customData() : this.cache.json.get(this.levelKey));
+      const raw = this.isCustom ? this.customData() : this.cache.json.get(this.baseKey);
+      this.level = parseLevel(this.variant === 'specchio' ? mirrorLevel(raw as LevelData) : raw);
     } catch (e) {
       this.showError(e instanceof LevelError ? e.message : String(e));
       return;
     }
     const level = this.level;
     // Custom levels borrow one of the level themes.
-    audio.playMusic(this.isCustom ? LEVELS[(level.name.length + level.width) % LEVELS.length]! : this.levelKey);
+    audio.playMusic(this.isCustom ? LEVELS[(level.name.length + level.width) % LEVELS.length]! : this.baseKey);
+    if (this.variant === 'cronometro') this.timeLimit = level.par ?? 60;
     audio.duckMusic(false);
     this.terrain = new TerrainRenderer(this, level);
     this.world = new CollisionWorld(level.heights);
@@ -230,7 +245,7 @@ export class GameScene extends Phaser.Scene {
     this.cushionBoxes = this.cushions.map((c) => c.box);
     for (const c of level.crumbles) this.crumbles.push(new Crumble(this, this.world, c.x, c.y, c.z ?? heightAt(level, c.x, c.y)));
     for (const d of level.switches) this.levers.push(new Lever(this, this.world, d, heightAt(level, d.x, d.y)));
-    if (level.bell) {
+    if (level.bell && !this.variant) {
       const c = this.cellTop(level.bell);
       this.bell = new Bell(this, c.x, c.y, level.bell.z ?? c.z);
     }
@@ -249,10 +264,12 @@ export class GameScene extends Phaser.Scene {
 
     this.setupCamera(level);
     applyMood(this, level.mood);
+    if (this.variant === 'notte') this.night = new NightMask(this);
     iris(this, this.catView.sprite, true);
     this.scene.launch('Hud');
-    this.time.delayedCall(50, () => this.toast(levelName(this.levelKey, level.name), 'title'));
-    levelHints(this.levelKey, level.hints).forEach((h, i) => this.time.delayedCall(1600 + i * 2800, () => this.toast(fillKeyHints(h, keyBindings.get(), touchInput.active ? touchLabels() : undefined), 'hint')));
+    const title = levelName(this.baseKey, level.name) + (this.variant ? ` — ${t(`variant.${this.variant}`)}` : '');
+    this.time.delayedCall(50, () => this.toast(title, 'title'));
+    levelHints(this.baseKey, level.hints).forEach((h, i) => this.time.delayedCall(1600 + i * 2800, () => this.toast(fillKeyHints(h, keyBindings.get(), touchInput.active ? touchLabels() : undefined), 'hint')));
     installDebug(this);
   }
 
@@ -299,6 +316,7 @@ export class GameScene extends Phaser.Scene {
     // Blink while invulnerable.
     this.catView!.setAlpha(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0 ? 0.3 : 1);
     this.catView!.sync(this.cat!, this.world!, Math.min(dt, 0.1));
+    this.night?.follow(this.catView!.sprite.x, this.catView!.sprite.y);
   }
 
   /**
@@ -354,6 +372,7 @@ export class GameScene extends Phaser.Scene {
     if (this.mode !== 'play') return;
     this.elapsed += STEP;
     this.recorder.sample(this.elapsed, cat.body.x, cat.body.y, cat.body.z);
+    if (this.timeLimit !== null && this.elapsed >= this.timeLimit) return this.timeUp();
     statsStore.add('playTime', STEP);
     const bounced = cushionBounce(cat, this.cushionBoxes, input.jumpHeld);
     if (bounced >= 0) {
@@ -481,6 +500,14 @@ export class GameScene extends Phaser.Scene {
     if (cat.body.z < KILL_Z) this.hurt(true);
   }
 
+  /** Cronometro: out of time. The level starts over (lives are kept). */
+  private timeUp(): void {
+    this.mode = 'dead';
+    audio.play('hurt');
+    this.toast(t('game.timeUp'), 'title');
+    this.time.delayedCall(1400, () => this.scene.restart({ levelKey: this.levelKey }));
+  }
+
   /** Ground under the cat (ice, mud...) and the wind on it, for this step. */
   private catEnv(): CatEnv {
     const b = this.cat!.body;
@@ -558,6 +585,11 @@ export class GameScene extends Phaser.Scene {
     this.time.delayedCall(this.isCustom ? 1500 : 700, () => iris(this, sprite, false));
     this.time.delayedCall(this.isCustom ? 2200 : 1400, () => {
       if (this.isCustom) return this.leaveCustom();
+      if (this.variant) {
+        this.scene.stop('Hud');
+        this.scene.start('Map');
+        return;
+      }
       const next = nextLevel(LEVELS, this.levelKey);
       if (next) {
         this.scene.restart({ levelKey: next });

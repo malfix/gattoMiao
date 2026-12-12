@@ -18,8 +18,7 @@ async function seedProgress(page: Page, levels: Record<string, { bestFish: numbe
 test('level select opens on the first unfinished level and starts a run there', async ({ page }) => {
   await seedProgress(page, { level1: { bestFish: 4, bestTime: 63.4 } });
   const errors = await openGame(page, 'Menu', '&menu');
-  await press(page, 'ArrowDown'); // → "Seleziona livello"
-  await press(page, 'Enter');
+  await press(page, 'l'); // the plain list ("Seleziona livello" opens the map)
   await isActive(page, 'LevelSelect');
   await page.waitForTimeout(150);
   await page.screenshot({ path: 'test-results/level-select.png' });
