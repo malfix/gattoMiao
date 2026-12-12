@@ -40,7 +40,7 @@ export function scratchHits(s: GameScene, ev: CatEvents): void {
         }
       }
       for (const lv of s.levers)
-        if (!lv.pulled && intersects(hb, lv.hitbox) && lv.pull()) {
+        if (lv.plateTime === null && !lv.pulled && intersects(hb, lv.hitbox) && lv.pull()) {
           audio.play('lever');
           s.shake(250, 0.003);
           s.toast(t('game.lever'));

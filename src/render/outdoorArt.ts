@@ -501,6 +501,35 @@ export const topPlanks: Painter = (c, r) => {
   speck(c, r, 120, 0, 0, 64, 64, ['rgba(255,240,210,.18)', 'rgba(40,24,12,.2)'], 0.6, 1.4);
 };
 
+/** Autumn leaves fallen on the grass: darker grass under a carpet of orange, red and yellow leaves. */
+const LEAF_COLS = ['#d8642a', '#e8963a', '#c8402a', '#f0c040', '#a85a24', '#e07a30'];
+function leaf(c: Ctx, x: number, y: number, s: number, rot: number, col: string): void {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  ell(c, 0, 0, s, s * 0.55, col);
+  c.strokeStyle = 'rgba(80,30,10,.45)';
+  c.lineWidth = 0.4;
+  c.beginPath();
+  c.moveTo(-s, 0);
+  c.lineTo(s, 0);
+  c.stroke();
+  c.restore();
+}
+const topLeaves: Painter = (c, r) => {
+  topGrass(c, r, true);
+  c.fillStyle = 'rgba(120,70,20,.25)';
+  c.fillRect(0, 0, 64, 64);
+  for (let i = 0; i < 46; i++) leaf(c, r() * 66 - 1, r() * 66 - 1, 2 + r() * 2.4, r() * 6.3, pick(r, LEAF_COLS));
+};
+const dressLeaves: Painter = (c, r) => {
+  blades(c, r, 14, 2, 4, ['#6a7a2c', '#8a8a34', '#5a6a28']);
+  for (let i = 0; i < 6; i++) {
+    const u = 4 + r() * 56, v = 4 + r() * 56;
+    leaf(c, 0.5 * u - 0.5 * v + 32, 0.25 * u + 0.25 * v - 0.6, 1.8 + r() * 1.4, r() * 6.3, pick(r, LEAF_COLS));
+  }
+};
+
 // ---------------------------------------------------------------- screen-space dressing
 export function blades(c: Ctx, r: Rng, n: number, lmin: number, lmax: number, cols: readonly string[], edge = false): void {
   const items: [number, number, number, number, string, number][] = [];
@@ -604,10 +633,11 @@ const MATERIAL_ART: Record<Material, MaterialArt> = {
   assi: { top: topPlanks, band: bandPlanks, body: 'terra', lip: true },
   ghiaccio: { top: topIce, band: bandIce, body: 'roccia', lip: true, side: (c, r) => sideRock(c, r, [128, 142, 150]) },
   fango: { top: topMudGround, band: bandMud, body: 'terra' },
+  foglie: { top: topLeaves, band: bandGrass, body: 'terra', over: true, dress: (c, r) => dressLeaves(c, r) },
 };
 
 /** Grassy materials: get grass decorations and brambles rather than thistles. */
-export const isGrassy = (m: Material): boolean => m === 'prato' || m === 'fiorito' || m === 'erbaalta' || m === 'sentiero' || m === 'lastre';
+export const isGrassy = (m: Material): boolean => m === 'prato' || m === 'fiorito' || m === 'erbaalta' || m === 'sentiero' || m === 'lastre' || m === 'foglie';
 
 /** What a column is made of `below` blocks under its surface (1 = right under it). */
 export function bodyFor(m: Material, below: number): BodyKind {

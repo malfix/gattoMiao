@@ -1,4 +1,5 @@
-import { KILL_Z } from '../../config';
+import { KILL_Z, STEP } from '../../config';
+import { TIDE_DANGER, TIDE_FLOODS } from '../../core/mechanics';
 import { intersects } from '../../core/aabb';
 import { entityDepth } from '../../core/depth';
 import { t, tn } from '../../core/i18n';
@@ -19,6 +20,25 @@ export function touchContacts(s: GameScene, bossHurt: boolean): void {
   const state = s.state!;
   const b = cat.body;
   const fxDepth = entityDepth(b.x, b.y, b.z, b.r, 6);
+  const footBox = bodyBox(b);
+
+  // Pressure plates: pressed by standing on them; they count down and reset by themselves.
+  for (const lv of s.levers) {
+    if (lv.plateTime === null) continue;
+    if (b.grounded && intersects(footBox, lv.hitbox) && lv.pull()) {
+      audio.play('lever');
+      s.toast(t('game.plate', { n: lv.plateTime }));
+    }
+    const e = lv.update(STEP, footBox);
+    if (e === 'tick') audio.play('tick');
+    else if (e === 'reset') audio.play('crack');
+  }
+
+  // Tide: the low ground is under water.
+  if (s.tide && s.tide.level >= TIDE_DANGER && !b.ground && b.z <= TIDE_FLOODS + 0.2 && s.world!.heightAt(Math.floor(b.x), Math.floor(b.y)) === TIDE_FLOODS) {
+    s.hurt();
+    return;
+  }
     const catBox = bodyBox(cat.body);
 
     for (const f of s.fish) {

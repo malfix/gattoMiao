@@ -80,6 +80,11 @@ for (const key of LEVELS) {
       }
     });
 
+    it('with a tide, the spawn and checkpoints stay above the flooded ground', () => {
+      if (!level.tide) return;
+      for (const p of [level.spawn, ...level.checkpoints]) expect(heightAt(level, p.x, p.y), `${p.x},${p.y}`).toBeGreaterThan(1);
+    });
+
     it('has a secret bell, reachable and off the hazards', () => {
       expect(level.bell, 'every shipped level hides a bell').not.toBeNull();
       const b = level.bell!;

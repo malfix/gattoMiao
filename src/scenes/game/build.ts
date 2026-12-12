@@ -8,6 +8,8 @@ import { Exit } from '../../entities/Exit';
 import { Fish } from '../../entities/Fish';
 import { Hazard } from '../../entities/Hazard';
 import { Lever } from '../../entities/Lever';
+import { MovingCushion } from '../../entities/MovingCushion';
+import { Tide } from '../../entities/Tide';
 import { MovingPlatform } from '../../entities/MovingPlatform';
 import { Roomba } from '../../entities/Roomba';
 import { Seagull } from '../../entities/Seagull';
@@ -19,7 +21,7 @@ import type { GameScene } from '../GameScene';
 export function buildEntities(s: GameScene, level: Level): void {
   const world = s.world!;
   const state = s.state!;
-    if (level.boss) s.seagull = new Seagull(s, level.boss.x + 0.5, level.boss.y + 0.5, level.boss.radius, heightAt(level, level.boss.x, level.boss.y));
+    if (level.boss) s.seagull = new Seagull(s, level.boss.x + 0.5, level.boss.y + 0.5, level.boss.radius, heightAt(level, level.boss.x, level.boss.y), level.boss.kind === 'corvo');
 
     for (const f of level.fish) {
       const c = s.cellTop(f);
@@ -40,6 +42,12 @@ export function buildEntities(s: GameScene, level: Level): void {
     s.cushionBoxes = s.cushions.map((c) => c.box);
     for (const c of level.crumbles) s.crumbles.push(new Crumble(s, world, c.x, c.y, c.z ?? heightAt(level, c.x, c.y)));
     for (const d of level.switches) s.levers.push(new Lever(s, world, d, heightAt(level, d.x, d.y)));
+  for (const d of level.plates) s.levers.push(new Lever(s, world, d, heightAt(level, d.x, d.y), d.time));
+  for (const d of level.movingCushions) {
+    const [x, y] = d.path[0]!;
+    s.cushions.push(new MovingCushion(s, d, heightAt(level, x, y)));
+  }
+  if (level.tide) s.tide = new Tide(s, level, level.tide);
     if (level.bell && !s.variant) {
       const c = s.cellTop(level.bell);
       s.bell = new Bell(s, c.x, c.y, level.bell.z ?? c.z);

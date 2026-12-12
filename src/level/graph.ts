@@ -44,6 +44,12 @@ export function platformCells(level: Level, i: number): { x: number; y: number }
   return [...out.values()];
 }
 
+/**
+ * Levers and pressure plates alike (plates count as pulled once reached: optimistic, the timer is
+ * the player's problem).
+ */
+const allSwitches = (level: Level) => [...level.switches, ...level.plates];
+
 /** Height of the palisade blocking a gate cell until its lever is pulled. */
 const GATE_BLOCKS = 3;
 
@@ -60,7 +66,7 @@ interface World {
 
 function makeWorld(level: Level, pulled: ReadonlySet<number> = new Set()): World {
   const raise = new Map<string, number>();
-  level.switches.forEach((sw, i) => {
+  allSwitches(level).forEach((sw, i) => {
     if (!pulled.has(i)) for (const [x, y] of sw.gate) raise.set(`${x},${y}`, GATE_BLOCKS);
   });
   const mud = new Set<string>();
@@ -92,7 +98,7 @@ function surfaces(w: World): Map<string, number[]> {
     for (const c of platformCells(level, i)) add(c.x, c.y, p.z);
   });
   for (const c of level.crumbles) add(c.x, c.y, c.z ?? heightAt(level, c.x, c.y));
-  level.switches.forEach((sw, i) => {
+  allSwitches(level).forEach((sw, i) => {
     if (w.pulled.has(i)) for (const [x, y] of sw.bridge) add(x, y, sw.z ?? heightAt(level, sw.x, sw.y));
   });
   return out;
@@ -115,6 +121,13 @@ function moves(w: World, surf: Map<string, number[]>, cushion: Set<string>, x: n
         const between = k === 2 ? w.h(x + dx, y + dy) : 0;
         for (const hb of at(cx, cy)) if (hb <= h + CUSHION_RISE && between <= hb) out.push({ x: cx, y: cy, h: hb, k, kind: 'bounce' });
       }
+  // Updraft: from inside its area the cat rises up to its `up` height, and lands up to 2 cells away.
+  for (const wd of level.winds) {
+    if (wd.up === undefined || x < wd.x || x >= wd.x + wd.w || y < wd.y || y >= wd.y + wd.d) continue;
+    for (const [dx, dy] of DIRS)
+      for (let k = 1; k <= 2; k++)
+        for (const hb of at(x + dx * k, y + dy * k)) if (hb > h && hb <= wd.up) out.push({ x: x + dx * k, y: y + dy * k, h: hb, k, kind: 'bounce' });
+  }
   // From mud the run is slow: at most a 1-cell gap.
   const gapCap = w.mud.has(`${x},${y}`) && heightAt(level, x, y) === h ? 1 : Infinity;
   for (const [dx, dy] of DIRS) {
@@ -137,7 +150,22 @@ function moves(w: World, surf: Map<string, number[]>, cushion: Set<string>, x: n
   return out;
 }
 
-const cushionSet = (level: Level) => new Set(level.cushions.map((c) => key(c.x, c.y, heightAt(level, c.x, c.y))));
+function cushionSet(level: Level): Set<string> {
+  const out = new Set(level.cushions.map((c) => key(c.x, c.y, heightAt(level, c.x, c.y))));
+  // A moving mushroom can be bounced on anywhere along its path.
+  for (const m of level.movingCushions)
+    for (let i = 1; i < m.path.length; i++) {
+      const [ax, ay] = m.path[i - 1]!;
+      const [bx, by] = m.path[i]!;
+      const n = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay)));
+      for (let k = 0; k <= n; k++) {
+        const x = Math.round(ax + ((bx - ax) * k) / n);
+        const y = Math.round(ay + ((by - ay) * k) / n);
+        out.add(key(x, y, heightAt(level, x, y)));
+      }
+    }
+  return out;
+}
 
 function flood(w: World, sx: number, sy: number, sh: number): Set<string> {
   const surf = surfaces(w);
@@ -166,7 +194,7 @@ export function pulledLevers(level: Level, sx: number, sy: number, already: Read
   for (;;) {
     const r = flood(makeWorld(level, pulled), sx, sy, heightAt(level, sx, sy));
     const before = pulled.size;
-    level.switches.forEach((sw, i) => {
+    allSwitches(level).forEach((sw, i) => {
       if (reaches(r, sw.x, sw.y)) pulled.add(i);
     });
     if (pulled.size === before) return pulled;
@@ -261,7 +289,7 @@ export function routeDetails(level: Level): { time: number; moves: RouteMove[] }
   const cost = (i: number, j: number) => (table[i]!.dist.get(stopKey(j)) ?? Infinity) + stops[j]!.extra;
   const n = fish.length;
   const exitIdx = stops.length - 1;
-  const extra = level.switches.length * LEVER_TIME + (level.boss ? BOSS_TIME : 0);
+  const extra = allSwitches(level).length * LEVER_TIME + (level.boss ? BOSS_TIME : 0) + (level.tide ? level.tide.wet + 3 : 0);
   // dp[mask][i]: fastest way to have collected the fish in `mask`, standing on fish i (1-based stop).
   const size = 1 << n;
   const dp = new Float64Array(size * n).fill(Infinity);
@@ -324,6 +352,8 @@ function cellHardness(level: Level, x: number, y: number, h: number): number {
   let hard = 0;
   if (level.crumbles.some((c) => c.x === x && c.y === y)) hard = Math.max(hard, 0.5);
   if (level.winds.some((w) => x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.d)) hard = Math.max(hard, 0.4);
+  if (level.tide && heightAt(level, x, y) === 1 && h === 1) hard = Math.max(hard, 0.3);
+  if (level.plates.some((p) => p.bridge.some(([bx, by]) => bx === x && by === y))) hard = Math.max(hard, 0.4);
   const m = level.materials[y]?.[x];
   if (heightAt(level, x, y) === h && m === 'ghiaccio') hard = Math.max(hard, 0.25);
   if (heightAt(level, x, y) === h && m === 'fango') hard = Math.max(hard, 0.2);

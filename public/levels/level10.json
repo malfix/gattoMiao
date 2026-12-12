@@ -1,0 +1,94 @@
+{
+  "name": "Il sentiero delle foglie",
+  "mood": "autunno",
+  "par": 20,
+  "heights": [
+    [5, 5, 5, 5, 5, 5, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0],
+    [5, 5, 5, 5, 5, 5, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0],
+    [5, 5, 5, 5, 5, 5, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  "tiles": [
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "foglie", "muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "foglie"],
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "foglie", "muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "foglie"],
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "foglie", "muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "foglie"],
+    ["sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"]
+  ],
+  "bell": {
+    "x": 13,
+    "y": 3
+  },
+  "spawn": {
+    "x": 2,
+    "y": 9
+  },
+  "exit": {
+    "x": 12,
+    "y": 0,
+    "requires": 4
+  },
+  "fish": [
+    {
+      "x": 1,
+      "y": 8
+    },
+    {
+      "x": 4,
+      "y": 10
+    },
+    {
+      "x": 2,
+      "y": 1
+    },
+    {
+      "x": 4,
+      "y": 0
+    },
+    {
+      "x": 11,
+      "y": 2
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 0,
+      "y": 2
+    }
+  ],
+  "movingCushions": [
+    {
+      "path": [
+        [1, 4],
+        [4, 4]
+      ],
+      "speed": 1.2
+    }
+  ],
+  "enemies": [
+    {
+      "type": "rana",
+      "path": [
+        [1, 6],
+        [4, 6]
+      ],
+      "speed": 1
+    }
+  ],
+  "hints": ["Un fungo che cammina! Saltaci sopra quando passa", "Tieni premuto il salto sul fungo per arrivare in cima"]
+}

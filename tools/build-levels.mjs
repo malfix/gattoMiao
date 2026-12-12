@@ -1,4 +1,4 @@
-// Level authoring helper: `node tools/build-levels.mjs` rewrites public/levels/level{1..8}.json.
+// Level authoring helper: `node tools/build-levels.mjs` rewrites public/levels/level{1..18}.json.
 // The JSON files are what the game loads; edit maps here and regenerate, or edit the JSON directly
 // (but then do not regenerate, or your edits are overwritten). `npm test` checks every level is beatable.
 // Map rows: one char per cell, digit = column height, '.' = water (void).
@@ -507,6 +507,329 @@ const cellsLine = (x0, y0, x1, y1) => planks(x0, y0, x1, y1, 0).map(({ x, y }) =
     fish: [{ x: 3, y: 7 }, { x: 12, y: 7 }, { x: 11, y: 4 }, { x: 7, y: 9 }, { x: 8, y: 3 }],
     checkpoints: [{ x: 7, y: 11 }],
     hints: ['Il gabbiano lancia sassi: non stare fermo!', 'Quando si tuffa resta stordito: graffialo!'],
+  });
+}
+// ================================================================ World 2: Il bosco d'autunno
+// Autumn: leaf-covered grass, moss on the high ground, rock above. Every level adds a mechanic:
+// moving mushrooms, pressure plates, updrafts, the tide.
+const autumn = (heights, x, y, h) => (h >= 6 ? 'roccia' : h >= 3 ? 'muschio' : h === 2 ? 'ciottoli' : shore(heights, x, y) ? 'sabbia' : 'foglie');
+const updraft = (x, y, w, d, up, on = 2.2, off = 1.4) => ({ x, y, w, d, dx: 0, dy: 0, strength: 1, on, off, up });
+
+// ---------------- Level 10: Il sentiero delle foglie (moving mushroom)
+{
+  const heights = parse([
+    '555555..333333..',
+    '555555..333333..',
+    '555555..333333..',
+    '........333333..',
+    '111111..........',
+    '111111..........',
+    '111111..........',
+    '111111..........',
+    '111111..........',
+    '111111..........',
+    '111111..........',
+    '111111..........',
+  ]);
+  save(10, {
+    name: 'Il sentiero delle foglie',
+    mood: 'autunno',
+    par: 20,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => autumn(heights, x, y, h)),
+    bell: { x: 13, y: 3 }, // secret
+    spawn: { x: 2, y: 9 },
+    exit: { x: 12, y: 0, requires: 4 },
+    fish: [{ x: 1, y: 8 }, { x: 4, y: 10 }, { x: 2, y: 1 }, { x: 4, y: 0 }, { x: 11, y: 2 }],
+    checkpoints: [{ x: 0, y: 2 }],
+    movingCushions: [{ path: [[1, 4], [4, 4]], speed: 1.2 }],
+    enemies: [{ type: 'rana', path: [[1, 6], [4, 6]], speed: 1 }],
+    hints: ['Un fungo che cammina! Saltaci sopra quando passa', 'Tieni premuto il salto sul fungo per arrivare in cima'],
+  });
+}
+
+// ---------------- Level 11: I funghi danzanti (two moving mushrooms, a crab)
+{
+  const heights = parse([
+    '55555999.........',
+    '55555999.........',
+    '55555999.........',
+    '55555999.........',
+    '55555............',
+    '55555............',
+    '55555.....1111111',
+    '..........1111111',
+    '11111.....1111111',
+    '11111.....1111111',
+    '11111.....1111111',
+    '11111.....1111111',
+    '11111.....1111111',
+    '11111.....1111111',
+  ]);
+  save(11, {
+    name: 'I funghi danzanti',
+    mood: 'autunno',
+    par: 35,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => autumn(heights, x, y, h)),
+    bell: { x: 16, y: 6 }, // secret
+    spawn: { x: 2, y: 12 },
+    exit: { x: 6, y: 0, requires: 5 },
+    fish: [{ x: 2, y: 10 }, { x: 13, y: 8 }, { x: 16, y: 13 }, { x: 1, y: 5 }, { x: 2, y: 0 }, { x: 7, y: 3 }],
+    checkpoints: [{ x: 0, y: 4 }],
+    movingCushions: [
+      { path: [[0, 8], [4, 8]], speed: 1.3 },
+      { path: [[4, 0], [4, 3]], speed: 1 },
+    ],
+    enemies: [{ type: 'granchio', path: [[11, 10], [15, 10]], speed: 1.5 }],
+    hints: ['Due funghi: il secondo ti porta sulla rupe più alta'],
+  });
+}
+
+// ---------------- Level 12: Il mulino ad acqua (pressure plates)
+{
+  const heights = parse([
+    '.............411114',
+    '.............411114',
+    '.............411114',
+    '.............411114',
+    '.............441444',
+    '.............111111',
+    '111111.......111111',
+    '111111.......111111',
+    '111111.......111111',
+    '111111.......111111',
+    '111111.......111111',
+    '111111.......111111',
+  ]);
+  save(12, {
+    name: 'Il mulino ad acqua',
+    par: 30,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => (h >= 4 ? 'roccia' : y <= 3 && x >= 14 ? 'fiorito' : x >= 13 ? 'sentiero' : autumn(heights, x, y, h))),
+    bell: { x: 14, y: 3 }, // secret
+    spawn: { x: 1, y: 10 },
+    exit: { x: 16, y: 1, requires: 5 },
+    fish: [{ x: 1, y: 7 }, { x: 3, y: 10 }, { x: 17, y: 10 }, { x: 14, y: 6 }, { x: 14, y: 1 }, { x: 17, y: 2 }],
+    plates: [
+      { x: 4, y: 8, time: 6, bridge: cellsLine(6, 8, 12, 8), gate: [] },
+      { x: 16, y: 9, time: 6, bridge: [], gate: [[15, 4]] },
+    ],
+    checkpoints: [{ x: 17, y: 6 }],
+    enemies: [{ type: 'granchio', path: [[13, 11], [18, 11]], speed: 1.4 }],
+    hints: ['Le pedane funzionano solo per qualche secondo: corri!', 'Ripremi la pedana per far ripartire il tempo'],
+  });
+}
+
+// ---------------- Level 13: La gola del vento (updrafts)
+{
+  const heights = parse([
+    '444444.7777.....',
+    '444444.7777.....',
+    '444444.7777.....',
+    '444444.7777.....',
+    '444444..........',
+    '444444..........',
+    '444444..........',
+    '................',
+    '111111..........',
+    '111111....111111',
+    '111111....111111',
+    '111111....111111',
+    '111111....111111',
+    '111111....111111',
+  ]);
+  save(13, {
+    name: 'La gola del vento',
+    mood: 'nuvole',
+    par: 30,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => autumn(heights, x, y, h)),
+    bell: { x: 15, y: 9 }, // secret
+    spawn: { x: 3, y: 12 },
+    exit: { x: 8, y: 0, requires: 4 },
+    fish: [{ x: 4, y: 12 }, { x: 12, y: 10 }, { x: 15, y: 13 }, { x: 1, y: 3 }, { x: 9, y: 2 }],
+    checkpoints: [{ x: 0, y: 5 }],
+    winds: [updraft(1, 8, 2, 2, 4), updraft(4, 1, 2, 2, 7)],
+    enemies: [{ type: 'riccio', path: [[10, 11], [15, 11]], speed: 1.3 }],
+    hints: ['Le foglie che salgono sono una corrente: entraci e ti solleva', 'In cima usa il doppio salto per raggiungere il bordo'],
+  });
+}
+
+// ---------------- Level 14: La palude (the tide)
+{
+  const heights = parse([
+    '222111111111111333',
+    '222111111111111333',
+    '222111221111111333',
+    '111111221112211111',
+    '111111111112211111',
+    '112211111111111221',
+    '112211111111111221',
+    '111111112211111111',
+    '111111112211111111',
+    '122111111111112211',
+    '122111111111112211',
+    '111111111111111111',
+    '222111111111111111',
+    '222111111111111111',
+  ]);
+  const mud = new Set(['4,3', '5,3', '4,4', '5,4', '12,7', '13,7', '12,8', '6,11', '7,11', '8,11']);
+  save(14, {
+    name: 'La palude',
+    mood: 'autunno',
+    par: 40,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => (h >= 3 ? 'roccia' : h === 2 ? 'muschio' : mud.has(`${x},${y}`) ? 'fango' : 'foglie')),
+    bell: { x: 17, y: 1 }, // secret
+    spawn: { x: 1, y: 12 },
+    exit: { x: 16, y: 0, requires: 4 },
+    fish: [{ x: 7, y: 2 }, { x: 3, y: 5 }, { x: 9, y: 7 }, { x: 15, y: 5 }, { x: 14, y: 9 }],
+    checkpoints: [{ x: 1, y: 9 }, { x: 11, y: 3 }],
+    tide: { dry: 4.5, wet: 3 },
+    enemies: [{ type: 'rana', path: [[3, 11], [10, 11]], speed: 1 }],
+    hints: ['Arriva la marea: quando l’acqua sale, resta sui dossi!', 'Il fango ti rallenta: occhio ai tempi'],
+  });
+}
+
+// ---------------- Level 15: Il vecchio ponte (planks and a plate)
+{
+  const heights = parse([
+    '.......................3333',
+    '.......................3333',
+    '...........................',
+    '............1111.......1111',
+    '11111.......1111.......1111',
+    '11111.......1111.......1111',
+    '11111.......1111.......1111',
+    '11111.......1111.......1111',
+    '11111.......1111.......1111',
+    '11111.......1111.......1111',
+    '11111.......1111...........',
+    '...........................',
+  ]);
+  save(15, {
+    name: 'Il vecchio ponte',
+    mood: 'autunno',
+    par: 30,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => (h >= 3 ? 'muschio' : x >= 12 && x <= 15 ? 'assi' : autumn(heights, x, y, h))),
+    bell: { x: 26, y: 1 }, // secret
+    spawn: { x: 1, y: 8 },
+    exit: { x: 24, y: 0, requires: 4 },
+    fish: [{ x: 1, y: 5 }, { x: 3, y: 9 }, { x: 8, y: 7, z: 1 }, { x: 14, y: 4 }, { x: 25, y: 8 }],
+    crumbles: planks(5, 7, 11, 7, 1),
+    plates: [{ x: 13, y: 9, time: 5, bridge: cellsLine(16, 6, 22, 6), gate: [] }],
+    checkpoints: [{ x: 14, y: 5 }],
+    enemies: [{ type: 'riccio', path: [[12, 10], [15, 10]], speed: 1.2 }],
+    hints: ['Assi vecchie e una pedana a tempo: niente esitazioni'],
+  });
+}
+
+// ---------------- Level 16: La cascata (updraft and a moving mushroom)
+{
+  const heights = parse([
+    '5555558888..33333',
+    '5555558888..33333',
+    '5555558888..33333',
+    '5555558888..33333',
+    '555555......33333',
+    '555555......33333',
+    '555555......33333',
+    '555555...........',
+    '.................',
+    '111111....1111111',
+    '111111....1111111',
+    '111111....1111111',
+    '111111....1111111',
+    '111111....1111111',
+  ]);
+  save(16, {
+    name: 'La cascata',
+    par: 35,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => (h >= 8 ? 'roccia' : h === 5 ? 'muschio' : h === 3 ? 'ciottoli' : autumn(heights, x, y, h))),
+    bell: { x: 16, y: 6 }, // secret
+    spawn: { x: 2, y: 12 },
+    exit: { x: 14, y: 0, requires: 5 },
+    fish: [{ x: 2, y: 11 }, { x: 13, y: 10 }, { x: 16, y: 13 }, { x: 1, y: 4 }, { x: 8, y: 2 }, { x: 15, y: 5 }],
+    checkpoints: [{ x: 0, y: 6 }, { x: 12, y: 5 }],
+    movingCushions: [{ path: [[0, 9], [5, 9]], speed: 1.3 }],
+    winds: [updraft(3, 1, 2, 2, 8, 2.4, 1.2)],
+    enemies: [{ type: 'granchio', path: [[11, 11], [16, 11]], speed: 1.5 }],
+    hints: ['Fungo, poi corrente: sali fino in cima alla cascata'],
+  });
+}
+
+// ---------------- Level 17: La laguna (tide and a raft)
+{
+  const heights = parse([
+    '...............33333',
+    '...............33333',
+    '...............33333',
+    '...............33333',
+    '...............33333',
+    '.....111111111......',
+    '.....1111111113.....',
+    '.....111111111......',
+    '22222111211111......',
+    '22222111111111......',
+    '22222111111211......',
+    '22222111111111......',
+    '22222111111111......',
+  ]);
+  save(17, {
+    name: 'La laguna',
+    mood: 'tramonto',
+    par: 50,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => (h >= 3 ? 'roccia' : h === 2 ? 'muschio' : 'foglie')),
+    bell: { x: 19, y: 4 }, // secret
+    spawn: { x: 1, y: 10 },
+    exit: { x: 17, y: 0, requires: 5 },
+    fish: [{ x: 1, y: 9 }, { x: 8, y: 8 }, { x: 11, y: 10 }, { x: 6, y: 6 }, { x: 13, y: 12 }, { x: 18, y: 2 }],
+    checkpoints: [{ x: 0, y: 12 }, { x: 16, y: 4 }],
+    tide: { dry: 5, wet: 2.5 },
+    platforms: [{ w: 1, d: 1, z: 3, path: [[14, 5], [14, 0]], speed: 1 }],
+    enemies: [{ type: 'rana', path: [[6, 11], [12, 11]], speed: 1 }],
+    hints: ['La zattera parte dallo scoglio: arrivaci prima della marea'],
+  });
+}
+
+// ---------------- Level 18: La quercia (the crow)
+{
+  const heights = parse([
+    '......2222......',
+    '......2222......',
+    '....11111111....',
+    '...1111111111...',
+    '..441111111144..',
+    '..441111111144..',
+    '..111111111111..',
+    '..111111111111..',
+    '..111111111111..',
+    '..111111111111..',
+    '...1111111111...',
+    '....11111111....',
+    '.......11.......',
+    '.......11.......',
+    '......1111......',
+    '......1111......',
+  ]);
+  save(18, {
+    name: 'La quercia',
+    mood: 'autunno',
+    par: 65,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => (y <= 1 ? 'lastre' : h >= 4 ? 'muschio' : y >= 12 ? 'assi' : shore(heights, x, y) ? 'sabbia' : 'foglie')),
+    bell: { x: 12, y: 4 }, // secret
+    spawn: { x: 7, y: 14 },
+    exit: { x: 7, y: 0, requires: 4 },
+    boss: { x: 7, y: 7, radius: 3.5, kind: 'corvo' },
+    fish: [{ x: 2, y: 4 }, { x: 13, y: 5 }, { x: 7, y: 9 }, { x: 5, y: 8 }, { x: 10, y: 8 }],
+    checkpoints: [{ x: 7, y: 11 }],
+    winds: [updraft(4, 4, 1, 2, 4), updraft(11, 4, 1, 2, 4)],
+    hints: ['Il corvo è più veloce del gabbiano', 'Le correnti portano ai rami alti'],
   });
 }
 console.log('levels written');

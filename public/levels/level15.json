@@ -1,0 +1,140 @@
+{
+  "name": "Il vecchio ponte",
+  "mood": "autunno",
+  "par": 30,
+  "heights": [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  "tiles": [
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "assi", "assi", "assi", "assi", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "muschio", "muschio", "muschio", "muschio"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "assi", "assi", "assi", "assi", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "muschio", "muschio", "muschio", "muschio"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "assi", "assi", "assi", "assi", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "assi", "assi", "assi", "assi", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "sabbia", "sabbia", "sabbia"],
+    ["sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "assi", "assi", "assi", "assi", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "assi", "assi", "assi", "assi", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "assi", "assi", "assi", "assi", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "assi", "assi", "assi", "assi", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "assi", "assi", "assi", "assi", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "assi", "assi", "assi", "assi", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "sabbia", "sabbia", "sabbia"],
+    ["sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "assi", "assi", "assi", "assi", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "assi", "assi", "assi", "assi", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"]
+  ],
+  "bell": {
+    "x": 26,
+    "y": 1
+  },
+  "spawn": {
+    "x": 1,
+    "y": 8
+  },
+  "exit": {
+    "x": 24,
+    "y": 0,
+    "requires": 4
+  },
+  "fish": [
+    {
+      "x": 1,
+      "y": 5
+    },
+    {
+      "x": 3,
+      "y": 9
+    },
+    {
+      "x": 8,
+      "y": 7,
+      "z": 1
+    },
+    {
+      "x": 14,
+      "y": 4
+    },
+    {
+      "x": 25,
+      "y": 8
+    }
+  ],
+  "crumbles": [
+    {
+      "x": 5,
+      "y": 7,
+      "z": 1
+    },
+    {
+      "x": 6,
+      "y": 7,
+      "z": 1
+    },
+    {
+      "x": 7,
+      "y": 7,
+      "z": 1
+    },
+    {
+      "x": 8,
+      "y": 7,
+      "z": 1
+    },
+    {
+      "x": 9,
+      "y": 7,
+      "z": 1
+    },
+    {
+      "x": 10,
+      "y": 7,
+      "z": 1
+    },
+    {
+      "x": 11,
+      "y": 7,
+      "z": 1
+    }
+  ],
+  "plates": [
+    {
+      "x": 13,
+      "y": 9,
+      "time": 5,
+      "bridge": [
+        [16, 6],
+        [17, 6],
+        [18, 6],
+        [19, 6],
+        [20, 6],
+        [21, 6],
+        [22, 6]
+      ],
+      "gate": []
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 14,
+      "y": 5
+    }
+  ],
+  "enemies": [
+    {
+      "type": "riccio",
+      "path": [
+        [12, 10],
+        [15, 10]
+      ],
+      "speed": 1.2
+    }
+  ],
+  "hints": ["Assi vecchie e una pedana a tempo: niente esitazioni"]
+}

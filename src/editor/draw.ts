@@ -15,6 +15,7 @@ export const MAT_COLOR: Record<Material, string> = {
   assi: '#9a6a40',
   ghiaccio: '#bfe4f2',
   fango: '#5a3e26',
+  foglie: '#c8702a',
 };
 export const ICONS: Record<string, string> = {
   spawn: '🐱',
@@ -209,6 +210,27 @@ export function drawEditor(canvas: HTMLCanvasElement, g0: CanvasRenderingContext
   if (l.bell) {
     icon('🔔', l.bell.x, l.bell.y);
     if (l.bell.z !== undefined) tag(`z${l.bell.z}`, l.bell.x, l.bell.y);
+  }
+  // World 2 mechanics (shown, not editable here yet).
+  for (const m of l.movingCushions ?? []) {
+    drawPath(m.path, '#ff9a6a');
+    icon(ICONS.cushion!, m.path[0]![0], m.path[0]![1]);
+  }
+  for (const p of l.plates ?? []) {
+    for (const [x, y] of p.bridge) {
+      g.fillStyle = 'rgba(160,110,60,.45)';
+      g.fillRect(x * C + 2, y * C + C * 0.3, C - 4, C * 0.4);
+    }
+    icon('⏺', p.x, p.y);
+    tag(`${p.time}s`, p.x, p.y);
+  }
+  for (const w of l.winds) if (w.up !== undefined) tag(`↑${w.up}`, w.x, w.y);
+  if (l.tide) {
+    g.fillStyle = '#9fd8ff';
+    g.font = `bold ${Math.round(C * 0.4)}px system-ui`;
+    g.textAlign = 'left';
+    g.fillText(`🌊 ${l.tide.dry}s / ${l.tide.wet}s`, 6, C * 0.5);
+    g.textAlign = 'center';
   }
   icon(ICONS.spawn!, l.spawn.x, l.spawn.y, 0.65);
   icon(ICONS.exit!, l.exit.x, l.exit.y, 0.65);

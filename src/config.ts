@@ -67,4 +67,6 @@ export const START_LIVES = 7;
 /** Seconds of invulnerability after a respawn. */
 export const INVULN_TIME = 1.5;
 /** Level keys in play order (public/levels/<key>.json). */
-export const LEVELS = ['level1', 'level2', 'level3', 'level4', 'level5', 'level6', 'level7', 'level8', 'level9'] as const;
+export const LEVELS = ['level1', 'level2', 'level3', 'level4', 'level5', 'level6', 'level7', 'level8', 'level9', 'level10', 'level11', 'level12', 'level13', 'level14', 'level15', 'level16', 'level17', 'level18'] as const;
+/** Levels per world (the map shows one world at a time). */
+export const WORLD_SIZE = 9;

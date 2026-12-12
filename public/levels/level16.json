@@ -1,0 +1,119 @@
+{
+  "name": "La cascata",
+  "par": 35,
+  "heights": [
+    [5, 5, 5, 5, 5, 5, 8, 8, 8, 8, 0, 0, 3, 3, 3, 3, 3],
+    [5, 5, 5, 5, 5, 5, 8, 8, 8, 8, 0, 0, 3, 3, 3, 3, 3],
+    [5, 5, 5, 5, 5, 5, 8, 8, 8, 8, 0, 0, 3, 3, 3, 3, 3],
+    [5, 5, 5, 5, 5, 5, 8, 8, 8, 8, 0, 0, 3, 3, 3, 3, 3],
+    [5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3],
+    [5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3],
+    [5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3],
+    [5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1]
+  ],
+  "tiles": [
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "roccia", "roccia", "roccia", "roccia", "foglie", "foglie", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "roccia", "roccia", "roccia", "roccia", "foglie", "foglie", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "roccia", "roccia", "roccia", "roccia", "foglie", "foglie", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "roccia", "roccia", "roccia", "roccia", "foglie", "foglie", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "foglie", "foglie", "foglie", "foglie", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"]
+  ],
+  "bell": {
+    "x": 16,
+    "y": 6
+  },
+  "spawn": {
+    "x": 2,
+    "y": 12
+  },
+  "exit": {
+    "x": 14,
+    "y": 0,
+    "requires": 5
+  },
+  "fish": [
+    {
+      "x": 2,
+      "y": 11
+    },
+    {
+      "x": 13,
+      "y": 10
+    },
+    {
+      "x": 16,
+      "y": 13
+    },
+    {
+      "x": 1,
+      "y": 4
+    },
+    {
+      "x": 8,
+      "y": 2
+    },
+    {
+      "x": 15,
+      "y": 5
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 0,
+      "y": 6
+    },
+    {
+      "x": 12,
+      "y": 5
+    }
+  ],
+  "movingCushions": [
+    {
+      "path": [
+        [0, 9],
+        [5, 9]
+      ],
+      "speed": 1.3
+    }
+  ],
+  "winds": [
+    {
+      "x": 3,
+      "y": 1,
+      "w": 2,
+      "d": 2,
+      "dx": 0,
+      "dy": 0,
+      "strength": 1,
+      "on": 2.4,
+      "off": 1.2,
+      "up": 8
+    }
+  ],
+  "enemies": [
+    {
+      "type": "granchio",
+      "path": [
+        [11, 11],
+        [16, 11]
+      ],
+      "speed": 1.5
+    }
+  ],
+  "hints": ["Fungo, poi corrente: sali fino in cima alla cascata"]
+}

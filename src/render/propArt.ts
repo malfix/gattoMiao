@@ -711,3 +711,20 @@ export function drawLeaf(c: Ctx): void {
   c.stroke();
 }
 
+
+/** Pressure plate: a round, slightly raised stone disc on the tile, TILE_W × TILE_H (tile diamond). */
+export function drawPlate(c: Ctx): void {
+  const cx = TILE_W / 2, cy = TILE_H / 2;
+  ell(c, cx, cy + 2, 21, 10.5, 'rgba(20,20,10,.35)');
+  ell(c, cx, cy + 1, 20, 10, '#6e6a60');
+  ell(c, cx, cy - 0.5, 19, 9.5, '#a8a294');
+  ell(c, cx - 4, cy - 2.5, 9, 3.5, 'rgba(255,255,240,.3)');
+  c.strokeStyle = 'rgba(60,55,45,.6)';
+  c.lineWidth = 0.8;
+  c.beginPath();
+  c.ellipse(cx, cy - 0.5, 12, 6, 0, 0, TAU);
+  c.stroke();
+  // Paw print in the middle: press here.
+  ell(c, cx, cy + 0.5, 3.2, 2.2, 'rgba(70,60,50,.6)');
+  for (const [dx, dy] of [[-3.5, -2.6], [-1.2, -3.8], [1.2, -3.8], [3.5, -2.6]] as const) ell(c, cx + dx, cy + dy, 1, 0.8, 'rgba(70,60,50,.6)');
+}

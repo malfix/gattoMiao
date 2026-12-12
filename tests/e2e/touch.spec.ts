@@ -65,7 +65,7 @@ test.describe('touch device', () => {
   test('the stick base trails a thumb that slides past its edge; jumping vibrates', async ({ page }) => {
     await page.addInitScript(() => {
       (window as any).__buzz = [];
-      Navigator.prototype.vibrate = function (p: VibratePattern) {
+      (Navigator.prototype as any).vibrate = function (p: unknown) {
         (window as any).__buzz.push(p);
         return true;
       };

@@ -10,6 +10,8 @@ import { progressStore } from '../systems/progressStore';
 import { addBackButton, MenuNav } from './menuNav';
 
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
+/** Rows shown at once (the list scrolls). */
+const VISIBLE = 9;
 
 interface Entry {
   key: string;
@@ -25,6 +27,8 @@ export class LevelSelectScene extends Phaser.Scene {
   private status!: Phaser.GameObjects.Text;
   private starsText!: Phaser.GameObjects.Text;
   private cursor = 0;
+  /** First entry shown in the row window. */
+  private top = 0;
   private nav!: MenuNav;
   private leaving = false;
 
@@ -58,11 +62,16 @@ export class LevelSelectScene extends Phaser.Scene {
     this.add
       .text(width / 2 - 400, height * 0.21, t('levels.header'), { ...TEXT, fontSize: '20px', color: '#a89cb8' });
     // Touch / mouse: tap a row to select it, tap the selected row to play.
-    this.rows = this.entries.map((_, i) =>
+    // A window of VISIBLE rows that scrolls with the cursor.
+    this.rows = Array.from({ length: Math.min(VISIBLE, this.entries.length) }, (_, r) =>
       this.add
-        .text(width / 2 - 400, height * 0.27 + i * 31, '', { ...TEXT, fontSize: '20px' })
+        .text(width / 2 - 400, height * 0.27 + r * 31, '', { ...TEXT, fontSize: '20px' })
         .setInteractive({ useHandCursor: true })
-        .on('pointerdown', () => (i === this.cursor ? this.play() : this.move(i - this.cursor))),
+        .on('pointerdown', () => {
+          const i = this.top + r;
+          if (i === this.cursor) this.play();
+          else this.move(i - this.cursor);
+        }),
     );
     this.starsText = this.add.text(width / 2, height * 0.77, '', { ...TEXT, fontSize: '16px', color: '#cfc4dc', align: 'center' }).setOrigin(0.5);
     this.status = this.add.text(width / 2, height * 0.86, '', { ...TEXT, fontSize: '18px', color: '#ff9f9f' }).setOrigin(0.5);
@@ -120,7 +129,10 @@ export class LevelSelectScene extends Phaser.Scene {
 
   private refresh(): void {
     const progress = progressStore.get();
-    this.entries.forEach((e, i) => {
+    this.top = Math.max(0, Math.min(this.cursor - Math.floor(VISIBLE / 2), this.entries.length - VISIBLE));
+    this.rows.forEach((row, r) => {
+      const i = this.top + r;
+      const e = this.entries[i]!;
       const selected = i === this.cursor;
       const unlocked = isUnlocked(progress, LEVELS, e.key);
       const rec = progress.levels[e.key];
@@ -129,7 +141,7 @@ export class LevelSelectScene extends Phaser.Scene {
       const label = unlocked
         ? `${num}${e.name.padEnd(21)}${(rec ? `${rec.bestFish}/${e.fish}` : `–/${e.fish}`).padEnd(8)}${(rec ? formatTime(rec.bestTime) : '–').padEnd(10)}${stars}${rec?.bell ? '  🔔' : ''}`
         : `${num}${t('levels.locked').padEnd(21)}`;
-      this.rows[i]!
+      row
         .setText(`${selected ? '▶ ' : '  '}${label}`)
         .setColor(!unlocked ? '#6f6680' : selected ? '#ffd27f' : '#fff4dc');
     });

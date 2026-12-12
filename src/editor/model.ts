@@ -11,7 +11,10 @@ export const PLAYTEST_KEY = 'gattoMiao.customLevel';
 /** Level key the game uses for a play-tested level. */
 export const CUSTOM_LEVEL = 'custom';
 
-export type Level = Required<Omit<LevelData, 'tiles' | 'par' | 'bell' | 'mood' | 'boss'>> & {
+export type Level = Required<Omit<LevelData, 'tiles' | 'par' | 'bell' | 'mood' | 'boss' | 'movingCushions' | 'plates' | 'tide'>> & {
+  movingCushions?: LevelData['movingCushions'];
+  plates?: LevelData['plates'];
+  tide?: LevelData['tide'];
   tiles: (Material | null)[][];
   par?: number;
   bell?: EntityPoint;
@@ -68,6 +71,10 @@ export function normalize(raw: LevelData): Level {
     ...(raw.bell ? { bell: { ...raw.bell } } : {}),
     ...(raw.mood ? { mood: raw.mood } : {}),
     ...(raw.boss ? { boss: { ...raw.boss } } : {}),
+    // World 2 mechanics: kept as they are (not editable in the editor yet).
+    ...(raw.movingCushions ? { movingCushions: structuredClone(raw.movingCushions) } : {}),
+    ...(raw.plates ? { plates: structuredClone(raw.plates) } : {}),
+    ...(raw.tide ? { tide: { ...raw.tide } } : {}),
   };
 }
 
@@ -83,7 +90,11 @@ export function toJSON(l: Level): LevelData {
   for (const k of ['fish', 'checkpoints', 'breakables', 'hazards', 'enemies', 'platforms', 'cushions'] as const) if (l[k].length) out[k] = l[k];
   if (l.bell) out.bell = l.bell;
   if (l.boss) out.boss = l.boss;
-  for (const k of ['crumbles', 'switches', 'winds', 'hints'] as const) if (l[k].length) out[k] = l[k];
+  for (const k of ['crumbles', 'switches', 'winds'] as const) if (l[k].length) out[k] = l[k];
+  if (l.movingCushions?.length) out.movingCushions = l.movingCushions;
+  if (l.plates?.length) out.plates = l.plates;
+  if (l.tide) out.tide = l.tide;
+  if (l.hints.length) out.hints = l.hints;
   return out as unknown as LevelData;
 }
 

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { LEVELS } from '../config';
+import { LEVELS, WORLD_SIZE } from '../config';
 import { levelName, t } from '../core/i18n';
 import { worldToScreen } from '../core/iso';
 import { formatTime, isUnlocked, levelStars, starString } from '../core/progress';
@@ -31,7 +31,14 @@ const NODES: [number, number][] = [
   [355, 320],
 ];
 /** What each island is made of (its look on the map). */
-const ISLAND: Material[] = ['prato', 'roccia', 'ciottoli', 'muschio', 'assi', 'lastre', 'sabbia', 'ghiaccio', 'roccia'];
+const ISLAND: Material[] = [
+  // World 1
+  'prato', 'roccia', 'ciottoli', 'muschio', 'assi', 'lastre', 'sabbia', 'ghiaccio', 'roccia',
+  // World 2
+  'foglie', 'foglie', 'sentiero', 'muschio', 'fango', 'assi', 'muschio', 'foglie', 'foglie',
+];
+/** Node of a level on its world's page. */
+const nodeOf = (i: number) => NODES[i % WORLD_SIZE]!;
 /** Rows of the variant chooser: the level as is, then the variants. */
 const CHOICES: (VariantId | null)[] = [null, ...VARIANTS.map((v) => v.id)];
 
@@ -60,6 +67,14 @@ export class MapScene extends Phaser.Scene {
     preloadLevels(this);
   }
 
+  /** First level of the world shown. */
+  private first = 0;
+  private wantCursor: number | null = null;
+
+  init(data: { cursor?: number }): void {
+    this.wantCursor = data.cursor ?? null;
+  }
+
   create(): void {
     setupView(this);
     this.cameras.main.fadeIn(180, 29, 26, 36);
@@ -78,13 +93,19 @@ export class MapScene extends Phaser.Scene {
     });
 
     this.water = this.add.tileSprite(0, 0, width, height, waterRectKey(0)).setOrigin(0).setTileScale(1 / DPR).setAlpha(0.95);
-    this.add.text(width / 2, 34, t('map.title'), { ...TEXT, fontSize: '36px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 7 }).setOrigin(0.5);
+    // Start on the first level not completed yet (or where a page change asked for).
+    const firstOpen = LEVELS.findIndex((k) => !(k in progress.levels));
+    this.cursor = this.wantCursor ?? (firstOpen >= 0 ? firstOpen : LEVELS.length - 1);
+    this.first = Math.floor(this.cursor / WORLD_SIZE) * WORLD_SIZE;
+    const page = LEVELS.slice(this.first, this.first + WORLD_SIZE);
+    const world = this.first / WORLD_SIZE + 1;
+    this.add.text(width / 2, 34, t(`map.world${world}` as 'map.world1'), { ...TEXT, fontSize: '36px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 7 }).setOrigin(0.5);
 
     // Route.
     const g = this.add.graphics();
-    for (let i = 1; i < NODES.length; i++) {
-      const [ax, ay] = NODES[i - 1]!;
-      const [bx, by] = NODES[i]!;
+    for (let i = this.first + 1; i < this.first + page.length; i++) {
+      const [ax, ay] = nodeOf(i - 1);
+      const [bx, by] = nodeOf(i);
       const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 12);
       const done = LEVELS[i - 1]! in progress.levels;
       g.fillStyle(done ? 0xffe0a0 : 0xffffff, done ? 0.9 : 0.35);
@@ -92,12 +113,13 @@ export class MapScene extends Phaser.Scene {
     }
 
     // Islands.
-    LEVELS.forEach((key, i) => this.drawIsland(i, isUnlocked(progress, LEVELS, key)));
+    page.forEach((key, k) => this.drawIsland(this.first + k, isUnlocked(progress, LEVELS, key)));
     flushAtlas(this);
 
     // Labels under the islands.
-    LEVELS.forEach((key, i) => {
-      const [x, y] = NODES[i]!;
+    page.forEach((key, k) => {
+      const i = this.first + k;
+      const [x, y] = nodeOf(i);
       const lv = this.levels[i];
       const rec = progress.levels[key];
       const open = isUnlocked(progress, LEVELS, key);
@@ -127,10 +149,11 @@ export class MapScene extends Phaser.Scene {
     );
     this.status = this.add.text(width / 2, height - 22, '', { ...TEXT, fontSize: '14px', color: '#a89cb8' }).setOrigin(0.5);
 
-    // Start on the first level not completed yet.
-    const firstOpen = LEVELS.findIndex((k) => !(k in progress.levels));
-    this.cursor = firstOpen >= 0 ? firstOpen : LEVELS.length - 1;
     this.placeMarker(false);
+    // Other worlds: arrows at the edges of the page.
+    if (this.first > 0) this.add.text(18, height * 0.42, '◀', { ...TEXT, fontSize: '28px', color: '#ffd27f' }).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.select(this.first - 1));
+    if (this.first + WORLD_SIZE < LEVELS.length)
+      this.add.text(width - 40, height * 0.42, '▶', { ...TEXT, fontSize: '28px', color: '#ffd27f' }).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.select(this.first + WORLD_SIZE));
 
     const back = () => {
       if (this.leaving) return;
@@ -170,15 +193,16 @@ export class MapScene extends Phaser.Scene {
 
   /** A 2 × 2 island of terrain blocks; the boss level gets a little tower. */
   private drawIsland(i: number, open: boolean): void {
-    const [x, y] = NODES[i]!;
-    const kind = ISLAND[i]!;
+    const [x, y] = nodeOf(i);
+    const kind = ISLAND[i] ?? 'prato';
     const cells: [number, number, number][] = [
       [0, 0, 1],
       [1, 0, 1],
       [0, 1, 1],
       [1, 1, 1],
     ];
-    if (i === LEVELS.length - 1) cells.splice(1, 0, [0, 0, 2], [0, 0, 3]);
+    // The boss level of each world gets a tower (lighthouse, oak).
+    if (i % WORLD_SIZE === WORLD_SIZE - 1) cells.splice(1, 0, [0, 0, 2], [0, 0, 3]);
     cells.sort((a, b) => a[0] + a[1] - (b[0] + b[1]) || a[2] - b[2]);
     for (const [cx, cy, z] of cells) {
       const p = worldToScreen(cx - 1, cy - 1, z);
@@ -190,7 +214,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   private placeMarker(animate: boolean): void {
-    const [x, y] = NODES[this.cursor]!;
+    const [x, y] = nodeOf(this.cursor);
     this.tweens.killTweensOf(this.marker);
     if (!animate) {
       this.marker.setPosition(x, y - 22);
@@ -204,6 +228,12 @@ export class MapScene extends Phaser.Scene {
     if (this.leaving) return;
     const n = Math.max(0, Math.min(LEVELS.length - 1, i));
     if (n === this.cursor) return;
+    if (Math.floor(n / WORLD_SIZE) !== Math.floor(this.cursor / WORLD_SIZE)) {
+      // Another world: redraw the map on its page.
+      audio.play('select');
+      this.scene.restart({ cursor: n });
+      return;
+    }
     this.cursor = n;
     this.choice = 0;
     audio.play('select');

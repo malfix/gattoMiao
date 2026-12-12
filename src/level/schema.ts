@@ -1,5 +1,5 @@
 /** Surface materials (the top block of a column). Visual, except ghiaccio (slippery) and fango (slow): see SURFACES in config. */
-export const MATERIALS = ['prato', 'fiorito', 'erbaalta', 'sentiero', 'ciottoli', 'ghiaia', 'sabbia', 'roccia', 'muschio', 'lastre', 'assi', 'ghiaccio', 'fango'] as const;
+export const MATERIALS = ['prato', 'fiorito', 'erbaalta', 'sentiero', 'ciottoli', 'ghiaia', 'sabbia', 'roccia', 'muschio', 'lastre', 'assi', 'ghiaccio', 'fango', 'foglie'] as const;
 export type Material = (typeof MATERIALS)[number];
 
 export interface CellPoint {
@@ -70,10 +70,32 @@ export interface WindDef extends CellPoint {
   strength: number;
   on: number;
   off: number;
+  /** Updraft: lifts the cat up to this height (dx, dy may then be 0). */
+  up?: number;
+}
+
+/** A bouncy mushroom that travels along a path of cells (flat ground, like enemies). */
+export interface MovingCushionDef {
+  path: [number, number][];
+  speed: number;
+}
+
+/**
+ * Pressure plate: standing on it raises the `bridge` planks and sinks the `gate` palisades for
+ * `time` seconds, then everything goes back (a lever that does not stay pulled).
+ */
+export interface PlateDef extends SwitchDef {
+  time: number;
+}
+
+/** Tide: every cell of height 1 floods for `wet` seconds after `dry` seconds above water (with 1.5 s rise and fall). */
+export interface TideDef {
+  dry: number;
+  wet: number;
 }
 
 /** Light of the level: a colour wash over the whole scene (none = plain daylight). */
-export const MOODS = ['alba', 'tramonto', 'nuvole', 'gelo'] as const;
+export const MOODS = ['alba', 'tramonto', 'nuvole', 'gelo', 'autunno'] as const;
 export type Mood = (typeof MOODS)[number];
 
 /** Level file as authored (public/levels/*.json). Array fields are optional there. */
@@ -94,11 +116,14 @@ export interface LevelData {
   /** Bouncy cushions on top of a cell: landing on one throws the cat up (higher with jump held). */
   cushions?: CellPoint[];
   /** Seagull boss circling over the arena centred on this cell (radius in tiles, default 3). The exit opens only once it is beaten. */
-  boss?: CellPoint & { radius?: number };
+  boss?: CellPoint & { radius?: number; kind?: 'gabbiano' | 'corvo' };
   /** Secret golden bell (one per level, optional): collected bells unlock extra cat breeds. */
   bell?: EntityPoint;
   crumbles?: CrumbleDef[];
   switches?: SwitchDef[];
+  movingCushions?: MovingCushionDef[];
+  plates?: PlateDef[];
+  tide?: TideDef;
   winds?: WindDef[];
   /** Tutorial tips shown one after another when the level starts. */
   hints?: string[];

@@ -1,0 +1,115 @@
+{
+  "name": "La gola del vento",
+  "mood": "nuvole",
+  "par": 30,
+  "heights": [
+    [4, 4, 4, 4, 4, 4, 0, 7, 7, 7, 7, 0, 0, 0, 0, 0],
+    [4, 4, 4, 4, 4, 4, 0, 7, 7, 7, 7, 0, 0, 0, 0, 0],
+    [4, 4, 4, 4, 4, 4, 0, 7, 7, 7, 7, 0, 0, 0, 0, 0],
+    [4, 4, 4, 4, 4, 4, 0, 7, 7, 7, 7, 0, 0, 0, 0, 0],
+    [4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]
+  ],
+  "tiles": [
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "roccia", "roccia", "roccia", "roccia", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "roccia", "roccia", "roccia", "roccia", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "roccia", "roccia", "roccia", "roccia", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "roccia", "roccia", "roccia", "roccia", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["muschio", "muschio", "muschio", "muschio", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie"]
+  ],
+  "bell": {
+    "x": 15,
+    "y": 9
+  },
+  "spawn": {
+    "x": 3,
+    "y": 12
+  },
+  "exit": {
+    "x": 8,
+    "y": 0,
+    "requires": 4
+  },
+  "fish": [
+    {
+      "x": 4,
+      "y": 12
+    },
+    {
+      "x": 12,
+      "y": 10
+    },
+    {
+      "x": 15,
+      "y": 13
+    },
+    {
+      "x": 1,
+      "y": 3
+    },
+    {
+      "x": 9,
+      "y": 2
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 0,
+      "y": 5
+    }
+  ],
+  "winds": [
+    {
+      "x": 1,
+      "y": 8,
+      "w": 2,
+      "d": 2,
+      "dx": 0,
+      "dy": 0,
+      "strength": 1,
+      "on": 2.2,
+      "off": 1.4,
+      "up": 4
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "w": 2,
+      "d": 2,
+      "dx": 0,
+      "dy": 0,
+      "strength": 1,
+      "on": 2.2,
+      "off": 1.4,
+      "up": 7
+    }
+  ],
+  "enemies": [
+    {
+      "type": "riccio",
+      "path": [
+        [10, 11],
+        [15, 11]
+      ],
+      "speed": 1.3
+    }
+  ],
+  "hints": ["Le foglie che salgono sono una corrente: entraci e ti solleva", "In cima usa il doppio salto per raggiungere il bordo"]
+}

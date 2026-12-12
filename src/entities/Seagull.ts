@@ -31,11 +31,14 @@ export class Seagull {
     cy: number,
     radius: number,
     floorZ: number,
+    /** The crow (world 2): dark and a quarter faster. */
+    readonly crow = false,
   ) {
-    this.boss = makeBoss(cx, cy, radius, floorZ);
+    this.boss = makeBoss(cx, cy, radius, floorZ, crow ? 1.25 : 1);
     this.shadow = scene.add.image(0, 0, TEX.shadow).setAlpha(0.3);
     this.target = scene.add.image(0, 0, TEX.guide).setOrigin(0.5, 0).setTintFill(0xff5a4a).setVisible(false);
     this.sprite = scene.add.image(0, 0, ...tex(scene, gullKey(0))).setOrigin(0.5, GULL_ORIGIN_Y).setScale(SCALE);
+    if (crow) this.sprite.setTint(0x4a4858);
   }
 
   /** Keeps the warning marks visible above the night darkness. */
@@ -74,7 +77,7 @@ export class Seagull {
     if (!this.vulnerable) return false;
     const down = hitBoss(this.boss);
     this.sprite.setTintFill(0xffffff);
-    this.scene.time.delayedCall(90, () => this.sprite.clearTint());
+    this.scene.time.delayedCall(90, () => (this.crow ? this.sprite.setTint(0x4a4858) : this.sprite.clearTint()));
     if (down) this.scene.tweens.add({ targets: this.sprite, alpha: 0, angle: 140, y: this.sprite.y + 20, duration: 900, delay: 300 });
     return true;
   }

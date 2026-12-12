@@ -1,0 +1,97 @@
+{
+  "name": "La palude",
+  "mood": "autunno",
+  "par": 40,
+  "heights": [
+    [2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3],
+    [2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3],
+    [2, 2, 2, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3],
+    [1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1],
+    [1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1],
+    [1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1],
+    [1, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  ],
+  "tiles": [
+    ["muschio", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "roccia", "roccia", "roccia"],
+    ["muschio", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "roccia", "roccia", "roccia"],
+    ["muschio", "muschio", "muschio", "foglie", "foglie", "foglie", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "roccia", "roccia", "roccia"],
+    ["foglie", "foglie", "foglie", "foglie", "fango", "fango", "muschio", "muschio", "foglie", "foglie", "foglie", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "fango", "fango", "foglie", "foglie", "foglie", "foglie", "foglie", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "muschio", "muschio", "foglie"],
+    ["foglie", "foglie", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "muschio", "muschio", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "muschio", "muschio", "foglie", "foglie", "fango", "fango", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "muschio", "muschio", "foglie", "foglie", "fango", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "muschio", "muschio", "foglie", "foglie"],
+    ["foglie", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "muschio", "muschio", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "fango", "fango", "fango", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["muschio", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"],
+    ["muschio", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie"]
+  ],
+  "bell": {
+    "x": 17,
+    "y": 1
+  },
+  "spawn": {
+    "x": 1,
+    "y": 12
+  },
+  "exit": {
+    "x": 16,
+    "y": 0,
+    "requires": 4
+  },
+  "fish": [
+    {
+      "x": 7,
+      "y": 2
+    },
+    {
+      "x": 3,
+      "y": 5
+    },
+    {
+      "x": 9,
+      "y": 7
+    },
+    {
+      "x": 15,
+      "y": 5
+    },
+    {
+      "x": 14,
+      "y": 9
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 1,
+      "y": 9
+    },
+    {
+      "x": 11,
+      "y": 3
+    }
+  ],
+  "tide": {
+    "dry": 4.5,
+    "wet": 3
+  },
+  "enemies": [
+    {
+      "type": "rana",
+      "path": [
+        [3, 11],
+        [10, 11]
+      ],
+      "speed": 1
+    }
+  ],
+  "hints": ["Arriva la marea: quando l’acqua sale, resta sui dossi!", "Il fango ti rallenta: occhio ai tempi"]
+}

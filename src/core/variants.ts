@@ -56,6 +56,14 @@ export function mirrorLevel(raw: LevelData): LevelData {
       if (s.gate) m.gate = s.gate.map(cell);
       return m;
     });
+  if (raw.movingCushions) out.movingCushions = raw.movingCushions.map((m) => ({ ...m, path: m.path.map(cell) }));
+  if (raw.plates)
+    out.plates = raw.plates.map((s) => {
+      const m = { ...s, x: mx(s.x) };
+      if (s.bridge) m.bridge = s.bridge.map(cell);
+      if (s.gate) m.gate = s.gate.map(cell);
+      return m;
+    });
   if (raw.winds) out.winds = raw.winds.map((w) => ({ ...w, x: W - w.x - w.w, dx: -w.dx }));
   return out;
 }

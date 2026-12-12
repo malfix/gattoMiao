@@ -1,5 +1,6 @@
 import { CAT, GRAVITY, MAX_FALL_SPEED, NORMAL_SURFACE, type Surface } from '../config';
 import { box, type Box3 } from './aabb';
+import { UPDRAFT_MAX_VZ } from './mechanics';
 import { inputToWorld } from './iso';
 import { makeBody, moveBody, type Body } from './physics';
 import type { CollisionWorld } from './world';
@@ -125,6 +126,8 @@ export interface CatEnv {
   pushY: number;
   /** Assist mode: longer coyote time and jump buffer. */
   assist?: boolean;
+  /** Upward acceleration of an updraft, tiles/s² (0 = none). */
+  lift?: number;
 }
 export const NO_ENV: CatEnv = { surface: NORMAL_SURFACE, pushX: 0, pushY: 0 };
 /** Assist mode multiplier of the coyote time and jump buffer. */
@@ -230,6 +233,14 @@ export function updateCat(cat: Cat, input: CatInput, dt: number, world: Collisio
   // A tiny downward speed keeps probing the ground, so a ground dash stays grounded (jumpable).
   if (isDashing(cat)) b.vz = -DASH_GROUND_PROBE;
   else b.vz = Math.max(b.vz - GRAVITY * dt, -MAX_FALL_SPEED);
+  // Updraft: lifts the cat (also off the ground) up to a top speed.
+  if (env.lift && !isDashing(cat) && b.vz < UPDRAFT_MAX_VZ) {
+    b.vz = Math.min(UPDRAFT_MAX_VZ, b.vz + env.lift * dt);
+    if (b.vz > 0) {
+      b.grounded = false;
+      b.ground = null;
+    }
+  }
   // Wind moves the cat without becoming its momentum: added for the move, taken off after
   // (unless a wall stopped that axis).
   b.vx += env.pushX;

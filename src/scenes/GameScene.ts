@@ -3,7 +3,7 @@ import { setupView, VIEW } from '../render/hidpi';
 import { INVULN_TIME, LEVELS, MAX_STEPS_PER_FRAME, NORMAL_SURFACE, STEP, SURFACES } from '../config';
 import type { Box3 } from '../core/aabb';
 import { isDashing, makeCat, NO_INPUT, placeCat, updateCat, type Cat, type CatEnv } from '../core/cat';
-import { windAt } from '../core/mechanics';
+import { updraftAt, windAt } from '../core/mechanics';
 import { cushionBounce } from '../core/cushion';
 import { entityDepth } from '../core/depth';
 import { heightmapScreenBounds } from '../core/iso';
@@ -28,6 +28,8 @@ import { GhostRecorder } from '../core/ghost';
 import { ghostStore } from '../systems/ghostStore';
 import { statsStore } from '../systems/statsStore';
 import { Cushion } from '../entities/Cushion';
+import { MovingCushion } from '../entities/MovingCushion';
+import { Tide } from '../entities/Tide';
 import { Lever } from '../entities/Lever';
 import { Wind } from '../entities/Wind';
 import { Checkpoint } from '../entities/Checkpoint';
@@ -96,7 +98,8 @@ export class GameScene extends Phaser.Scene {
   roombas: Roomba[] = [];
   hazards: Hazard[] = [];
   platforms: MovingPlatform[] = [];
-  cushions: Cushion[] = [];
+  cushions: (Cushion | MovingCushion)[] = [];
+  tide?: Tide;
   crumbles: Crumble[] = [];
   levers: Lever[] = [];
   winds: Wind[] = [];
@@ -150,6 +153,7 @@ export class GameScene extends Phaser.Scene {
     this.hazards = [];
     this.platforms = [];
     this.cushions = [];
+    this.tide = undefined;
     this.crumbles = [];
     this.levers = [];
     this.winds = [];
@@ -327,6 +331,11 @@ export class GameScene extends Phaser.Scene {
     for (const p of this.platforms) p.update(STEP);
     this.clock += STEP;
     for (const w of this.winds) if (w.update(STEP, this.clock)) audio.play('gust');
+    for (const c of this.cushions) if (c instanceof MovingCushion) c.update(STEP);
+    if (this.tide) {
+      const before = this.tide.level;
+      if (this.tide.update(this.clock) > 0 && before === 0) audio.play('tide');
+    }
     const ev = updateCat(cat, input, STEP, this.world!, this.catEnv());
     const standBox = bodyBox(cat.body);
     for (const c of this.crumbles) {
@@ -351,6 +360,7 @@ export class GameScene extends Phaser.Scene {
     this.recorder.sample(this.elapsed, cat.body.x, cat.body.y, cat.body.z);
     if (this.timeLimit !== null && this.elapsed >= this.timeLimit) return this.timeUp();
     statsStore.add('playTime', STEP);
+    if (this.cushions.some((c) => c instanceof MovingCushion)) this.cushionBoxes = this.cushions.map((c) => c.box);
     const bounced = cushionBounce(cat, this.cushionBoxes, input.jumpHeld);
     if (bounced >= 0) {
       this.cushions[bounced]!.squish();
@@ -380,7 +390,8 @@ export class GameScene extends Phaser.Scene {
     let surface = NORMAL_SURFACE;
     if (b.grounded && !b.ground) surface = SURFACES[this.level!.materials[Math.floor(b.y)]?.[Math.floor(b.x)] ?? ''] ?? NORMAL_SURFACE;
     const push = this.winds.length ? windAt(this.level!.winds, this.clock, b.x, b.y) : { x: 0, y: 0 };
-    return { surface, pushX: push.x, pushY: push.y, assist: assistMode.get() };
+    const lift = this.winds.length ? updraftAt(this.level!.winds, this.clock, b.x, b.y, b.z) : 0;
+    return { surface, pushX: push.x, pushY: push.y, assist: assistMode.get(), lift };
   }
 
   /** What the cat is walking on, for the footstep sound. */

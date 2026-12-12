@@ -45,6 +45,8 @@ export interface Boss {
   chain: number;
   /** Phase after the next rise: back to circling, or straight into another aim. */
   afterRise: 'circle' | 'aim';
+  /** Pace multiplier (the crow of world 2 is faster): circling, stones, dazed time. */
+  pace: number;
 }
 
 export const BOSS_HP = 3;
@@ -65,7 +67,7 @@ export const circleTime = (hp: number) => 2.2 + hp * 0.5;
 export const dazedTime = (hp: number) => 1.6 + hp * 0.25;
 export const stoneEvery = (hp: number) => 0.7 + hp * 0.25;
 
-export function makeBoss(cx: number, cy: number, radius: number, floorZ: number): Boss {
+export function makeBoss(cx: number, cy: number, radius: number, floorZ: number, pace = 1): Boss {
   return {
     phase: 'circle',
     timer: circleTime(BOSS_HP),
@@ -87,6 +89,7 @@ export function makeBoss(cx: number, cy: number, radius: number, floorZ: number)
     floorZ,
     chain: 0,
     afterRise: 'circle',
+    pace,
   };
 }
 
@@ -111,6 +114,7 @@ const ease = (t: number) => t * t * (3 - 2 * t);
 export function stepBoss(b: Boss, dt: number, s: BossSense): BossEvents {
   const ev: BossEvents = { landed: [], slammed: false, aimed: false };
   // Stones in flight.
+  dt *= b.pace;
   for (const st of b.stones) st.t -= dt;
   ev.landed = b.stones.filter((st) => st.t <= 0);
   b.stones = b.stones.filter((st) => st.t > 0);

@@ -48,7 +48,8 @@ export class Wind {
       l.life -= dt;
       l.x += w.dx * speed * dt;
       l.y += w.dy * speed * dt;
-      l.z += Math.sin(l.life * 6 + l.spin) * 0.4 * dt;
+      // Updrafts carry the leaves up instead.
+      l.z += w.up !== undefined ? 2.4 * dt : Math.sin(l.life * 6 + l.spin) * 0.4 * dt;
       if (l.life <= 0) {
         l.img.setVisible(false);
         this.pool.push(l.img);

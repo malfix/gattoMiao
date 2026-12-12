@@ -16,6 +16,9 @@ import {
   type CrumbleDef,
   type SwitchDef,
   type WindDef,
+  type MovingCushionDef,
+  type PlateDef,
+  type TideDef,
 } from './schema';
 
 export class LevelError extends Error {
@@ -47,10 +50,13 @@ export interface Level {
   platforms: PlatformDef[];
   cushions: CellPoint[];
   bell: EntityPoint | null;
-  boss: { x: number; y: number; radius: number } | null;
+  boss: { x: number; y: number; radius: number; kind: 'gabbiano' | 'corvo' } | null;
   crumbles: CrumbleDef[];
   switches: SwitchDef[];
   winds: WindDef[];
+  movingCushions: MovingCushionDef[];
+  plates: PlateDef[];
+  tide: TideDef | null;
   hints: string[];
   /** Target time in seconds for the time star, if any. */
   par: number | null;
@@ -264,7 +270,9 @@ export function parseLevel(raw: unknown): Level {
     if (p && isObj(raw.boss)) {
       const r = raw.boss.radius ?? 3;
       if (!isNum(r) || r <= 0) fail('boss.radius: must be a number > 0');
-      boss = { ...p, radius: isNum(r) && r > 0 ? r : 3 };
+      const kind = raw.boss.kind ?? 'gabbiano';
+      if (kind !== 'gabbiano' && kind !== 'corvo') fail('boss.kind: must be "gabbiano" or "corvo"');
+      boss = { ...p, radius: isNum(r) && r > 0 ? r : 3, kind: kind === 'corvo' ? 'corvo' : 'gabbiano' };
     }
   }
 
@@ -306,7 +314,9 @@ export function parseLevel(raw: unknown): Level {
     const p = cell(v, where);
     if (!p || !isObj(v)) return [];
     for (const k of ['w', 'd'] as const) if (!isInt(v[k]) || (v[k] as number) <= 0) fail(`${where}.${k}: must be an integer > 0`);
-    if (!isNum(v.dx) || !isNum(v.dy) || Math.hypot(v.dx, v.dy) === 0) fail(`${where}: dx, dy must be numbers, not both 0`);
+    const up = v.up;
+    if (up !== undefined && (!isNum(up) || up <= 0)) fail(`${where}.up: must be a height > 0`);
+    if (!isNum(v.dx) || !isNum(v.dy) || (Math.hypot(v.dx, v.dy) === 0 && up === undefined)) fail(`${where}: dx, dy must be numbers, not both 0`);
     if (!isNum(v.strength) || v.strength <= 0) fail(`${where}.strength: must be a number > 0`);
     for (const k of ['on', 'off'] as const) if (v[k] !== undefined && (!isNum(v[k]) || (v[k] as number) < 0)) fail(`${where}.${k}: must be a number >= 0`);
     const dx = isNum(v.dx) ? v.dx : 1;
@@ -314,6 +324,7 @@ export function parseLevel(raw: unknown): Level {
     const len = Math.hypot(dx, dy) || 1;
     return [
       {
+        ...(isNum(up) && up > 0 ? { up } : {}),
         ...p,
         w: isInt(v.w) ? v.w : 1,
         d: isInt(v.d) ? v.d : 1,
@@ -325,6 +336,34 @@ export function parseLevel(raw: unknown): Level {
       },
     ];
   });
+
+  const movingCushions: MovingCushionDef[] = list('movingCushions').flatMap((v, i) => {
+    const where = `movingCushions[${i}]`;
+    if (!isObj(v)) return void fail(`${where}: must be an object`), [];
+    return [{ path: path(v.path, where), speed: speed(v, where) }];
+  });
+
+  const plates: PlateDef[] = list('plates').flatMap((v, i) => {
+    const where = `plates[${i}]`;
+    const p = cell(v, where, { solid: true });
+    if (!p || !isObj(v)) return [];
+    const bridge = cells(v.bridge, `${where}.bridge`);
+    const gate = cells(v.gate, `${where}.gate`);
+    if (!bridge.length && !gate.length) fail(`${where}: needs bridge and/or gate cells`);
+    for (const [x, y] of gate) if (h(x, y) === 0) fail(`${where}.gate: (${x},${y}) is over void (height 0)`);
+    if (!isNum(v.time) || v.time <= 0) fail(`${where}.time: must be seconds > 0`);
+    const z = optZ(v, where);
+    const pl: PlateDef = { ...p, bridge, gate, time: isNum(v.time) ? v.time : 5 };
+    if (z !== undefined) pl.z = z;
+    return [pl];
+  });
+
+  let tide: TideDef | null = null;
+  if (raw.tide !== undefined) {
+    const td = raw.tide;
+    if (!isObj(td) || !isNum(td.dry) || !isNum(td.wet) || td.dry <= 0 || td.wet <= 0) fail('tide: must be { dry: seconds > 0, wet: seconds > 0 }');
+    else tide = { dry: td.dry, wet: td.wet };
+  }
 
   const hints = list('hints').flatMap((v, i) => {
     if (typeof v !== 'string') return void fail(`hints[${i}]: must be a string`), [];
@@ -347,7 +386,7 @@ export function parseLevel(raw: unknown): Level {
   if (exit.requires > total) fail(`exit.requires: needs ${exit.requires} fish but the level only has ${total}`);
 
   if (problems.length) throw new LevelError(name, problems);
-  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, bell, boss, crumbles, switches, winds, hints, par, mood };
+  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, bell, boss, crumbles, switches, winds, movingCushions, plates, tide, hints, par, mood };
 }
 
 export type { LevelData };

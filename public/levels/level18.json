@@ -1,0 +1,115 @@
+{
+  "name": "La quercia",
+  "mood": "autunno",
+  "par": 65,
+  "heights": [
+    [0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0],
+    [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+    [0, 0, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 0, 0],
+    [0, 0, 4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 0, 0],
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+    [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+    [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0]
+  ],
+  "tiles": [
+    ["lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre"],
+    ["lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre"],
+    ["foglie", "foglie", "foglie", "foglie", "sabbia", "sabbia", "foglie", "foglie", "foglie", "foglie", "sabbia", "sabbia", "foglie", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "muschio", "muschio", "foglie", "foglie"],
+    ["foglie", "foglie", "muschio", "muschio", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "muschio", "muschio", "foglie", "foglie"],
+    ["foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie"],
+    ["foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie"],
+    ["foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie"],
+    ["foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "foglie", "sabbia", "foglie", "foglie", "foglie"],
+    ["foglie", "foglie", "foglie", "foglie", "sabbia", "sabbia", "sabbia", "foglie", "foglie", "sabbia", "sabbia", "sabbia", "foglie", "foglie", "foglie", "foglie"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"]
+  ],
+  "bell": {
+    "x": 12,
+    "y": 4
+  },
+  "spawn": {
+    "x": 7,
+    "y": 14
+  },
+  "exit": {
+    "x": 7,
+    "y": 0,
+    "requires": 4
+  },
+  "boss": {
+    "x": 7,
+    "y": 7,
+    "radius": 3.5,
+    "kind": "corvo"
+  },
+  "fish": [
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 13,
+      "y": 5
+    },
+    {
+      "x": 7,
+      "y": 9
+    },
+    {
+      "x": 5,
+      "y": 8
+    },
+    {
+      "x": 10,
+      "y": 8
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 7,
+      "y": 11
+    }
+  ],
+  "winds": [
+    {
+      "x": 4,
+      "y": 4,
+      "w": 1,
+      "d": 2,
+      "dx": 0,
+      "dy": 0,
+      "strength": 1,
+      "on": 2.2,
+      "off": 1.4,
+      "up": 4
+    },
+    {
+      "x": 11,
+      "y": 4,
+      "w": 1,
+      "d": 2,
+      "dx": 0,
+      "dy": 0,
+      "strength": 1,
+      "on": 2.2,
+      "off": 1.4,
+      "up": 4
+    }
+  ],
+  "hints": ["Il corvo è più veloce del gabbiano", "Le correnti portano ai rami alti"]
+}

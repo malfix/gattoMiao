@@ -199,7 +199,7 @@ export class HudScene extends Phaser.Scene {
     if (this.fpsText.visible) this.fpsText.setText(`${this.game.loop.actualFps.toFixed(0)} fps · ${game.children.length} obj`);
     const sg = game.seagull;
     this.bossText.setVisible(!!sg && !sg.defeated);
-    if (sg) this.bossText.setText(`${t('game.boss')} ${'♥'.repeat(sg.boss.hp)}${'♡'.repeat(3 - sg.boss.hp)}`);
+    if (sg) this.bossText.setText(`${sg.crow ? t('game.crow') : t('game.boss')} ${'♥'.repeat(sg.boss.hp)}${'♡'.repeat(3 - sg.boss.hp)}`);
     const bell = !!game.bell?.collected;
     if (bell && !this.bellIcon.visible) {
       this.bellIcon.setVisible(true).setScale(2);
