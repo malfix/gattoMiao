@@ -5,7 +5,7 @@ import { blockDepth, DEPTH_DIAGONAL, DEPTH_Z, entityDepth } from '../core/depth'
 import { worldToScreen } from '../core/iso';
 import { makeSolid, type CollisionWorld, type Solid } from '../core/world';
 import type { SwitchDef } from '../level/schema';
-import { GATE_BLOCKS } from '../render/outdoorArt';
+import { GATE_BLOCKS } from '../render/propArt';
 import { tex } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
 
