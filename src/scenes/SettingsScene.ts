@@ -4,6 +4,7 @@ import { setupView, VIEW } from '../render/hidpi';
 import { audio } from '../systems/AudioSystem';
 import { assistMode, bigText, musicVolume, screenEffects, sfxVolume, showGhost } from '../systems/settings';
 import { addBackButton, MenuNav } from './menuNav';
+import { decodeSave, encodeSave, saveEntries } from '../core/saveCode';
 
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
 
@@ -50,18 +51,20 @@ export class SettingsScene extends Phaser.Scene {
       { label: t('settings.screenFx'), help: t('settings.screenFxHelp'), value: () => yesNo(screenEffects.get()), change: flip(screenEffects) },
       { label: t('settings.bigText'), help: t('settings.bigTextHelp'), value: () => yesNo(bigText.get()), change: flip(bigText) },
       { label: t('settings.ghost'), help: t('settings.ghostHelp'), value: () => yesNo(showGhost.get()), change: flip(showGhost) },
+      { label: t('settings.export'), help: t('settings.exportHelp'), value: () => '▶', change: (d) => d === 0 && void this.exportSave() },
+      { label: t('settings.import'), help: t('settings.importHelp'), value: () => '▶', change: (d) => d === 0 && void this.importSave() },
     ];
 
     this.add
       .text(width / 2, height * 0.1, t('settings.title'), { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
       .setOrigin(0.5);
     this.texts = this.items.map((_, i) => {
-      const y = height * 0.25 + i * 42;
+      const y = height * 0.21 + i * 36;
       const row = this.add
         .text(width / 2 - 330, y, '', { ...TEXT, fontSize: '22px' })
         .setInteractive({ useHandCursor: true })
         .on('pointerover', () => this.select(i))
-        .on('pointerdown', () => this.change(i, 1));
+        .on('pointerdown', () => this.change(i, this.items[i]!.value() === '▶' ? 0 : 1));
       return row;
     });
     this.helpText = this.add
@@ -107,8 +110,37 @@ export class SettingsScene extends Phaser.Scene {
     this.cursor = i;
     const item = this.items[i]!;
     item.change(dir);
-    if (i >= 2) audio.play('select');
+    if (i >= 2 && i < 6) audio.play('select');
     this.refresh();
+  }
+
+  /** Copies a save code of this browser's game and shows it (to paste on another device). */
+  private async exportSave(): Promise<void> {
+    const all: Record<string, string> = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)!;
+      all[k] = localStorage.getItem(k)!;
+    }
+    const code = await encodeSave(saveEntries(all));
+    void navigator.clipboard?.writeText(code).catch(() => undefined);
+    window.prompt(t('settings.exportDone'), code);
+  }
+
+  /** Replaces this browser's game with the one in a pasted save code, then reloads. */
+  private async importSave(): Promise<void> {
+    const code = window.prompt(t('settings.importPrompt'), '');
+    if (!code) return;
+    let entries: Record<string, string>;
+    try {
+      entries = await decodeSave(code);
+    } catch {
+      this.helpText.setText(t('settings.importBad'));
+      return;
+    }
+    if (!window.confirm(t('settings.importConfirm'))) return;
+    for (const k of Object.keys(localStorage)) if (k.startsWith('gattoMiao.')) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v);
+    window.location.reload();
   }
 
   private refresh(): void {
