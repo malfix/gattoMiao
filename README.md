@@ -1,6 +1,6 @@
 # gattoMiao
 
-Platform 3D in vista isometrica (Phaser 3 + TypeScript). Un gatto attraversa isole di prato, rocce e sentieri circondate dall'acqua, raccoglie pesci, evita granchi, ricci, rane e trappole, attraversa assi che crollano, leve, vento, ghiaccio e fango e torna alla sua cuccia. 8 livelli. Specifica completa: [SPEC.md](SPEC.md).
+Platform 3D in vista isometrica (Phaser 3 + TypeScript), 9 livelli più varianti, editor e livelli condivisi. Un gatto attraversa isole di prato, rocce e sentieri circondate dall'acqua, raccoglie pesci, evita granchi, ricci, rane e trappole, attraversa assi che crollano, leve, vento, ghiaccio e fango e torna alla sua cuccia. 8 livelli. Specifica completa: [SPEC.md](SPEC.md).
 
 **▶ Gioca online: https://malfix.github.io/gattoMiao/**
 
@@ -16,9 +16,13 @@ Italiano e inglese: al primo avvio segue la lingua del browser, poi si cambia da
 - **Installabile**: dal browser «Aggiungi a schermata Home» / «Installa app». Dopo la prima visita il gioco funziona anche **offline** (service worker generato a ogni build da `tools/serviceWorker.ts`, che mette in cache l'intera build; gli aggiornamenti arrivano al primo avvio online).
 - Icone: `public/icons/icon.svg`; dopo averla modificata `node tools/build-icons.mjs` rigenera i PNG.
 
+### Sensazione di gioco
+
+Il gatto si **aggrappa ai bordi** mancati di poco; in aria un rombo sul bordo davanti dice se ci arrivi ancora (verde) o no (rosso). La camera anticipa la direzione di corsa.
+
 ### Impostazioni e accessibilità
 
-Menu → **Impostazioni** (I): volume della musica e degli effetti (0-10), **modalità assistita** (vite infinite e salti più permissivi), scosse e lampi dello schermo on/off, testo grande in gioco, fantasma del record on/off. Tutto salvato nel browser.
+Menu → **Impostazioni** (I): volume della musica e degli effetti (0-10), **modalità assistita** (vite infinite e salti più permissivi), scosse e lampi dello schermo on/off, testo grande in gioco, fantasma del record on/off. Tutto salvato nel browser. **Esporta / Importa salvataggio** sposta la partita su un altro dispositivo con un codice da copiare e incollare.
 
 ### Campanellini, fantasma, statistiche
 
@@ -52,7 +56,9 @@ npm run build        # build di produzione in dist/
 | Graffio | J | X |
 | Pausa | Esc | Start (Menu) |
 | Audio on/off (effetti e musica) | M | — |
-| Seleziona livello (dal menu) | L | — |
+| Mappa del mondo (dal menu) | P | — |
+| Elenco dei livelli (dal menu) | L | — |
+| Livelli condivisi (dal menu) | C | — |
 | Scegli il gatto (dal menu) | G | — |
 | Comandi: rimappa tastiera e gamepad (dal menu) | O | Y |
 | Impostazioni: volumi, accessibilità (dal menu) | I | — |

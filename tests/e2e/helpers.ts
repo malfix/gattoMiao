@@ -109,3 +109,21 @@ export async function pressUntilScene(page: Page, key: string, sceneKey: string,
   }
   throw new Error(`pressUntilScene: ${sceneKey} never became active`);
 }
+
+/** Waits for `n` rendered frames of the page (Phaser reads keys once per frame). */
+export const frames = (page: Page, n = 2) =>
+  page.evaluate((n) => new Promise<void>((done) => {
+    const tick = (k: number) => (k <= 0 ? done() : requestAnimationFrame(() => tick(k - 1)));
+    tick(n);
+  }), n);
+
+/**
+ * Presses a key `times` times, a couple of frames apart: Phaser drops repeats of one key within a
+ * single frame, and frames (not wall-clock waits) are what matters on a loaded machine.
+ */
+export async function press(page: Page, key: string, times = 1): Promise<void> {
+  for (let i = 0; i < times; i++) {
+    await page.keyboard.press(key);
+    await frames(page);
+  }
+}

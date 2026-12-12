@@ -1,18 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { catState, openGame, sim, teleport, waitGrounded } from './helpers';
+import { catState, openGame, sim, teleport, waitGrounded, press } from './helpers';
 
 const KEYS = 'gattoMiao.keyBindings';
 const isActive = (page: Page, key: string) => page.waitForFunction((k) => (window as any).__game.scene.isActive(k), key);
 const storedKeys = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), KEYS);
 
 /** Presses a key and waits a frame: Phaser drops repeats of one key within a single frame. */
-async function press(page: Page, key: string, times = 1): Promise<void> {
-  for (let i = 0; i < times; i++) {
-    await page.keyboard.press(key);
-    await page.waitForTimeout(60);
-  }
-}
-
 test('rebinds jump to Z from the controls screen and the game uses it', async ({ page }) => {
   const errors = await openGame(page, 'Menu', '&menu');
   await press(page, 'o');

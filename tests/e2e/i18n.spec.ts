@@ -1,17 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openGame } from './helpers';
+import { openGame, press } from './helpers';
 
 test.use({ locale: 'en-US' });
 
 const menuLabels = (page: Page) =>
   page.evaluate(() => (window as any).__game.scene.getScene('Menu').items.map((i: any) => i.label as string) as string[]);
-
-async function press(page: Page, key: string, times = 1): Promise<void> {
-  for (let i = 0; i < times; i++) {
-    await page.keyboard.press(key);
-    await page.waitForTimeout(60);
-  }
-}
 
 test('an English browser gets English; the menu switches language and remembers it', async ({ page }) => {
   const errors = await openGame(page, 'Menu', '&menu');

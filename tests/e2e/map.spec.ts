@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openGame } from './helpers';
+import { openGame, press } from './helpers';
 
 type W = { __game: any; __gatto: any };
 const map = (page: any) => page.evaluate(() => (window as unknown as W).__game.scene.getScene('Map'));
@@ -16,17 +16,14 @@ test('the map opens on the first unfinished level; variants unlock with stars af
   expect((await map(page)).cursor).toBe(3);
 
   // Level 4 not finished: its variants are closed.
-  await page.keyboard.press('ArrowDown');
-  await page.waitForTimeout(60);
+  await press(page, 'ArrowDown');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(100);
   expect(await page.evaluate(() => (window as unknown as W).__game.scene.isActive('Game'))).toBe(false);
 
   // Level 3, night (6 stars): plays under its own key.
-  await page.keyboard.press('ArrowLeft');
-  await page.waitForTimeout(60);
-  await page.keyboard.press('ArrowDown');
-  await page.waitForTimeout(60);
+  await press(page, 'ArrowLeft');
+  await press(page, 'ArrowDown');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => (window as unknown as W).__game.scene.isActive('Game'));
   await page.waitForFunction(() => (window as unknown as W).__gatto?.scene.levelKey === 'level3@notte');
@@ -35,11 +32,11 @@ test('the map opens on the first unfinished level; variants unlock with stars af
 test('the mirror and clock variants', async ({ page }) => {
   await openGame(page, 'Game', '&level=level1@cronometro');
   const limit = await page.evaluate(() => (window as unknown as W).__gatto.scene.timeLimit);
-  expect(limit).toBe(25); // level 1 par
-  await page.evaluate(() => (window as unknown as W).__gatto.advance(26));
+  expect(limit).toBe(35); // level 1 par
+  await page.evaluate(() => (window as unknown as W).__gatto.advance(36));
   expect(await page.evaluate(() => (window as unknown as W).__gatto.scene.mode)).toBe('dead');
 
   await openGame(page, 'Game', '&level=level1@specchio');
   const spawn = await page.evaluate(() => (window as unknown as W).__gatto.scene.level.spawn);
-  expect(spawn).toEqual({ x: 12, y: 10 }); // level 1 is 14 wide, spawn x 1 → 12
+  expect(spawn).toEqual({ x: 22, y: 10 }); // level 1 is 24 wide, spawn x 1 → 22
 });

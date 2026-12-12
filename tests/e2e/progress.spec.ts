@@ -38,18 +38,21 @@ test('collecting the required fish opens the kennel and finishes level 1', async
   await sim(page, 0.2);
   expect((await snap(page)).complete).toBe(false);
 
-  // Fish at (4,3) on the table (h=3), (3,7) on the chair (h=2), (12,10) on the floor.
+  // Fish at (4,3) on the rock (h3), (3,7) on the flowers (h2), (12,10) on the cobbles, then the two
+  // beyond the channel: (22,1) on the flowers (h2), (18,9) on the mossy hill (h3).
   for (const [x, y, z] of [
     [4.5, 3.5, 3],
     [3.5, 7.5, 2],
     [12.5, 10.5, 1],
+    [22.5, 1.5, 2],
+    [18.5, 9.5, 3],
   ] as const) {
     await teleport(page, x, y, z);
     await sim(page, 0.12);
   }
   let s = await snap(page);
-  expect(s.fish).toBe(3);
-  expect(s.required).toBe(3);
+  expect(s.fish).toBe(5);
+  expect(s.required).toBe(5);
   await page.screenshot({ path: 'test-results/hud-open.png' });
 
   await teleport(page, 12.5, 0.5, 4);

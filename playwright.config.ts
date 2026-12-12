@@ -4,6 +4,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   // Generous: on a saturated machine real-time scene transitions (menus, fades) get slow.
   timeout: 60_000,
+  // A timeout on an overloaded machine (8 GB, browser + dev server) is retried once; real failures fail twice.
+  retries: process.env.CI ? 2 : 1,
   use: {
     baseURL: 'http://localhost:4173',
     ...devices['Desktop Chrome'],

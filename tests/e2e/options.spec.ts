@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { catState, openGame, sim, teleport, waitGrounded } from './helpers';
+import { catState, openGame, sim, teleport, waitGrounded, press } from './helpers';
 
 /** Installs a fake standard-mapping Xbox pad behind navigator.getGamepads(). */
 async function installFakePad(page: Page): Promise<void> {
@@ -47,8 +47,7 @@ const RESET_PAD_ROW = 13;
 /** Moves the options cursor down `n` rows (pausing between presses: Phaser drops repeats within a frame). */
 async function down(page: Page, n: number): Promise<void> {
   for (let i = 0; i < n; i++) {
-    await page.keyboard.press('ArrowDown');
-    await page.waitForTimeout(50);
+    await press(page, 'ArrowDown');
   }
 }
 

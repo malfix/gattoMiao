@@ -1,14 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openGame } from './helpers';
+import { openGame, press } from './helpers';
 
 const BREED_KEY = 'gattoMiao.breed';
 const isActive = (page: Page, key: string) => page.waitForFunction((k) => (window as any).__game.scene.isActive(k), key);
-
-/** Presses a key and waits a frame: Phaser drops repeats of one key within a single frame. */
-async function press(page: Page, key: string): Promise<void> {
-  await page.keyboard.press(key);
-  await page.waitForTimeout(60);
-}
 
 test('choosing a breed saves it and the game draws that cat', async ({ page }) => {
   const errors = await openGame(page, 'Menu', '&menu');

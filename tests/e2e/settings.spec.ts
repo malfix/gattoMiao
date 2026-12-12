@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { lives, openGame, sim, teleport, waitGrounded } from './helpers';
+import { lives, openGame, sim, teleport, waitGrounded, press } from './helpers';
 
 type W = { __game: any; __gatto: any };
 
@@ -9,12 +9,10 @@ test('settings change volumes and options, and assist mode keeps the lives', asy
   await page.waitForFunction(() => (window as unknown as W).__game.scene.isActive('Settings'));
   await page.keyboard.press('ArrowLeft'); // music 10 → 9
   await page.waitForTimeout(60);
-  await page.keyboard.press('ArrowDown');
-  await page.waitForTimeout(60);
+  await press(page, 'ArrowDown');
   await page.keyboard.press('ArrowDown'); // assist
   await page.waitForTimeout(60);
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(60);
+  await press(page, 'Enter');
   const saved = await page.evaluate(() => ({ music: localStorage.getItem('gattoMiao.musicVolume'), assist: localStorage.getItem('gattoMiao.assist') }));
   expect(saved).toEqual({ music: '9', assist: '1' });
   await page.screenshot({ path: 'test-results/settings.png' });
@@ -45,8 +43,7 @@ test('a save exported here and imported in a fresh browser brings the game along
     await d.dismiss();
   });
   for (let i = 0; i < 6; i++) {
-    await page.keyboard.press('ArrowDown');
-    await page.waitForTimeout(50);
+    await press(page, 'ArrowDown');
   }
   await page.keyboard.press('Enter');
   await expect.poll(() => code).toMatch(/^gmsave1\./);
@@ -58,8 +55,7 @@ test('a save exported here and imported in a fresh browser brings the game along
   await other.waitForFunction(() => (window as unknown as W).__game.scene.isActive('Settings'));
   other.on('dialog', (d) => (d.type() === 'prompt' ? d.accept(code) : d.accept()));
   for (let i = 0; i < 7; i++) {
-    await other.keyboard.press('ArrowDown');
-    await other.waitForTimeout(50);
+    await press(other, 'ArrowDown');
   }
   await Promise.all([other.waitForEvent('load'), other.keyboard.press('Enter')]); // the import reloads the page
   await other.waitForFunction(() => (window as unknown as W).__game?.scene.isActive('Menu'));

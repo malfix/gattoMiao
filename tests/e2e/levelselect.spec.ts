@@ -1,22 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
-import { openGame, sim, pressUntilScene } from './helpers';
+import { openGame, sim, pressUntilScene, press } from './helpers';
 
 const PROGRESS_KEY = 'gattoMiao.progress';
 const isActive = (page: Page, key: string) => page.waitForFunction((k) => (window as any).__game.scene.isActive(k), key);
 const levelSelect = (page: Page) => page.evaluate(() => (window as any).__game.scene.getScene('LevelSelect'));
-
-/** Presses a key and waits a frame: Phaser drops repeats of one key within a single frame. */
-async function press(page: Page, key: string): Promise<void> {
-  await page.keyboard.press(key);
-  await page.waitForTimeout(60);
-}
 
 async function seedProgress(page: Page, levels: Record<string, { bestFish: number; bestTime: number }>): Promise<void> {
   await page.addInitScript(([k, v]) => localStorage.setItem(k!, v!), [PROGRESS_KEY, JSON.stringify({ levels })]);
 }
 
 test('level select opens on the first unfinished level and starts a run there', async ({ page }) => {
-  await seedProgress(page, { level1: { bestFish: 4, bestTime: 63.4 } });
+  await seedProgress(page, { level1: { bestFish: 7, bestTime: 63.4 } });
   const errors = await openGame(page, 'Menu', '&menu');
   await press(page, 'l'); // the plain list ("Seleziona livello" opens the map)
   await isActive(page, 'LevelSelect');
@@ -25,7 +19,7 @@ test('level select opens on the first unfinished level and starts a run there', 
 
   const rows = await page.evaluate(() => (window as any).__game.scene.getScene('LevelSelect').rows.map((r: any) => r.text as string));
   expect(rows[0]).toContain('Il prato');
-  expect(rows[0]).toContain('4/');
+  expect(rows[0]).toContain('7/');
   expect(rows[0]).toContain('★☆☆'); // all fish; slower than par; old save without noHit
   expect(rows[0]).toContain('1:03.4');
   expect(rows[2]).toContain('bloccato');
