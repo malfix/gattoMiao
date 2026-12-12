@@ -2,9 +2,11 @@ import Phaser from 'phaser';
 import { VIEW } from '../render/hidpi';
 import { t } from '../core/i18n';
 import { isTouchDevice, touchInput } from '../systems/touchInput';
+import { buzz } from '../systems/haptics';
+import { bigButtons } from '../systems/settings';
 
 /** Stick travel in px for full speed. */
-const STICK_RADIUS = 62;
+const STICK_RADIUS = 66;
 const DEADZONE = 0.18;
 const ALPHA_IDLE = 0.32;
 const ALPHA_DOWN = 0.7;
@@ -30,6 +32,7 @@ export class TouchControls {
   private buttons: Button[] = [];
   private stickBase: Phaser.GameObjects.Arc;
   private stickKnob: Phaser.GameObjects.Arc;
+  private stickHint: Phaser.GameObjects.Arc;
   private stickPointer: number | null = null;
   private stickX = 0;
   private stickY = 0;
@@ -44,11 +47,15 @@ export class TouchControls {
     const { width: w, height: h } = VIEW;
     scene.input.addPointer(3); // up to 4 simultaneous touches
     this.stickBase = scene.add.circle(0, 0, STICK_RADIUS, 0xffffff, 0.12).setStrokeStyle(3, 0xffffff, 0.35).setDepth(DEPTH).setVisible(false);
-    this.stickKnob = scene.add.circle(0, 0, 28, 0xffffff, 0.45).setDepth(DEPTH).setVisible(false);
-    this.addButton('jump', w - 88, h - 88, 50, t('touch.jump'));
-    this.addButton('dash', w - 200, h - 62, 38, t('touch.dash'));
-    this.addButton('scratch', w - 126, h - 196, 38, t('touch.scratch'));
-    this.addButton('pause', w - 40, 70, 24, '❚❚');
+    this.stickKnob = scene.add.circle(0, 0, 30, 0xffffff, 0.45).setDepth(DEPTH).setVisible(false);
+    // Where to put the thumb, shown while the stick is not held.
+    this.stickHint = scene.add.circle(150, h - 130, STICK_RADIUS, 0xffffff, 0.05).setStrokeStyle(2, 0xffffff, 0.18).setDepth(DEPTH).setVisible(false);
+    const k = bigButtons.get() ? 1.25 : 1;
+    // Jump under the right thumb, dash and scratch around it.
+    this.addButton('jump', w - 88 * k, h - 88 * k, 60 * k, t('touch.jump'));
+    this.addButton('dash', w - 222 * k, h - 64 * k, 46 * k, t('touch.dash'));
+    this.addButton('scratch', w - 140 * k, h - 214 * k, 46 * k, t('touch.scratch'));
+    this.addButton('pause', w - 40, 70, 26, '❚❚');
 
     scene.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.down(p));
     scene.input.on('pointermove', (p: Phaser.Input.Pointer) => this.move(p));
@@ -71,6 +78,7 @@ export class TouchControls {
   private setVisible(v: boolean): void {
     this.visible = v;
     for (const b of this.buttons) b.gfx.setVisible(v);
+    this.stickHint.setVisible(v && this.stickPointer === null);
     if (!v) {
       this.stickBase.setVisible(false);
       this.stickKnob.setVisible(false);
@@ -88,7 +96,7 @@ export class TouchControls {
       this.setVisible(true);
     }
     // Generous hit radius: thumbs are imprecise.
-    const b = this.buttons.find((b) => Phaser.Math.Distance.Between(p.worldX, p.worldY, b.x, b.y) < b.r * 1.35);
+    const b = this.buttons.find((b) => Phaser.Math.Distance.Between(p.worldX, p.worldY, b.x, b.y) < b.r * 1.5);
     if (b?.id === 'pause') {
       this.onPause();
       return;
@@ -99,6 +107,7 @@ export class TouchControls {
       b.gfx.setAlpha(ALPHA_DOWN).setScale(0.92);
       if (b.id === 'jump') touchInput.jumpHeld = true;
       touchInput.latched[b.id] = true;
+      buzz(8);
       return;
     }
     if (p.worldX < VIEW.width * 0.55 && this.stickPointer === null) {
@@ -107,6 +116,7 @@ export class TouchControls {
       this.stickY = p.worldY;
       this.stickBase.setPosition(p.worldX, p.worldY).setVisible(true);
       this.stickKnob.setPosition(p.worldX, p.worldY).setVisible(true);
+      this.stickHint.setVisible(false);
     }
   }
 
@@ -114,10 +124,15 @@ export class TouchControls {
     if (p.id !== this.stickPointer) return;
     let dx = p.worldX - this.stickX;
     let dy = p.worldY - this.stickY;
-    const len = Math.hypot(dx, dy);
+    let len = Math.hypot(dx, dy);
     if (len > STICK_RADIUS) {
-      dx *= STICK_RADIUS / len;
-      dy *= STICK_RADIUS / len;
+      // The base trails the thumb: sliding further never leaves the stick stuck at its edge.
+      this.stickX = p.worldX - (dx * STICK_RADIUS) / len;
+      this.stickY = p.worldY - (dy * STICK_RADIUS) / len;
+      this.stickBase.setPosition(this.stickX, this.stickY);
+      dx = p.worldX - this.stickX;
+      dy = p.worldY - this.stickY;
+      len = STICK_RADIUS;
     }
     this.stickKnob.setPosition(this.stickX + dx, this.stickY + dy);
     const k = Math.min(1, len / STICK_RADIUS);
@@ -142,6 +157,7 @@ export class TouchControls {
       touchInput.moveX = touchInput.moveY = 0;
       this.stickBase.setVisible(false);
       this.stickKnob.setVisible(false);
+      this.stickHint.setVisible(this.visible);
     }
     for (const b of this.buttons)
       if (b.pointer === p.id) {

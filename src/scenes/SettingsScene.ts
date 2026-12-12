@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { t } from '../core/i18n';
 import { setupView, VIEW } from '../render/hidpi';
 import { audio } from '../systems/AudioSystem';
-import { assistMode, bigText, lowQuality, musicVolume, screenEffects, sfxVolume, showGhost } from '../systems/settings';
+import { assistMode, bigButtons, bigText, lowQuality, musicVolume, screenEffects, sfxVolume, showGhost, vibration } from '../systems/settings';
 import { addBackButton, MenuNav } from './menuNav';
 import { decodeSave, encodeSave, saveEntries } from '../core/saveCode';
 
@@ -51,6 +51,8 @@ export class SettingsScene extends Phaser.Scene {
       { label: t('settings.screenFx'), help: t('settings.screenFxHelp'), value: () => yesNo(screenEffects.get()), change: flip(screenEffects) },
       { label: t('settings.bigText'), help: t('settings.bigTextHelp'), value: () => yesNo(bigText.get()), change: flip(bigText) },
       { label: t('settings.ghost'), help: t('settings.ghostHelp'), value: () => yesNo(showGhost.get()), change: flip(showGhost) },
+      { label: t('settings.vibration'), help: t('settings.vibrationHelp'), value: () => yesNo(vibration.get()), change: flip(vibration) },
+      { label: t('settings.bigButtons'), help: t('settings.bigButtonsHelp'), value: () => yesNo(bigButtons.get()), change: flip(bigButtons) },
       {
         label: t('settings.lowQuality'),
         help: t('settings.lowQualityHelp'),
@@ -68,16 +70,16 @@ export class SettingsScene extends Phaser.Scene {
       .text(width / 2, height * 0.1, t('settings.title'), { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
       .setOrigin(0.5);
     this.texts = this.items.map((_, i) => {
-      const y = height * 0.19 + i * 33;
+      const y = height * 0.17 + i * 30;
       const row = this.add
-        .text(width / 2 - 330, y, '', { ...TEXT, fontSize: '22px' })
+        .text(width / 2 - 330, y, '', { ...TEXT, fontSize: '20px' })
         .setInteractive({ useHandCursor: true })
         .on('pointerover', () => this.select(i))
         .on('pointerdown', () => this.change(i, this.items[i]!.value() === '▶' ? 0 : 1));
       return row;
     });
     this.helpText = this.add
-      .text(width / 2, height * 0.8, '', { ...TEXT, fontSize: '16px', color: '#cfc4dc', align: 'center', wordWrap: { width: width - 160 } })
+      .text(width / 2, height * 0.84, '', { ...TEXT, fontSize: '16px', color: '#cfc4dc', align: 'center', wordWrap: { width: width - 160 } })
       .setOrigin(0.5);
     this.add.text(width / 2, height * 0.94, t('settings.help'), { ...TEXT, fontSize: '14px', color: '#a89cb8' }).setOrigin(0.5);
 
@@ -119,7 +121,7 @@ export class SettingsScene extends Phaser.Scene {
     this.cursor = i;
     const item = this.items[i]!;
     item.change(dir);
-    if (i >= 2 && i < 7) audio.play('select');
+    if (i >= 2 && i < 9) audio.play('select');
     this.refresh();
   }
 

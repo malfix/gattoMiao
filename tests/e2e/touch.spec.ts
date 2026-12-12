@@ -61,4 +61,24 @@ test.describe('touch device', () => {
     await page.waitForFunction(() => (window as any).__game.scene.isPaused('Game'));
     expect(errors).toEqual([]);
   });
+
+  test('the stick base trails a thumb that slides past its edge; jumping vibrates', async ({ page }) => {
+    await page.addInitScript(() => {
+      (window as any).__buzz = [];
+      Navigator.prototype.vibrate = function (p: VibratePattern) {
+        (window as any).__buzz.push(p);
+        return true;
+      };
+    });
+    await openGame(page);
+    const cdp = await page.context().newCDPSession(page);
+    await touch(page, cdp, 'touchStart', [{ id: 1, gx: 150, gy: 400 }]);
+    await touch(page, cdp, 'touchMove', [{ id: 1, gx: 450, gy: 400 }]); // far past the 66 px radius
+    const base = await page.evaluate(() => (window as any).__game.scene.getScene('Hud').touch.stickBase.x as number);
+    expect(base).toBeGreaterThan(450 - 70);
+    await touch(page, cdp, 'touchEnd', []);
+    await touch(page, cdp, 'touchStart', [{ id: 2, gx: 960 - 88, gy: 540 - 88 }]);
+    await touch(page, cdp, 'touchEnd', []);
+    expect(await page.evaluate(() => (window as any).__buzz.length)).toBeGreaterThan(0);
+  });
 });

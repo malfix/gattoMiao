@@ -41,6 +41,7 @@ import type { CellPoint } from '../level/schema';
 import { afterimage, ring } from '../render/effects';
 import { TerrainRenderer } from '../render/TerrainRenderer';
 import { audio } from '../systems/AudioSystem';
+import { buzz } from '../systems/haptics';
 import { stepKindFor, type StepKind } from '../core/footsteps';
 import { applyMood, iris } from '../render/transitions';
 import { InputSystem } from '../systems/InputSystem';
@@ -397,6 +398,7 @@ export class GameScene extends Phaser.Scene {
   hurt(fell = false): void {
     if (this.mode !== 'play' || (!fell && this.invuln > 0)) return;
     audio.play('hurt');
+    buzz([40, 30, 60]);
     this.hits++;
     statsStore.add('livesLost');
     // Assist mode: the hit still sends the cat back to the checkpoint, but costs no life.

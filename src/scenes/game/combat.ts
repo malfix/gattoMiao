@@ -7,6 +7,7 @@ import { Fish } from '../../entities/Fish';
 import { scratchFx, sparkle } from '../../render/effects';
 import { audio } from '../../systems/AudioSystem';
 import { statsStore } from '../../systems/statsStore';
+import { buzz } from '../../systems/haptics';
 import type { GameScene } from '../GameScene';
 
 /** Hit-stop after scratching an enemy, seconds: the world freezes briefly to sell the impact. */
@@ -25,6 +26,7 @@ export function scratchHits(s: GameScene, ev: CatEvents): void {
         const bz = sg.boss;
         if (intersects(hb, box(bz.x - 0.5, bz.y - 0.5, bz.z, bz.x + 0.5, bz.y + 0.5, bz.z + 0.9)) && sg.hit()) {
           audio.play('zap');
+          buzz(50);
           s.freeze = HITSTOP_KILL * 2;
           s.shake(160, 0.007);
           if (sg.defeated) {

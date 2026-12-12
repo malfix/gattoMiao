@@ -157,3 +157,8 @@ export const catName = {
 
 /** Low quality (render/quality.ts): applied at startup, so changing it reloads the page. */
 export const lowQuality = flag('gattoMiao.lowQuality', false);
+
+/** Vibration on phones (jump, hits). */
+export const vibration = flag('gattoMiao.vibration', true);
+/** Large on-screen touch buttons (×1.25). */
+export const bigButtons = flag('gattoMiao.bigButtons', false);
