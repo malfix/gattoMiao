@@ -10,6 +10,7 @@ import { audio } from '../systems/AudioSystem';
 import { assistMode, bigText, catName, catSkin, keyBindings, padBindings } from '../systems/settings';
 import { describeKeys } from '../core/keyBindings';
 import { MenuNav } from './menuNav';
+import { CUSTOM_LEVEL } from '../editor/model';
 import { TouchControls } from '../ui/TouchControls';
 import { CAT_DISPLAY_SCALE, catHeadKey, ensureCatTextures } from '../render/catArt';
 import { GAME_EVENTS, type GameScene, type ToastKind } from './GameScene';
@@ -77,7 +78,7 @@ export class HudScene extends Phaser.Scene {
     this.pauseItems = [
       { label: t('pause.resume'), run: () => this.togglePause() },
       { label: t('pause.restart'), run: () => this.restartLevel() },
-      { label: (this.scene.get('Game') as GameScene).isCustom ? t('pause.editor') : t('pause.quit'), run: () => this.quitToMenu() },
+      { label: this.quitLabel(), run: () => this.quitToMenu() },
     ];
     this.pauseTexts = this.pauseItems.map((_, i) =>
       this.add
@@ -133,6 +134,12 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
+  private quitLabel(): string {
+    const game = this.scene.get('Game') as GameScene;
+    if (!game.isCustom) return t('pause.quit');
+    return game.levelKey === CUSTOM_LEVEL ? t('pause.editor') : t('pause.gallery');
+  }
+
   private restartLevel(): void {
     const game = this.scene.get('Game') as GameScene;
     this.scene.resume('Game');
@@ -141,7 +148,7 @@ export class HudScene extends Phaser.Scene {
 
   private quitToMenu(): void {
     const game = this.scene.get('Game') as GameScene;
-    if (game.isCustom) return game.backToEditor();
+    if (game.isCustom) return game.leaveCustom();
     audio.duckMusic(false);
     this.scene.stop('Game');
     this.scene.start('Menu');

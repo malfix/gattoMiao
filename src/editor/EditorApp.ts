@@ -1,5 +1,7 @@
 import { LEVELS } from '../config';
 import { getLang } from '../core/i18n';
+import { encodeLevel } from '../core/levelCode';
+import { shareLink } from '../systems/galleryStore';
 import { pulledLevers, reachableFrom, reaches, routeEstimate, suggestedPar } from '../level/graph';
 import { LevelError, parseLevel, type Level as ParsedLevel } from '../level/loader';
 import { ENEMY_TYPES, MATERIALS, MOODS, type EnemyType, type LevelData, type Material, type Mood } from '../level/schema';
@@ -101,6 +103,9 @@ const IT = {
   import: 'Importa file',
   export: 'Scarica JSON',
   copy: 'Copia JSON',
+  share: '🔗 Condividi link',
+  shared: 'Link copiato: mandalo a chi vuoi, si apre direttamente nel gioco.',
+  shareInvalid: 'Correggi gli errori prima di condividere.',
   copied: 'Copiato!',
   play: '▶ Prova',
   undo: 'Annulla',
@@ -168,6 +173,9 @@ const EN: typeof IT = {
   import: 'Import file',
   export: 'Download JSON',
   copy: 'Copy JSON',
+  share: '🔗 Share link',
+  shared: 'Link copied: send it to anyone, it opens straight in the game.',
+  shareInvalid: 'Fix the errors before sharing.',
   copied: 'Copied!',
   play: '▶ Play',
   undo: 'Undo',
@@ -554,6 +562,7 @@ export class EditorApp {
     const copy = button(t.copy, () => {
       void navigator.clipboard?.writeText(this.json()).then(() => (copy.textContent = t.copied));
     });
+    button(t.share, () => void this.share());
     button(t.game, () => (window.location.href = window.location.pathname));
 
     const overlay = el('input', { type: 'checkbox', checked: this.overlay });
@@ -563,7 +572,7 @@ export class EditorApp {
       this.draw();
     };
 
-    this.right.replaceChildren(bar, el('label', {}, overlay, ' ', t.overlay), el('h2', { textContent: t.check }), this.checks());
+    this.right.replaceChildren(bar, this.shareBox, el('label', {}, overlay, ' ', t.overlay), el('h2', { textContent: t.check }), this.checks());
   }
 
   private checks(): HTMLElement {
@@ -638,6 +647,21 @@ export class EditorApp {
     };
     i.click();
   }
+  /** Shows the share link of the level (and copies it). */
+  private shareBox = el('div', { className: 'help' });
+  private async share(): Promise<void> {
+    const t = T();
+    if (this.problems.length) {
+      this.shareBox.textContent = t.shareInvalid;
+      return;
+    }
+    const link = shareLink(await encodeLevel(toJSON(this.level)));
+    const input = el('input', { value: link, readOnly: true });
+    input.onfocus = () => input.select();
+    this.shareBox.replaceChildren(t.shared, input);
+    void navigator.clipboard?.writeText(link).catch(() => undefined);
+  }
+
   private play(): void {
     localStorage.setItem(PLAYTEST_KEY, JSON.stringify(toJSON(this.level)));
     window.location.href = `${window.location.pathname}?play=custom`;

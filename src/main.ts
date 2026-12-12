@@ -15,16 +15,33 @@ import { OptionsScene } from './scenes/OptionsScene';
 import { CatSelectScene } from './scenes/CatSelectScene';
 import { StatsScene } from './scenes/StatsScene';
 import { SettingsScene } from './scenes/SettingsScene';
+import { GalleryScene, importLevelCode } from './scenes/GalleryScene';
+import { codeFromText } from './core/levelCode';
+import { galleryKey } from './systems/galleryStore';
 
 applyDocumentLanguage();
+
+declare global {
+  interface Window {
+    /** Level to start right after boot (a shared level just imported). */
+    __playLevel?: string;
+  }
+}
 
 const params = new URLSearchParams(window.location.search);
 if (params.has('editor')) {
   // Level editor: a page of its own, no game running.
   void import('./editor/EditorApp').then(({ EditorApp }) => new EditorApp(document.getElementById('game')!));
+} else if (window.location.hash.startsWith('#lvl=')) {
+  // Share link: import the level into the gallery, then play it straight away.
+  const code = codeFromText(window.location.hash);
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+  void (code ? importLevelCode(code) : Promise.resolve(null)).then((id) => startGame(id ? galleryKey(id) : undefined));
 } else startGame();
 
-function startGame(): void {
+/** Boots the game; `playLevel` skips the menu and starts that level (shared links). */
+function startGame(playLevel?: string): void {
+  if (playLevel) window.__playLevel = playLevel;
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: 'game',
@@ -42,7 +59,7 @@ function startGame(): void {
     },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { gamepad: true },
-    scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, StatsScene, SettingsScene, GameScene, HudScene, WinScene, GameOverScene],
+    scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, StatsScene, SettingsScene, GalleryScene, GameScene, HudScene, WinScene, GameOverScene],
   });
 
   // Offline play / installable app. Not in debug: tests intercept requests that a worker would bypass.

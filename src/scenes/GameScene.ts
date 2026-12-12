@@ -52,6 +52,7 @@ import { assistMode, catBreed, catSkin, keyBindings, screenEffects, showGhost } 
 import { fillKeyHints } from '../core/keyBindings';
 import { touchInput, touchLabels } from '../systems/touchInput';
 import { CUSTOM_LEVEL, PLAYTEST_KEY } from '../editor/model';
+import { galleryIdOf, galleryStore } from '../systems/galleryStore';
 import { levelHints, levelName, t, tn } from '../core/i18n';
 import { bellCount, formatTime, levelStars, starString } from '../core/progress';
 
@@ -157,14 +158,30 @@ export class GameScene extends Phaser.Scene {
     if (!this.isCustom) this.load.json(this.levelKey, `levels/${this.levelKey}.json`);
   }
 
-  /** A level play-tested from the editor (read from localStorage, not saved in progress). */
+  /**
+   * A level that is not one of the shipped ones: play-tested from the editor, or opened from a
+   * share link (gallery). Read from localStorage; records do not count towards progress.
+   */
   get isCustom(): boolean {
-    return this.levelKey === CUSTOM_LEVEL;
+    return this.levelKey === CUSTOM_LEVEL || galleryIdOf(this.levelKey) !== null;
   }
 
-  /** Back to the editor (custom level) — the editor is a separate page mode. */
-  backToEditor(): void {
-    window.location.href = `${window.location.pathname}?editor`;
+  /** Leaves a custom level: back to the editor (a separate page mode) or to the gallery. */
+  leaveCustom(): void {
+    if (this.levelKey === CUSTOM_LEVEL) {
+      window.location.href = `${window.location.pathname}?editor`;
+      return;
+    }
+    audio.duckMusic(false);
+    this.scene.stop('Hud');
+    this.scene.start('Gallery');
+  }
+
+  /** Raw JSON of a custom level. */
+  private customData(): unknown {
+    const id = galleryIdOf(this.levelKey);
+    if (id) return galleryStore.get(id)?.level ?? null;
+    return JSON.parse(localStorage.getItem(PLAYTEST_KEY) ?? 'null');
   }
 
   create(): void {
@@ -173,13 +190,14 @@ export class GameScene extends Phaser.Scene {
     this.run = this.registry.get('run') as RunState;
 
     try {
-      this.level = parseLevel(this.isCustom ? JSON.parse(localStorage.getItem(PLAYTEST_KEY) ?? 'null') : this.cache.json.get(this.levelKey));
+      this.level = parseLevel(this.isCustom ? this.customData() : this.cache.json.get(this.levelKey));
     } catch (e) {
       this.showError(e instanceof LevelError ? e.message : String(e));
       return;
     }
     const level = this.level;
-    audio.playMusic(this.levelKey);
+    // Custom levels borrow one of the level themes.
+    audio.playMusic(this.isCustom ? LEVELS[(level.name.length + level.width) % LEVELS.length]! : this.levelKey);
     audio.duckMusic(false);
     this.terrain = new TerrainRenderer(this, level);
     this.world = new CollisionWorld(level.heights);
@@ -462,7 +480,7 @@ export class GameScene extends Phaser.Scene {
       statsStore.flush();
       this.cameras.main.fadeOut(400, 0, 0, 0);
       this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-        if (this.isCustom) return this.backToEditor();
+        if (this.isCustom) return this.leaveCustom();
         this.scene.stop('Hud');
         this.scene.start('GameOver');
       });
@@ -483,8 +501,10 @@ export class GameScene extends Phaser.Scene {
     const sprite = this.catView!.sprite;
     const state = this.state!;
     const level = this.level!;
+    const gid = galleryIdOf(this.levelKey);
+    const galleryBest = gid ? galleryStore.complete(gid, this.elapsed, state.fish) : false;
     const r = this.isCustom
-      ? { newBestTime: false, newBestFish: false, newNoHit: false, newBell: false }
+      ? { newBestTime: galleryBest, newBestFish: false, newNoHit: false, newBell: false }
       : progressStore.complete(this.levelKey, { fish: state.fish, time: this.elapsed, hits: this.hits, bell: !!this.bell?.collected });
     if (!this.isCustom) {
       ghostStore.offer(this.levelKey, this.recorder.finish(this.elapsed));
@@ -503,7 +523,7 @@ export class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: sprite, scale: 0, alpha: 0, duration: 500, ease: 'Back.In' });
     this.time.delayedCall(this.isCustom ? 1500 : 700, () => iris(this, sprite, false));
     this.time.delayedCall(this.isCustom ? 2200 : 1400, () => {
-      if (this.isCustom) return this.backToEditor();
+      if (this.isCustom) return this.leaveCustom();
       const next = nextLevel(LEVELS, this.levelKey);
       if (next) {
         this.scene.restart({ levelKey: next });

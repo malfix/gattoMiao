@@ -30,6 +30,10 @@ Menu → **Impostazioni** (I): volume della musica e degli effetti (0-10), **mod
 
 Dal menu **Editor livelli** (E), oppure `?editor` nell'indirizzo. Griglia vista dall'alto: dipingi altezze (0 = acqua, tasti 0-9) e materiali, piazza partenza, cuccia, pesci, cassette, checkpoint, rovi, fango, funghi, assi vecchie, nemici e zattere (clic sulle tappe, Invio per chiudere il percorso), leve (poi clic su acqua = ponte, su terra = palizzata) e aree di vento (trascina). Il pannello a destra verifica il livello mentre lo disegni (errori, cuccia e pesci raggiungibili, checkpoint senza blocchi) e suggerisce il tempo obiettivo. **▶ Prova** lo apre nel gioco (`?play=custom`); dalla pausa o a fine livello si torna all'editor. Il livello in lavorazione resta salvato nel browser; **Scarica JSON** produce un file pronto per `public/levels/` (da aggiungere a `LEVELS` in `src/config.ts`). Annulla/Ripeti: Ctrl+Z / Ctrl+Shift+Z.
 
+### Livelli condivisi
+
+Nell'editor **🔗 Condividi link** produce un link (`…/gattoMiao/#lvl=g1.…`): il livello è compresso dentro il link stesso, niente server. Chi lo apre lo gioca subito e lo ritrova in **Livelli condivisi** (menu, C), con il suo record; da lì può ricopiare il link (C), incollarne uno nuovo (P), aprirlo nell'editor (E) o eliminarlo (Canc).
+
 ## Avvio
 
 ```bash

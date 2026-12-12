@@ -14,6 +14,7 @@ export class BootScene extends Phaser.Scene {
     const q = new URLSearchParams(window.location.search);
     // Play-testing a level from the editor.
     if (q.get('play') === CUSTOM_LEVEL) this.scene.start('Game', { levelKey: CUSTOM_LEVEL });
+    else if (window.__playLevel) this.scene.start('Game', { levelKey: window.__playLevel });
     else if (DEBUG && !q.has('menu')) this.scene.start('Game', { levelKey: q.get('level') ?? 'level1' });
     else this.scene.start('Menu');
   }

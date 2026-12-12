@@ -6,6 +6,7 @@ import { newRun } from '../core/rules';
 import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } from '../render/catArt';
 import { audio } from '../systems/AudioSystem';
 import { progressStore } from '../systems/progressStore';
+import { galleryStore } from '../systems/galleryStore';
 import { catBreed, catSkin, keyBindings, language, padBindings } from '../systems/settings';
 import { breedName, t } from '../core/i18n';
 import { applyDocumentLanguage } from '../systems/documentLanguage';
@@ -79,11 +80,12 @@ export class MenuScene extends Phaser.Scene {
       { label: t('menu.language'), run: () => this.toggleLanguage() },
       { label: t('menu.settings'), run: () => this.go('Settings') },
       { label: t('menu.stats'), run: () => this.go('Stats') },
+      { label: t('menu.gallery', { n: galleryStore.list().length }), run: () => this.go('Gallery') },
       { label: t('menu.editor'), run: () => openEditor() },
     ];
     this.itemTexts = this.items.map((_, i) =>
       this.add
-        .text(width / 2, height * 0.43 + i * 27, '', { ...TEXT, fontSize: '21px' })
+        .text(width / 2, height * 0.42 + i * 25, '', { ...TEXT, fontSize: '20px' })
         .setOrigin(0.5)
         .setInteractive({ useHandCursor: true })
         .on('pointerover', () => this.select(i))
@@ -119,6 +121,7 @@ export class MenuScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-E', () => !this.leaving && openEditor());
     this.input.keyboard?.on('keydown-T', () => this.go('Stats'));
     this.input.keyboard?.on('keydown-I', () => this.go('Settings'));
+    this.input.keyboard?.on('keydown-C', () => this.go('Gallery'));
     this.refresh();
   }
 
@@ -150,7 +153,7 @@ export class MenuScene extends Phaser.Scene {
     );
   }
 
-  private go(scene: 'LevelSelect' | 'Options' | 'CatSelect' | 'Stats' | 'Settings'): void {
+  private go(scene: 'LevelSelect' | 'Options' | 'CatSelect' | 'Stats' | 'Settings' | 'Gallery'): void {
     if (this.leaving) return;
     this.leaving = true;
     audio.unlock();
