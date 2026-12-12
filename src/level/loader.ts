@@ -44,6 +44,7 @@ export interface Level {
   enemies: EnemyDef[];
   platforms: PlatformDef[];
   cushions: CellPoint[];
+  bell: EntityPoint | null;
   crumbles: CrumbleDef[];
   switches: SwitchDef[];
   winds: WindDef[];
@@ -243,6 +244,16 @@ export function parseLevel(raw: unknown): Level {
     ];
   });
 
+  let bell: EntityPoint | null = null;
+  if (raw.bell !== undefined) {
+    const p = cell(raw.bell, 'bell');
+    if (p && isObj(raw.bell)) {
+      const z = optZ(raw.bell, 'bell');
+      if (z === undefined && h(p.x, p.y) === 0) fail('bell: over void needs an explicit z');
+      bell = z === undefined ? p : { ...p, z };
+    }
+  }
+
   const crumbles: CrumbleDef[] = list('crumbles').flatMap((v, i) => {
     const p = cell(v, `crumbles[${i}]`);
     if (!p || !isObj(v)) return [];
@@ -316,7 +327,7 @@ export function parseLevel(raw: unknown): Level {
   if (exit.requires > total) fail(`exit.requires: needs ${exit.requires} fish but the level only has ${total}`);
 
   if (problems.length) throw new LevelError(name, problems);
-  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, crumbles, switches, winds, hints, par };
+  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, bell, crumbles, switches, winds, hints, par };
 }
 
 export type { LevelData };

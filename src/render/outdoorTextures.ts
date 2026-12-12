@@ -12,6 +12,7 @@ import {
   drawBlock,
   drawBowl,
   drawBrambles,
+  drawBell,
   drawCrate,
   drawCrumble,
   drawGate,
@@ -190,6 +191,7 @@ export const OUT = {
   leverOn: 'lever-on',
   gate: 'gate',
   leaf: 'leaf',
+  bell: 'bell',
 } as const;
 
 /** Enemy sprites are drawn at 2× and shown at half scale. */
@@ -311,6 +313,7 @@ export function generateOutdoorTextures(scene: Phaser.Scene): void {
     drawGate(c);
   });
   add(OUT.leaf, 10, 6, drawLeaf);
+  add(OUT.bell, 24, 28, drawBell);
   add(OUT.brambles, TILE_W, TILE_H + HAZARD_PAD, (c) => drawBrambles(c));
   add(OUT.thistles, TILE_W, TILE_H + HAZARD_PAD, (c) => drawThistles(c));
   add(OUT.mud, TILE_W, TILE_H + HAZARD_PAD, (c) => drawMud(c));

@@ -22,6 +22,7 @@ export class HudScene extends Phaser.Scene {
   private fishText!: Phaser.GameObjects.Text;
   private timeText!: Phaser.GameObjects.Text;
   private fishIcon!: Phaser.GameObjects.Image;
+  private bellIcon!: Phaser.GameObjects.Image;
   private toastText!: Phaser.GameObjects.Text;
   private hintText!: Phaser.GameObjects.Text;
   private titleText!: Phaser.GameObjects.Text;
@@ -52,6 +53,7 @@ export class HudScene extends Phaser.Scene {
     this.livesText = this.add.text(44, 14, '', FONT);
     this.fishIcon = this.add.image(126, 26, ...tex(this, TEX.fish)).setScale(1.1);
     this.fishText = this.add.text(146, 14, '', FONT);
+    this.bellIcon = this.add.image(250, 26, ...tex(this, TEX.bell)).setVisible(false);
 
     const { width, height } = VIEW;
     this.timeText = this.add.text(width - 16, 14, '', FONT).setOrigin(1, 0);
@@ -174,6 +176,11 @@ export class HudScene extends Phaser.Scene {
     this.fishText.setText(`${s.fish} / ${s.required}`);
     this.timeText.setText(formatTime(game.elapsed));
     this.fishText.setColor(isExitOpen(s) ? '#9ff59f' : '#fff4dc');
+    const bell = !!game.bell?.collected;
+    if (bell && !this.bellIcon.visible) {
+      this.bellIcon.setVisible(true).setScale(2);
+      this.tweens.add({ targets: this.bellIcon, scale: 1, duration: 300, ease: 'Back.Out' });
+    } else if (!bell) this.bellIcon.setVisible(false);
     if (s.fish !== this.lastFish) {
       if (this.lastFish >= 0) this.tweens.add({ targets: this.fishIcon, scale: 1.6, duration: 100, yoyo: true });
       this.lastFish = s.fish;

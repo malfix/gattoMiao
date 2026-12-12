@@ -29,6 +29,10 @@
     ["sabbia", "sabbia", "sabbia", "sabbia", null, null, null, null, null, null, null, null, "sabbia", "sabbia", "sabbia", "sabbia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
     [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"]
   ],
+  "bell": {
+    "x": 21,
+    "y": 3
+  },
   "spawn": {
     "x": 1,
     "y": 9

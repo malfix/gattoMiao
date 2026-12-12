@@ -10,6 +10,8 @@ export interface LevelRecord {
   bestTime: number;
   /** Completed at least once without losing a life. */
   noHit: boolean;
+  /** The level's secret bell was collected in a completed run. */
+  bell: boolean;
 }
 
 export interface Progress {
@@ -22,6 +24,8 @@ export interface Completion {
   time: number;
   /** Lives lost in this level (falls included). Omitted = 0. */
   hits?: number;
+  /** The secret bell was collected in this run. */
+  bell?: boolean;
 }
 
 export interface CompletionResult {
@@ -32,6 +36,8 @@ export interface CompletionResult {
   newBestTime: boolean;
   /** First completion without losing a life. */
   newNoHit: boolean;
+  /** The bell of this level is saved for the first time. */
+  newBell: boolean;
 }
 
 export const emptyProgress = (): Progress => ({ levels: {} });
@@ -51,15 +57,17 @@ export function recordCompletion(p: Progress, key: string, c: Completion): Compl
   const fish = Math.max(0, Math.floor(c.fish));
   const time = Math.max(0, c.time);
   const clean = (c.hits ?? 0) === 0;
+  const bell = c.bell === true;
   const rec: LevelRecord = prev
-    ? { bestFish: Math.max(prev.bestFish, fish), bestTime: Math.min(prev.bestTime, time), noHit: prev.noHit || clean }
-    : { bestFish: fish, bestTime: time, noHit: clean };
+    ? { bestFish: Math.max(prev.bestFish, fish), bestTime: Math.min(prev.bestTime, time), noHit: prev.noHit || clean, bell: prev.bell || bell }
+    : { bestFish: fish, bestTime: time, noHit: clean, bell };
   return {
     progress: { levels: { ...p.levels, [key]: rec } },
     firstClear: !prev,
     newBestFish: !!prev && fish > prev.bestFish,
     newBestTime: !!prev && time < prev.bestTime,
     newNoHit: clean && !prev?.noHit,
+    newBell: bell && !prev?.bell,
   };
 }
 
@@ -108,9 +116,13 @@ export function parseProgress(raw: string | null | undefined): Progress {
   for (const [key, v] of Object.entries(levels)) {
     const r = v as Partial<LevelRecord> | null;
     if (r && isNum(r.bestFish) && isNum(r.bestTime))
-      out.levels[key] = { bestFish: Math.floor(r.bestFish), bestTime: r.bestTime, noHit: r.noHit === true };
+      out.levels[key] = { bestFish: Math.floor(r.bestFish), bestTime: r.bestTime, noHit: r.noHit === true, bell: r.bell === true };
   }
   return out;
 }
+
+/** Bells collected over all (known) levels. */
+export const bellCount = (p: Progress, levels?: readonly string[]): number =>
+  Object.entries(p.levels).filter(([k, r]) => r.bell && (!levels || levels.includes(k))).length;
 
 export const serializeProgress = (p: Progress): string => JSON.stringify(p);

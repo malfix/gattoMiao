@@ -45,6 +45,14 @@ for (const key of LEVELS) {
       }
     });
 
+    it('has a secret bell, reachable and off the hazards', () => {
+      expect(level.bell, 'every shipped level hides a bell').not.toBeNull();
+      const b = level.bell!;
+      expect(reaches(reachableFrom(level, level.spawn.x, level.spawn.y), b.x, b.y)).toBe(true);
+      expect(hazardAt(b.x, b.y)).toBe(false);
+      expect([level.spawn, level.exit].some((p) => p.x === b.x && p.y === b.y)).toBe(false);
+    });
+
     it('spawn, checkpoints, exit and fish are not on hazards', () => {
       for (const p of [level.spawn, level.exit, ...level.checkpoints]) expect(hazardAt(p.x, p.y)).toBe(false);
       for (const [x, y] of fishCells) expect(hazardAt(x, y)).toBe(false);

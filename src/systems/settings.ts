@@ -81,3 +81,20 @@ export const language = {
     storage.set(LANG_KEY, l);
   },
 };
+
+/** A boolean preference in localStorage ('1' / '0'). */
+function flag(key: string, initial: boolean) {
+  let v = storage.get(key) === null ? initial : storage.get(key) === '1';
+  return {
+    get(): boolean {
+      return v;
+    },
+    set(on: boolean): void {
+      v = on;
+      storage.set(key, on ? '1' : '0');
+    },
+  };
+}
+
+/** Show the best-run ghost in levels already completed. */
+export const showGhost = flag('gattoMiao.ghost', true);

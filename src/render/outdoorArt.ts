@@ -1593,6 +1593,33 @@ export function drawGate(c: Ctx): void {
   }
 }
 
+/** Golden bell on a red ribbon (secret collectible), 24 × 28, base of the bell at y 24. */
+export function drawBell(c: Ctx): void {
+  c.fillStyle = '#d8342a';
+  rrect(c, 8, 1, 8, 4, 2);
+  c.fill();
+  poly(c, [[9, 4], [6, 9], [10, 7]], '#b82820');
+  poly(c, [[15, 4], [18, 9], [14, 7]], '#b82820');
+  const g = c.createRadialGradient(9, 10, 1, 12, 14, 13);
+  g.addColorStop(0, '#fff6c0');
+  g.addColorStop(0.35, '#ffd24a');
+  g.addColorStop(1, '#b07a10');
+  c.beginPath();
+  c.moveTo(12, 5);
+  c.bezierCurveTo(5, 5, 5, 14, 4, 21);
+  c.lineTo(20, 21);
+  c.bezierCurveTo(19, 14, 19, 5, 12, 5);
+  c.closePath();
+  c.fillStyle = g;
+  c.fill();
+  c.strokeStyle = '#6a4608';
+  c.lineWidth = 1;
+  c.stroke();
+  ell(c, 12, 21.5, 9, 2.4, '#e0a828');
+  ell(c, 12, 23.2, 2.4, 2.2, '#5a3a08');
+  ell(c, 9, 11, 1.6, 3.4, 'rgba(255,255,255,.65)', -0.3);
+}
+
 /** A small leaf blown by the wind, 10 × 6. */
 export function drawLeaf(c: Ctx): void {
   ell(c, 5, 3, 4.6, 2.4, '#8cbf4a', 0.3);

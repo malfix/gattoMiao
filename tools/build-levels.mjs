@@ -38,6 +38,7 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
     tiles: tilesBy(heights, (x, y, h) =>
       x >= 11 && h >= 3 ? 'roccia' : h === 2 && x < 9 ? 'fiorito' : h >= 2 ? 'lastre' : x >= 11 ? 'ciottoli' : shore(heights, x, y) ? 'sabbia' : (y === 4 || y === 5) && x < 9 ? 'sentiero' : null,
     ),
+    bell: { x: 5, y: 2 }, // secret
     spawn: { x: 1, y: 10 },
     exit: { x: 12, y: 0, requires: 3 },
     fish: [{ x: 4, y: 3 }, { x: 3, y: 7 }, { x: 12, y: 10 }],
@@ -78,6 +79,7 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
     tiles: tilesBy(heights, (x, y, h) =>
       h >= 5 ? 'muschio' : y >= 6 && x < 6 && h === 2 ? 'erbaalta' : h >= 2 ? 'roccia' : x >= 12 ? (shore(heights, x, y) ? 'sabbia' : 'ghiaia') : shore(heights, x, y) ? 'sabbia' : null,
     ),
+    bell: { x: 1, y: 1 }, // secret
     spawn: { x: 1, y: 12 },
     exit: { x: 15, y: 13, requires: 4 },
     fish: [{ x: 0, y: 0 }, { x: 2, y: 6 }, { x: 15, y: 1 }],
@@ -127,6 +129,7 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
     tiles: tilesBy(heights, (x, y, h) =>
       h >= 4 ? 'roccia' : h >= 2 ? 'assi' : x >= 12 ? 'ciottoli' : shore(heights, x, y) ? 'sabbia' : null,
     ),
+    bell: { x: 15, y: 9 }, // secret
     spawn: { x: 1, y: 14 },
     exit: { x: 15, y: 0, requires: 5 },
     fish: [{ x: 1, y: 5 }, { x: 15, y: 15 }, { x: 9, y: 1 }, { x: 4, y: 11 }],
@@ -184,6 +187,7 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
     tiles: tilesBy(heights, (x, y, h) =>
       h === 5 ? 'muschio' : h >= 7 ? 'roccia' : h === 3 ? 'erbaalta' : h === 2 ? 'fiorito' : shore(heights, x, y) ? 'sabbia' : y === 12 || y === 13 ? 'sentiero' : null,
     ),
+    bell: { x: 15, y: 6 }, // secret
     spawn: { x: 1, y: 12 },
     exit: { x: 7, y: 0, requires: 6 },
     cushions: [{ x: 2, y: 5 }, { x: 13, y: 7 }],
@@ -234,6 +238,7 @@ const cellsLine = (x0, y0, x1, y1) => planks(x0, y0, x1, y1, 0).map(({ x, y }) =
     par: 25,
     heights,
     tiles: tilesBy(heights, (x, y, h) => (h >= 4 ? 'roccia' : x >= 12 ? (shore(heights, x, y) ? 'sabbia' : 'ghiaia') : shore(heights, x, y) ? 'sabbia' : null)),
+    bell: { x: 21, y: 3 }, // secret
     spawn: { x: 1, y: 9 },
     exit: { x: 20, y: 1, requires: 4 },
     fish: [{ x: 1, y: 5 }, { x: 8, y: 7, z: 1 }, { x: 14, y: 9 }, { x: 16, y: 0, z: 4 }],
@@ -280,6 +285,7 @@ const cellsLine = (x0, y0, x1, y1) => planks(x0, y0, x1, y1, 0).map(({ x, y }) =
     tiles: tilesBy(heights, (x, y, h) =>
       h >= 4 ? 'roccia' : h === 3 ? 'muschio' : h === 2 ? 'lastre' : y <= 5 ? 'fiorito' : x >= 13 ? 'sentiero' : shore(heights, x, y) ? 'sabbia' : null,
     ),
+    bell: { x: 17, y: 0 }, // secret
     spawn: { x: 1, y: 12 },
     exit: { x: 15, y: 2, requires: 5 },
     fish: [{ x: 0, y: 8 }, { x: 5, y: 13 }, { x: 17, y: 12 }, { x: 15, y: 10 }, { x: 13, y: 0 }, { x: 17, y: 4 }],
@@ -321,6 +327,7 @@ const cellsLine = (x0, y0, x1, y1) => planks(x0, y0, x1, y1, 0).map(({ x, y }) =
     par: 25,
     heights,
     tiles: tilesBy(heights, (x, y, h) => (h >= 2 ? 'lastre' : y === 11 && x >= 4 && x <= 12 ? 'assi' : x === 15 && y <= 7 ? 'assi' : shore(heights, x, y) ? 'sabbia' : null)),
+    bell: { x: 12, y: 2 }, // secret
     spawn: { x: 1, y: 12 },
     exit: { x: 16, y: 1, requires: 5 },
     fish: [{ x: 0, y: 10 }, { x: 8, y: 11 }, { x: 15, y: 5 }, { x: 13, y: 0 }, { x: 17, y: 13 }],
@@ -372,6 +379,7 @@ const cellsLine = (x0, y0, x1, y1) => planks(x0, y0, x1, y1, 0).map(({ x, y }) =
       if (x >= 5 && y >= 9) return holes.has(`${x},${y}`) ? null : 'ghiaccio';
       return shore(heights, x, y) ? 'sabbia' : null;
     }),
+    bell: { x: 0, y: 3 }, // secret
     spawn: { x: 1, y: 13 },
     exit: { x: 25, y: 1, requires: 6 },
     fish: [{ x: 6, y: 10 }, { x: 13, y: 14 }, { x: 11, y: 5 }, { x: 13, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 8, z: 1 }, { x: 15, y: 15 }],

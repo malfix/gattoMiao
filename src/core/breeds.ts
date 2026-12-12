@@ -39,6 +39,8 @@ export interface Breed {
   longFur: boolean;
   /** Body size multiplier for the drawing only (collision is the same for every breed). */
   size: number;
+  /** Secret bells needed to unlock it; omitted = always available. */
+  bells?: number;
 }
 
 export const BREEDS: readonly Breed[] = [
@@ -170,7 +172,79 @@ export const BREEDS: readonly Breed[] = [
     longFur: false,
     size: 1,
   },
+  // --- unlocked with the secret bells
+  {
+    id: 'bianco',
+    name: 'Bianco neve',
+    blurb: 'Candido come la neve, sparisce nella nebbia. Occhi di ghiaccio.',
+    fur: 0xf7f5f0,
+    dark: 0xd8d2c8,
+    light: 0xffffff,
+    patch: 0xd8d2c8,
+    eye: 0x6ac8ff,
+    nose: 0xf4a0b0,
+    pattern: 'solid',
+    ears: 'normal',
+    tail: 'thin',
+    longFur: false,
+    size: 0.95,
+    bells: 2,
+  },
+  {
+    id: 'argento',
+    name: 'Argento tigrato',
+    blurb: 'Strisce d’argento e d’ebano: il più elegante del molo.',
+    fur: 0xc4c8cc,
+    dark: 0x3a3c42,
+    light: 0xeef0f2,
+    patch: 0x3a3c42,
+    eye: 0x50c060,
+    nose: 0xc87a80,
+    pattern: 'tabby',
+    ears: 'normal',
+    tail: 'thin',
+    longFur: false,
+    size: 1,
+    bells: 4,
+  },
+  {
+    id: 'persiano',
+    name: 'Persiano crema',
+    blurb: 'Una nuvola di pelo color panna. Si muove solo se ne vale la pena.',
+    fur: 0xf0dcb4,
+    dark: 0xc8a878,
+    light: 0xfff4e0,
+    patch: 0xc8a878,
+    eye: 0xe88a20,
+    nose: 0xe09a9a,
+    pattern: 'solid',
+    ears: 'normal',
+    tail: 'fluffy',
+    longFur: true,
+    size: 1.1,
+    bells: 6,
+  },
+  {
+    id: 'bengala',
+    name: 'Bengala',
+    blurb: 'Mantello dorato da piccolo leopardo. Ama l’acqua (ma non lo ammette).',
+    fur: 0xe0a850,
+    dark: 0x5a3414,
+    light: 0xfbe2b4,
+    patch: 0x5a3414,
+    eye: 0x9ad040,
+    nose: 0xb05a4a,
+    pattern: 'tabby',
+    ears: 'big',
+    tail: 'thin',
+    longFur: false,
+    size: 1.02,
+    bells: 8,
+  },
 ];
+
+/** True if the breed can be chosen with this many bells collected. */
+export const breedUnlocked = (b: Breed, bells: number): boolean => bells >= (b.bells ?? 0);
 
 export const DEFAULT_BREED_ID = 'rosso';
 

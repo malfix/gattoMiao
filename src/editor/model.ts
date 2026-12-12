@@ -1,4 +1,4 @@
-import type { BreakableDef, CellPoint, EnemyType, LevelData, Material, PlatformDef, SwitchDef, WindDef } from '../level/schema';
+import type { BreakableDef, CellPoint, EnemyType, EntityPoint, LevelData, Material, PlatformDef, SwitchDef, WindDef } from '../level/schema';
 
 /**
  * Level editor operations: pure edits of a LevelData (the JSON format of public/levels).
@@ -11,7 +11,7 @@ export const PLAYTEST_KEY = 'gattoMiao.customLevel';
 /** Level key the game uses for a play-tested level. */
 export const CUSTOM_LEVEL = 'custom';
 
-export type Level = Required<Omit<LevelData, 'tiles' | 'par'>> & { tiles: (Material | null)[][]; par?: number };
+export type Level = Required<Omit<LevelData, 'tiles' | 'par' | 'bell'>> & { tiles: (Material | null)[][]; par?: number; bell?: EntityPoint };
 
 export function newLevel(w = 12, d = 10): Level {
   const heights = Array.from({ length: d }, (_, y) => Array.from({ length: w }, (_, x) => (x === 0 || y === 0 || x === w - 1 || y === d - 1 ? 0 : 1)));
@@ -59,6 +59,7 @@ export function normalize(raw: LevelData): Level {
     winds: (raw.winds ?? []).map((wd) => ({ ...wd })),
     hints: [...(raw.hints ?? [])],
     ...(raw.par !== undefined ? { par: raw.par } : {}),
+    ...(raw.bell ? { bell: { ...raw.bell } } : {}),
   };
 }
 
@@ -70,8 +71,9 @@ export function toJSON(l: Level): LevelData {
   if (l.tiles.some((r) => r.some((m) => m !== null))) out.tiles = l.tiles;
   out.spawn = l.spawn;
   out.exit = l.exit;
-  for (const k of ['fish', 'checkpoints', 'breakables', 'hazards', 'enemies', 'platforms', 'cushions', 'crumbles', 'switches', 'winds', 'hints'] as const)
-    if (l[k].length) out[k] = l[k];
+  for (const k of ['fish', 'checkpoints', 'breakables', 'hazards', 'enemies', 'platforms', 'cushions'] as const) if (l[k].length) out[k] = l[k];
+  if (l.bell) out.bell = l.bell;
+  for (const k of ['crumbles', 'switches', 'winds', 'hints'] as const) if (l[k].length) out[k] = l[k];
   return out as unknown as LevelData;
 }
 
@@ -91,6 +93,7 @@ export function resize(l: Level, w: number, d: number): void {
   const okC = (c: readonly [number, number]) => c[0] < w && c[1] < d;
   if (!ok(l.spawn)) l.spawn = { x: 0, y: 0 };
   if (!ok(l.exit)) l.exit = { ...l.exit, x: w - 1, y: d - 1 };
+  if (l.bell && !ok(l.bell)) delete l.bell;
   l.fish = l.fish.filter(ok);
   l.checkpoints = l.checkpoints.filter(ok);
   l.breakables = l.breakables.filter(ok);
@@ -159,6 +162,12 @@ export function setSpawn(l: Level, x: number, y: number): void {
 export function setExit(l: Level, x: number, y: number): void {
   if (inside(l, x, y)) l.exit = { ...l.exit, x, y };
 }
+/** Moves the level's single bell here, or removes it if it is already here. `z` for void cells. */
+export function toggleBell(l: Level, x: number, y: number, z?: number): void {
+  if (!inside(l, x, y)) return;
+  if (l.bell && at(l.bell, x, y)) delete l.bell;
+  else l.bell = l.heights[y]![x] === 0 && z !== undefined ? { x, y, z } : { x, y };
+}
 
 export function addEnemy(l: Level, type: EnemyType, path: [number, number][], speed: number): void {
   if (path.length >= 2) l.enemies.push({ type, path, speed });
@@ -209,6 +218,7 @@ export function pathCrosses(path: readonly (readonly [number, number])[], x: num
 /** Removes everything on a cell except terrain, spawn and exit (paths through it, levers, winds covering it...). */
 export function eraseAt(l: Level, x: number, y: number): void {
   const not = (p: CellPoint) => !at(p, x, y);
+  if (l.bell && !not(l.bell)) delete l.bell;
   l.fish = l.fish.filter(not);
   l.checkpoints = l.checkpoints.filter(not);
   l.breakables = l.breakables.filter(not);

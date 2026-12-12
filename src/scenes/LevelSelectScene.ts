@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { setupView, VIEW } from '../render/hidpi';
 import { levelName, t } from '../core/i18n';
 import { LEVELS } from '../config';
-import { formatTime, isUnlocked, levelStars, starCount, starString } from '../core/progress';
+import { bellCount, formatTime, isUnlocked, levelStars, starCount, starString } from '../core/progress';
 import { newRun } from '../core/rules';
 import { fishTotal, parseLevel } from '../level/loader';
 import { audio } from '../systems/AudioSystem';
@@ -55,18 +55,18 @@ export class LevelSelectScene extends Phaser.Scene {
       .text(width / 2, height * 0.12, t('levels.title'), { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
       .setOrigin(0.5);
     this.add
-      .text(width / 2 - 400, height * 0.23, t('levels.header'), { ...TEXT, fontSize: '22px', color: '#a89cb8' });
+      .text(width / 2 - 400, height * 0.21, t('levels.header'), { ...TEXT, fontSize: '20px', color: '#a89cb8' });
     // Touch / mouse: tap a row to select it, tap the selected row to play.
     this.rows = this.entries.map((_, i) =>
       this.add
-        .text(width / 2 - 400, height * 0.3 + i * 40, '', { ...TEXT, fontSize: '22px' })
+        .text(width / 2 - 400, height * 0.27 + i * 31, '', { ...TEXT, fontSize: '20px' })
         .setInteractive({ useHandCursor: true })
         .on('pointerdown', () => (i === this.cursor ? this.play() : this.move(i - this.cursor))),
     );
-    this.starsText = this.add.text(width / 2, height * 0.72, '', { ...TEXT, fontSize: '16px', color: '#cfc4dc', align: 'center' }).setOrigin(0.5);
-    this.status = this.add.text(width / 2, height * 0.8, '', { ...TEXT, fontSize: '18px', color: '#ff9f9f' }).setOrigin(0.5);
+    this.starsText = this.add.text(width / 2, height * 0.77, '', { ...TEXT, fontSize: '16px', color: '#cfc4dc', align: 'center' }).setOrigin(0.5);
+    this.status = this.add.text(width / 2, height * 0.86, '', { ...TEXT, fontSize: '18px', color: '#ff9f9f' }).setOrigin(0.5);
     this.add
-      .text(width / 2, height * 0.92, t('levels.help'), { ...TEXT, fontSize: '14px', color: '#a89cb8' })
+      .text(width / 2, height * 0.94, t('levels.help'), { ...TEXT, fontSize: '14px', color: '#a89cb8' })
       .setOrigin(0.5);
 
     // Start on the first level not completed yet (or the last one).
@@ -126,8 +126,8 @@ export class LevelSelectScene extends Phaser.Scene {
       const num = `${i + 1}`.padEnd(4);
       const stars = starString(levelStars(rec, e.fish, e.par));
       const label = unlocked
-        ? `${num}${e.name.padEnd(14)}${(rec ? `${rec.bestFish}/${e.fish}` : `–/${e.fish}`).padEnd(8)}${(rec ? formatTime(rec.bestTime) : '–').padEnd(10)}${stars}`
-        : `${num}${t('levels.locked').padEnd(14)}`;
+        ? `${num}${e.name.padEnd(21)}${(rec ? `${rec.bestFish}/${e.fish}` : `–/${e.fish}`).padEnd(8)}${(rec ? formatTime(rec.bestTime) : '–').padEnd(10)}${stars}${rec?.bell ? '  🔔' : ''}`
+        : `${num}${t('levels.locked').padEnd(21)}`;
       this.rows[i]!
         .setText(`${selected ? '▶ ' : '  '}${label}`)
         .setColor(!unlocked ? '#6f6680' : selected ? '#ffd27f' : '#fff4dc');
@@ -139,6 +139,7 @@ export class LevelSelectScene extends Phaser.Scene {
       e.par !== null ? t('levels.goalTime', { time: formatTime(e.par) }) : null,
       t('levels.goalNoHit'),
     ].filter(Boolean);
-    this.starsText.setText(`${goals.join('    ')}\n${t('levels.totalStars', { n: total, total: this.entries.length * 3 })}`);
+    const bells = bellCount(progress, LEVELS);
+    this.starsText.setText(`${goals.join('    ')}\n${t('levels.totalStars', { n: total, total: this.entries.length * 3 })}    🔔 ${bells} / ${LEVELS.length}`);
   }
 }

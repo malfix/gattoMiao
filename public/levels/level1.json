@@ -29,6 +29,10 @@
     [null, null, null, null, null, null, null, null, "sabbia", null, null, "ciottoli", "ciottoli", "ciottoli"],
     [null, null, null, null, null, null, null, null, "sabbia", null, null, "ciottoli", "ciottoli", "ciottoli"]
   ],
+  "bell": {
+    "x": 5,
+    "y": 2
+  },
   "spawn": {
     "x": 1,
     "y": 10

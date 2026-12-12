@@ -24,7 +24,12 @@ import { CollisionWorld } from '../core/world';
 import { installDebug } from '../debug';
 import { Breakable } from '../entities/Breakable';
 import { CatView } from '../entities/CatView';
+import { Bell } from '../entities/Bell';
 import { Crumble } from '../entities/Crumble';
+import { GhostView } from '../entities/GhostView';
+import { GhostRecorder } from '../core/ghost';
+import { ghostStore } from '../systems/ghostStore';
+import { statsStore } from '../systems/statsStore';
 import { Cushion } from '../entities/Cushion';
 import { Lever } from '../entities/Lever';
 import { Wind } from '../entities/Wind';
@@ -41,12 +46,12 @@ import { TerrainRenderer } from '../render/TerrainRenderer';
 import { audio } from '../systems/AudioSystem';
 import { InputSystem } from '../systems/InputSystem';
 import { progressStore } from '../systems/progressStore';
-import { catBreed, keyBindings } from '../systems/settings';
+import { catBreed, keyBindings, showGhost } from '../systems/settings';
 import { fillKeyHints } from '../core/keyBindings';
 import { touchInput, touchLabels } from '../systems/touchInput';
 import { CUSTOM_LEVEL, PLAYTEST_KEY } from '../editor/model';
 import { levelHints, levelName, t, tn } from '../core/i18n';
-import { formatTime, levelStars, starString } from '../core/progress';
+import { bellCount, formatTime, levelStars, starString } from '../core/progress';
 
 interface GameSceneData {
   levelKey: string;
@@ -87,6 +92,9 @@ export class GameScene extends Phaser.Scene {
   crumbles: Crumble[] = [];
   levers: Lever[] = [];
   winds: Wind[] = [];
+  bell?: Bell;
+  ghost?: GhostView;
+  private recorder = new GhostRecorder();
   private cushionBoxes: Box3[] = [];
   /** Simulated seconds since the level started (drives wind gusts). */
   clock = 0;
@@ -126,6 +134,9 @@ export class GameScene extends Phaser.Scene {
     this.crumbles = [];
     this.levers = [];
     this.winds = [];
+    this.bell = undefined;
+    this.ghost = undefined;
+    this.recorder = new GhostRecorder();
     this.cushionBoxes = [];
     this.clock = 0;
     this.mode = 'play';
@@ -191,12 +202,18 @@ export class GameScene extends Phaser.Scene {
     this.cushionBoxes = this.cushions.map((c) => c.box);
     for (const c of level.crumbles) this.crumbles.push(new Crumble(this, this.world, c.x, c.y, c.z ?? heightAt(level, c.x, c.y)));
     for (const d of level.switches) this.levers.push(new Lever(this, this.world, d, heightAt(level, d.x, d.y)));
+    if (level.bell) {
+      const c = this.cellTop(level.bell);
+      this.bell = new Bell(this, c.x, c.y, level.bell.z ?? c.z);
+    }
     const world = this.world;
     for (const w of level.winds) this.winds.push(new Wind(this, w, (x, y) => world.surfaceBelow(x, y, 99) ?? 0));
     const e = this.cellTop(level.exit);
     this.exit = new Exit(this, e.x, e.y, e.z, isExitOpen(this.state));
 
     this.cat = makeCat(spawn.x, spawn.y, spawn.z);
+    const best = this.isCustom || !showGhost.get() ? null : ghostStore.get(this.levelKey);
+    if (best) this.ghost = new GhostView(this, best, catBreed.get());
     this.catView = new CatView(this, catBreed.get(), level.heights);
     this.catView.sync(this.cat, this.world);
     this.controls = new InputSystem(this);
@@ -230,6 +247,7 @@ export class GameScene extends Phaser.Scene {
   private render(dt: number): void {
     for (const p of this.platforms) p.render();
     for (const c of this.crumbles) c.render();
+    if (this.mode === 'play') this.ghost?.update(this.elapsed);
     if (this.mode === 'exiting') return; // the exit tween owns the sprite now
     // Blink while invulnerable.
     this.catView!.setAlpha(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0 ? 0.3 : 1);
@@ -278,13 +296,18 @@ export class GameScene extends Phaser.Scene {
     const view = this.catView!;
     if (this.mode !== 'play') return;
     this.elapsed += STEP;
+    this.recorder.sample(this.elapsed, cat.body.x, cat.body.y, cat.body.z);
+    statsStore.add('playTime', STEP);
     const bounced = cushionBounce(cat, this.cushionBoxes, input.jumpHeld);
     if (bounced >= 0) {
       this.cushions[bounced]!.squish();
       audio.play('boing');
       ring(this, cat.body.x, cat.body.y, cat.body.z, entityDepth(cat.body.x, cat.body.y, cat.body.z, cat.body.r, 6));
     }
-    if (ev.jumped) audio.play(ev.jumped === 1 ? 'jump' : 'doubleJump');
+    if (ev.jumped) {
+      audio.play(ev.jumped === 1 ? 'jump' : 'doubleJump');
+      statsStore.add('jumps');
+    }
     if (ev.dashed) audio.play('dash');
     const b = cat.body;
     const fxDepth = entityDepth(b.x, b.y, b.z, b.r, 6);
@@ -307,6 +330,7 @@ export class GameScene extends Phaser.Scene {
         if (br.broken || !intersects(hb, br.solid.box)) continue;
         br.break();
         audio.play('break');
+        statsStore.add('crates');
         this.cameras.main.shake(90, 0.003);
         if (br.def.contains === 'fish') this.fish.push(new Fish(this, br.x, br.y, br.z, true));
       }
@@ -321,6 +345,7 @@ export class GameScene extends Phaser.Scene {
           }
           r.kill();
           audio.play('zap');
+          statsStore.add('enemies');
           this.freeze = HITSTOP_KILL;
           this.cameras.main.shake(120, 0.005);
           const rp = r.sprite.getCenter();
@@ -335,12 +360,20 @@ export class GameScene extends Phaser.Scene {
       if (f.collected || !intersects(catBox, f.hitbox)) continue;
       f.collect();
       audio.play('pickup');
+      statsStore.add('fish');
       sparkle(this, f.sprite.x, f.sprite.y, f.sprite.depth + 1, 0x9fe8ff);
       if (collectFish(state)) {
         audio.play('open');
         this.exit!.open();
         this.toast(t('game.exitOpen'));
       }
+    }
+
+    if (this.bell && !this.bell.collected && intersects(catBox, this.bell.hitbox)) {
+      this.bell.collect();
+      audio.play('bell');
+      sparkle(this, this.bell.sprite.x, this.bell.sprite.y, this.bell.sprite.depth + 1, 0xffd24a, 16, 40);
+      this.toast(t('game.bell'));
     }
 
     for (const cp of this.checkpoints) {
@@ -384,8 +417,11 @@ export class GameScene extends Phaser.Scene {
     if (this.mode !== 'play' || (!fell && this.invuln > 0)) return;
     audio.play('hurt');
     this.hits++;
+    statsStore.add('livesLost');
     if (loseLife(this.run) === 'game-over') {
       this.mode = 'dead';
+      statsStore.add('gameOvers');
+      statsStore.flush();
       this.cameras.main.fadeOut(400, 0, 0, 0);
       this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
         if (this.isCustom) return this.backToEditor();
@@ -410,15 +446,21 @@ export class GameScene extends Phaser.Scene {
     const state = this.state!;
     const level = this.level!;
     const r = this.isCustom
-      ? { newBestTime: false, newBestFish: false, newNoHit: false }
-      : progressStore.complete(this.levelKey, { fish: state.fish, time: this.elapsed, hits: this.hits });
+      ? { newBestTime: false, newBestFish: false, newNoHit: false, newBell: false }
+      : progressStore.complete(this.levelKey, { fish: state.fish, time: this.elapsed, hits: this.hits, bell: !!this.bell?.collected });
+    if (!this.isCustom) {
+      ghostStore.offer(this.levelKey, this.recorder.finish(this.elapsed));
+      statsStore.add('levelsCompleted');
+      statsStore.flush();
+    }
     // Stars of this run (the saved ones may be more: they accumulate across runs).
-    const run = levelStars({ bestFish: state.fish, bestTime: this.elapsed, noHit: this.hits === 0 }, fishTotal(level), level.par);
+    const run = levelStars({ bestFish: state.fish, bestTime: this.elapsed, noHit: this.hits === 0, bell: false }, fishTotal(level), level.par);
     this.toast(t('game.complete', { stars: starString(run) }), 'title');
     const records = [r.newBestTime && t('game.recordTime'), r.newBestFish && t('game.recordFish'), r.newNoHit && t('game.recordNoHit')].filter(Boolean);
     const par = level.par !== null ? t('game.par', { time: formatTime(level.par) }) : '';
     const summary = t('game.summary', { time: formatTime(this.elapsed), par, fish: state.fish, total: fishTotal(level), hits: this.hits });
     this.toast(records.length ? t('game.record', { what: records.join(', '), summary }) : summary);
+    if ('newBell' in r && r.newBell) this.toast(t('game.bellSaved', { n: bellCount(progressStore.get(), LEVELS), total: LEVELS.length }), 'title');
     audio.play('checkpoint');
     this.tweens.add({ targets: sprite, scale: 0, alpha: 0, duration: 500, ease: 'Back.In' });
     this.time.delayedCall(this.isCustom ? 2200 : 1400, () => {

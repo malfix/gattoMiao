@@ -89,6 +89,8 @@ export interface LevelData {
   platforms?: PlatformDef[];
   /** Bouncy cushions on top of a cell: landing on one throws the cat up (higher with jump held). */
   cushions?: CellPoint[];
+  /** Secret golden bell (one per level, optional): collected bells unlock extra cat breeds. */
+  bell?: EntityPoint;
   crumbles?: CrumbleDef[];
   switches?: SwitchDef[];
   winds?: WindDef[];

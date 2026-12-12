@@ -16,6 +16,12 @@ Italiano e inglese: al primo avvio segue la lingua del browser, poi si cambia da
 - **Installabile**: dal browser «Aggiungi a schermata Home» / «Installa app». Dopo la prima visita il gioco funziona anche **offline** (service worker generato a ogni build da `tools/serviceWorker.ts`, che mette in cache l'intera build; gli aggiornamenti arrivano al primo avvio online).
 - Icone: `public/icons/icon.svg`; dopo averla modificata `node tools/build-icons.mjs` rigenera i PNG.
 
+### Campanellini, fantasma, statistiche
+
+- Ogni livello nasconde un **campanellino d'oro**: conta solo se finisci il livello dopo averlo preso. I campanellini sbloccano 4 razze extra (2, 4, 6 e 8 campanellini) e si vedono in Seleziona livello (🔔).
+- **Fantasma**: nei livelli già finiti una sagoma azzurra ripercorre la tua corsa più veloce (salvata nel browser, `gattoMiao.ghost.<livello>`).
+- **Statistiche** (menu, T): completamento, stelle, campanellini, tempo di gioco, pesci, nemici, salti, vite perse… (`gattoMiao.stats`).
+
 ## Editor di livelli
 
 Dal menu **Editor livelli** (E), oppure `?editor` nell'indirizzo. Griglia vista dall'alto: dipingi altezze (0 = acqua, tasti 0-9) e materiali, piazza partenza, cuccia, pesci, cassette, checkpoint, rovi, fango, funghi, assi vecchie, nemici e zattere (clic sulle tappe, Invio per chiudere il percorso), leve (poi clic su acqua = ponte, su terra = palizzata) e aree di vento (trascina). Il pannello a destra verifica il livello mentre lo disegni (errori, cuccia e pesci raggiungibili, checkpoint senza blocchi) e suggerisce il tempo obiettivo. **▶ Prova** lo apre nel gioco (`?play=custom`); dalla pausa o a fine livello si torna all'editor. Il livello in lavorazione resta salvato nel browser; **Scarica JSON** produce un file pronto per `public/levels/` (da aggiungere a `LEVELS` in `src/config.ts`). Annulla/Ripeti: Ctrl+Z / Ctrl+Shift+Z.

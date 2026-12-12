@@ -37,7 +37,7 @@ describe('progress', () => {
     p = slowerMoreFish.progress;
     const fasterFewerFish = recordCompletion(p, 'level1', { fish: 3, time: 30.5 });
     expect(fasterFewerFish).toMatchObject({ newBestFish: false, newBestTime: true });
-    expect(fasterFewerFish.progress.levels.level1).toEqual({ bestFish: 5, bestTime: 30.5, noHit: true });
+    expect(fasterFewerFish.progress.levels.level1).toEqual({ bestFish: 5, bestTime: 30.5, noHit: true, bell: false });
   });
 
   it('does not report records on the first clear or on a tie', () => {
@@ -69,7 +69,7 @@ describe('progress', () => {
     const mixed = parseProgress(
       JSON.stringify({ levels: { level1: { bestFish: 3, bestTime: 20 }, level2: { bestFish: -1, bestTime: 5 }, level3: null } }),
     );
-    expect(mixed).toEqual({ levels: { level1: { bestFish: 3, bestTime: 20, noHit: false } } });
+    expect(mixed).toEqual({ levels: { level1: { bestFish: 3, bestTime: 20, noHit: false, bell: false } } });
   });
 
   it('remembers a no-hit clear once earned', () => {
@@ -106,5 +106,23 @@ describe('run start level', () => {
   it('defaults to the first level and remembers where a run began', () => {
     expect(newRun().startLevel).toBe(LEVELS[0]);
     expect(newRun('level2').startLevel).toBe('level2');
+  });
+});
+
+describe('secret bells', () => {
+  it('a bell is kept once a run with it is completed, and counts towards unlocks', async () => {
+    const { bellCount, emptyProgress, recordCompletion } = await import('../../src/core/progress');
+    const { BREEDS, breedUnlocked } = await import('../../src/core/breeds');
+    let r = recordCompletion(emptyProgress(), 'level1', { fish: 1, time: 10, bell: true });
+    expect(r.newBell).toBe(true);
+    r = recordCompletion(r.progress, 'level1', { fish: 1, time: 9 });
+    expect(r.newBell).toBe(false);
+    expect(r.progress.levels.level1!.bell).toBe(true); // not lost by a later run without it
+    r = recordCompletion(r.progress, 'level2', { fish: 1, time: 9, bell: true });
+    expect(bellCount(r.progress)).toBe(2);
+    expect(bellCount(r.progress, ['level1'])).toBe(1);
+    const locked = BREEDS.filter((b) => !breedUnlocked(b, 2));
+    expect(locked.map((b) => b.bells)).toEqual([4, 6, 8]);
+    expect(BREEDS.filter((b) => !b.bells).length).toBe(8); // the original breeds stay free
   });
 });

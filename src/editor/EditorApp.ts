@@ -22,6 +22,7 @@ import {
   setMaterial,
   setSpawn,
   toggle,
+  toggleBell,
   toggleLeverCell,
   toJSON,
   width,
@@ -34,6 +35,7 @@ type Tool =
   | 'material'
   | 'spawn'
   | 'exit'
+  | 'bell'
   | CellKind
   | 'enemy'
   | 'platform'
@@ -48,6 +50,7 @@ const IT = {
   material: 'Materiale',
   spawn: 'Partenza',
   exit: 'Cuccia',
+  bell: 'Campanellino',
   fish: 'Pesce',
   checkpoint: 'Checkpoint',
   crate: 'Cassetta',
@@ -89,6 +92,7 @@ const IT = {
   exitReach: 'Cuccia raggiungibile',
   fishReach: 'Pesci raggiungibili',
   softlock: 'Nessun blocco dai checkpoint',
+  bellReach: 'Campanellino raggiungibile',
   estimate: 'Percorso stimato {s} s → tempo obiettivo suggerito {par} s',
   usePar: 'Usa',
   new: 'Nuovo',
@@ -112,6 +116,7 @@ const EN: typeof IT = {
   material: 'Material',
   spawn: 'Start',
   exit: 'Cat bed',
+  bell: 'Bell',
   fish: 'Fish',
   checkpoint: 'Checkpoint',
   crate: 'Crate',
@@ -153,6 +158,7 @@ const EN: typeof IT = {
   exitReach: 'Cat bed reachable',
   fishReach: 'Fish reachable',
   softlock: 'No soft-lock from checkpoints',
+  bellReach: 'Bell reachable',
   estimate: 'Estimated route {s} s → suggested target time {par} s',
   usePar: 'Use',
   new: 'New',
@@ -206,6 +212,7 @@ const TOOLS: { id: Tool; icon: string; key?: string }[] = [
   { id: 'spawn', icon: ICONS.spawn!, key: 's' },
   { id: 'exit', icon: ICONS.exit!, key: 'x' },
   { id: 'fish', icon: ICONS.fish!, key: 'f' },
+  { id: 'bell', icon: '🔔', key: 'b' },
   { id: 'crate', icon: ICONS.crate! },
   { id: 'crateFish', icon: '📦🐟' },
   { id: 'checkpoint', icon: ICONS.checkpoint!, key: 'c' },
@@ -455,6 +462,7 @@ export class EditorApp {
         return;
       }
       case 'fish':
+      case 'bell':
       case 'crumble':
         box.append(...this.numberInput(t.zVoid, this.zVoid, 1, (v) => (this.zVoid = Math.max(0, v))), help(t.toggleHelp));
         return;
@@ -571,6 +579,7 @@ export class EditorApp {
       const rc = reachableFrom(lv, cp.x, cp.y, pulled);
       return !reaches(rc, lv.exit.x, lv.exit.y) || fishCells.some(([x, y]) => reaches(r, x, y) && !reaches(rc, x, y));
     });
+    if (lv.bell) line(reaches(r, lv.bell.x, lv.bell.y), t.bellReach);
     line(stuck.length === 0, t.softlock + (stuck.length ? `: ${stuck.map((c) => `(${c.x},${c.y})`).join(' ')}` : ''));
     const est = routeEstimate(lv);
     if (Number.isFinite(est)) {
@@ -690,6 +699,8 @@ export class EditorApp {
         return this.edit(() => setSpawn(l, x, y));
       case 'exit':
         return this.edit(() => setExit(l, x, y));
+      case 'bell':
+        return this.edit(() => toggleBell(l, x, y, this.zVoid));
       case 'enemy':
       case 'platform':
         if (alt) return this.finishPath();
@@ -907,6 +918,10 @@ export class EditorApp {
     for (const e of l.enemies) {
       drawPath(e.path, ENEMY_COLOR[e.type]);
       icon(ICONS[e.type]!, e.path[0]![0], e.path[0]![1]);
+    }
+    if (l.bell) {
+      icon('🔔', l.bell.x, l.bell.y);
+      if (l.bell.z !== undefined) tag(`z${l.bell.z}`, l.bell.x, l.bell.y);
     }
     icon(ICONS.spawn!, l.spawn.x, l.spawn.y, 0.65);
     icon(ICONS.exit!, l.exit.x, l.exit.y, 0.65);

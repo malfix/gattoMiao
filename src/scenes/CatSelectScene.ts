@@ -1,7 +1,10 @@
 import Phaser from 'phaser';
 import { setupView, VIEW } from '../render/hidpi';
 import { breedBlurb, breedName, t } from '../core/i18n';
-import { BREEDS } from '../core/breeds';
+import { BREEDS, breedUnlocked } from '../core/breeds';
+import { bellCount } from '../core/progress';
+import { LEVELS } from '../config';
+import { progressStore } from '../systems/progressStore';
 import type { CatViewName, PoseName } from '../core/catPose';
 import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catHeadKey, catTextureKey, ensureCatHead, ensureCatTextures } from '../render/catArt';
 import { TEX } from '../render/placeholders';
@@ -10,7 +13,7 @@ import { catBreed } from '../systems/settings';
 import { addBackButton, MenuNav } from './menuNav';
 
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
-const ROW_H = 38;
+const ROW_H = 30;
 const PREVIEW_SCALE = 4;
 /** Preview frame time, ms. */
 const FRAME_MS = 110;
@@ -62,6 +65,7 @@ export class CatSelectScene extends Phaser.Scene {
   private nameText!: Phaser.GameObjects.Text;
   private blurbText!: Phaser.GameObjects.Text;
   private cursor = 0;
+  private bells = 0;
   private reelIndex = 0;
   private leaving = false;
   private nav!: MenuNav;
@@ -85,13 +89,15 @@ export class CatSelectScene extends Phaser.Scene {
       .text(width / 2, height * 0.09, t('cats.title'), { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
       .setOrigin(0.5);
 
-    const top = height * 0.2;
+    this.bells = bellCount(progressStore.get(), LEVELS);
+    const top = height * 0.18;
     const left = width * 0.07;
     this.rows = BREEDS.map((b, i) => {
       const y = top + i * ROW_H;
-      this.add.image(left + 14, y + 13, catHeadKey(b.id)).setScale(CAT_DISPLAY_SCALE * 1.1);
+      const head = this.add.image(left + 14, y + 11, catHeadKey(b.id)).setScale(CAT_DISPLAY_SCALE);
+      if (!breedUnlocked(b, this.bells)) head.setTintFill(0x3a3446);
       return this.add
-        .text(left + 40, y, '', { ...TEXT, fontSize: '22px' })
+        .text(left + 40, y, '', { ...TEXT, fontSize: '20px' })
         .setInteractive({ useHandCursor: true })
         .on('pointerover', () => this.select(i))
         .on('pointerdown', () => {
@@ -143,6 +149,11 @@ export class CatSelectScene extends Phaser.Scene {
 
   private confirm(): void {
     if (this.leaving) return;
+    if (!breedUnlocked(BREEDS[this.cursor]!, this.bells)) {
+      audio.play('tink');
+      this.tweens.add({ targets: this.blurbText, x: this.blurbText.x + 6, duration: 50, yoyo: true, repeat: 2 });
+      return;
+    }
     catBreed.set(BREEDS[this.cursor]!.id);
     audio.play('checkpoint');
     this.leave();
@@ -170,11 +181,16 @@ export class CatSelectScene extends Phaser.Scene {
     this.rows.forEach((row, i) => {
       const b = BREEDS[i]!;
       const selected = i === this.cursor;
-      row.setText(`${selected ? '▶ ' : '  '}${breedName(b)}${b.id === saved ? '  ✓' : ''}`).setColor(selected ? '#ffd27f' : '#fff4dc');
+      const open = breedUnlocked(b, this.bells);
+      const label = open ? breedName(b) : `🔒 🔔×${b.bells}`;
+      row.setText(`${selected ? '▶ ' : '  '}${label}${b.id === saved ? '  ✓' : ''}`).setColor(!open ? '#8a80a0' : selected ? '#ffd27f' : '#fff4dc');
     });
     const b = BREEDS[this.cursor]!;
-    this.nameText.setText(breedName(b));
-    this.blurbText.setText(breedBlurb(b));
+    const open = breedUnlocked(b, this.bells);
+    this.nameText.setText(open ? breedName(b) : '???');
+    this.blurbText.setText(open ? breedBlurb(b) : t('cats.locked', { n: b.bells ?? 0, have: this.bells }));
+    if (open) this.preview.clearTint();
+    else this.preview.setTintFill(0x2b2533);
     this.preview.setScale(this.previewScale());
     this.tick();
   }

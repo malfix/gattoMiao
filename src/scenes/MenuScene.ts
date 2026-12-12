@@ -75,6 +75,7 @@ export class MenuScene extends Phaser.Scene {
       { label: t('menu.cat', { breed: breedName(breed) }), run: () => this.go('CatSelect') },
       { label: t('menu.controls'), run: () => this.go('Options') },
       { label: t('menu.language'), run: () => this.toggleLanguage() },
+      { label: t('menu.stats'), run: () => this.go('Stats') },
       { label: t('menu.editor'), run: () => openEditor() },
     ];
     this.itemTexts = this.items.map((_, i) =>
@@ -113,6 +114,7 @@ export class MenuScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-L', () => this.go('LevelSelect'));
     this.input.keyboard?.on('keydown-G', () => this.go('CatSelect'));
     this.input.keyboard?.on('keydown-E', () => !this.leaving && openEditor());
+    this.input.keyboard?.on('keydown-T', () => this.go('Stats'));
     this.refresh();
   }
 
@@ -144,7 +146,7 @@ export class MenuScene extends Phaser.Scene {
     );
   }
 
-  private go(scene: 'LevelSelect' | 'Options' | 'CatSelect'): void {
+  private go(scene: 'LevelSelect' | 'Options' | 'CatSelect' | 'Stats' | 'Settings'): void {
     if (this.leaving) return;
     this.leaving = true;
     audio.unlock();
