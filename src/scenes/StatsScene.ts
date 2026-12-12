@@ -1,13 +1,13 @@
 import Phaser from 'phaser';
 import { LEVELS } from '../config';
 import { t } from '../core/i18n';
-import { bellCount, levelStars, starCount } from '../core/progress';
 import { formatDuration } from '../core/stats';
-import { fishTotal, parseLevel } from '../level/loader';
+import { preloadLevels, progressSummary } from './progressSummary';
 import { setupView, VIEW } from '../render/hidpi';
 import { audio } from '../systems/AudioSystem';
 import { progressStore } from '../systems/progressStore';
 import { statsStore } from '../systems/statsStore';
+import { catName } from '../systems/settings';
 import { addBackButton, MenuNav } from './menuNav';
 
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
@@ -23,7 +23,7 @@ export class StatsScene extends Phaser.Scene {
   }
 
   preload(): void {
-    for (const key of LEVELS) this.load.json(key, `levels/${key}.json`);
+    preloadLevels(this);
   }
 
   create(): void {
@@ -33,17 +33,7 @@ export class StatsScene extends Phaser.Scene {
     audio.playMusic('menu');
     const p = progressStore.get();
     const s = statsStore.get();
-    let stars = 0;
-    for (const key of LEVELS) {
-      try {
-        const lv = parseLevel(this.cache.json.get(key));
-        stars += starCount(levelStars(p.levels[key], fishTotal(lv), lv.par));
-      } catch {
-        // a broken level file only loses its stars here
-      }
-    }
-    const done = LEVELS.filter((k) => k in p.levels).length;
-    const bells = bellCount(p, LEVELS);
+    const { stars, bells, done } = progressSummary(this, p);
     const pct = Math.round(((done + stars + bells) / (LEVELS.length * 5)) * 100);
     this.rows = [
       [t('stats.completion'), `${pct}%`],
@@ -61,7 +51,7 @@ export class StatsScene extends Phaser.Scene {
     ];
 
     this.add
-      .text(width / 2, height * 0.1, t('stats.title'), { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
+      .text(width / 2, height * 0.1, catName.get() ? t('stats.titleNamed', { name: catName.get() }) : t('stats.title'), { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
       .setOrigin(0.5);
     this.rows.forEach(([label, value], i) => {
       const y = height * 0.22 + i * 29;

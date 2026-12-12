@@ -22,10 +22,11 @@ export class GhostView {
   constructor(
     scene: Phaser.Scene,
     private ghost: Ghost,
-    private breed: Breed,
+    breed: Breed,
+    private skin: string = breed.id,
   ) {
     this.sprite = scene.add
-      .image(0, 0, catTextureKey(breed.id, 'idle'))
+      .image(0, 0, catTextureKey(skin, 'idle'))
       .setOrigin(0.5, CAT_ORIGIN_Y)
       .setScale(CAT_DISPLAY_SCALE * breed.size)
       .setAlpha(ALPHA)
@@ -55,7 +56,7 @@ export class GhostView {
     const s = worldToScreen(p.x, p.y, p.z);
     this.sprite
       .setVisible(true)
-      .setTexture(catTextureKey(this.breed.id, pose, frame, view))
+      .setTexture(catTextureKey(this.skin, pose, frame, view))
       .setFlipX(flip)
       .setPosition(s.x, s.y)
       .setDepth(entityDepth(p.x, p.y, p.z, 0.22, 5.5))

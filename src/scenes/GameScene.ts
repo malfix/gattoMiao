@@ -48,7 +48,7 @@ import { stepKindFor, type StepKind } from '../core/footsteps';
 import { applyMood, iris } from '../render/transitions';
 import { InputSystem } from '../systems/InputSystem';
 import { progressStore } from '../systems/progressStore';
-import { assistMode, catBreed, keyBindings, screenEffects, showGhost } from '../systems/settings';
+import { assistMode, catBreed, catSkin, keyBindings, screenEffects, showGhost } from '../systems/settings';
 import { fillKeyHints } from '../core/keyBindings';
 import { touchInput, touchLabels } from '../systems/touchInput';
 import { CUSTOM_LEVEL, PLAYTEST_KEY } from '../editor/model';
@@ -217,8 +217,8 @@ export class GameScene extends Phaser.Scene {
 
     this.cat = makeCat(spawn.x, spawn.y, spawn.z);
     const best = this.isCustom || !showGhost.get() ? null : ghostStore.get(this.levelKey);
-    if (best) this.ghost = new GhostView(this, best, catBreed.get());
-    this.catView = new CatView(this, catBreed.get(), level.heights);
+    if (best) this.ghost = new GhostView(this, best, catBreed.get(), catSkin());
+    this.catView = new CatView(this, catBreed.get(), level.heights, catSkin());
     this.catView.sync(this.cat, this.world);
     this.catView.onStep = () => audio.footstep(this.stepKind());
     this.controls = new InputSystem(this);

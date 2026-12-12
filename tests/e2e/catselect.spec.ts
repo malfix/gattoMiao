@@ -41,3 +41,18 @@ test('Esc leaves the breed unchanged; unknown saved breeds fall back to the defa
   await isActive(page, 'Menu');
   expect(await page.evaluate((k) => localStorage.getItem(k), BREED_KEY)).toBe('unicorno');
 });
+
+test('an accessory can be picked (the collar is free) and is worn in game', async ({ page }) => {
+  await openGame(page, 'Menu', '&menu');
+  await page.keyboard.press('g');
+  await page.waitForFunction(() => (window as any).__game.scene.isActive('CatSelect'));
+  await page.keyboard.press('ArrowRight'); // → collare
+  await page.waitForTimeout(80);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => (window as any).__game.scene.isActive('Menu'));
+  expect(await page.evaluate(() => localStorage.getItem('gattoMiao.accessory'))).toBe('collare');
+  await page.goto('/?debug=1&clock=manual');
+  await page.waitForFunction(() => (window as any).__game?.scene.isActive('Game'));
+  const key = await page.evaluate(() => (window as any).__gatto.scene.catView.sprite.texture.key as string);
+  expect(key).toContain('~collare');
+});

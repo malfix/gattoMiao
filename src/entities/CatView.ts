@@ -51,18 +51,19 @@ export class CatView {
 
   constructor(
     private scene: Phaser.Scene,
-    private breed: Breed,
+    breed: Breed,
     private heights: number[][],
+    private skin: string = breed.id,
   ) {
-    ensureCatTextures(scene, breed.id);
+    ensureCatTextures(scene, skin);
     this.baseScale = CAT_DISPLAY_SCALE * breed.size;
     this.shadow = scene.add.image(0, 0, TEX.shadow).setAlpha(SHADOW_ALPHA);
     this.guideTile = scene.add.image(0, 0, TEX.guide).setOrigin(0.5, 0).setVisible(false);
     this.guideLine = scene.add.graphics().setVisible(false);
     this.ledgeMark = scene.add.image(0, 0, TEX.guide).setOrigin(0.5, 0).setVisible(false);
-    this.sprite = scene.add.image(0, 0, catTextureKey(breed.id, 'idle')).setOrigin(0.5, CAT_ORIGIN_Y).setScale(this.baseScale);
+    this.sprite = scene.add.image(0, 0, catTextureKey(skin, 'idle')).setOrigin(0.5, CAT_ORIGIN_Y).setScale(this.baseScale);
     this.silhouette = scene.add
-      .image(0, 0, catTextureKey(breed.id, 'idle'))
+      .image(0, 0, catTextureKey(skin, 'idle'))
       .setOrigin(0.5, CAT_ORIGIN_Y)
       .setTintFill(SILHOUETTE_COLOR)
       .setDepth(SILHOUETTE_DEPTH)
@@ -151,7 +152,7 @@ export class CatView {
     this.napZzz(this.pose.name === 'sleep', b.x, b.y, b.z);
     // One of 8 screen directions: 5 drawn views, 3 of them mirrored.
     const dir = viewFor(cat.facingX, cat.facingY);
-    const key = catTextureKey(this.breed.id, this.pose.name, this.pose.frame, dir.view);
+    const key = catTextureKey(this.skin, this.pose.name, this.pose.frame, dir.view);
 
     const p = worldToScreen(b.x, b.y, b.z);
     const depth = entityDepth(b.x, b.y, b.z, b.r);

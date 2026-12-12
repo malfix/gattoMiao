@@ -62,7 +62,7 @@ nella schermata opzioni A conferma e B torna indietro sempre, qualunque sia la m
 ### Razza del gatto
 
 Dal menu **Scegli il gatto** (G): 8 razze (rosso tigrato, nero, siamese, tuxedo, calico, certosino, Maine Coon,
-Scottish Fold). Cambia solo l'aspetto, non le abilità. Salvata in `localStorage`, chiave `gattoMiao.breed`.
+Scottish Fold). Cambia solo l'aspetto, non le abilità. Con ←/→ scegli un **accessorio** (collare, fiore, fiocco, bandana, cilindro, corona: si sbloccano con stelle e campanellini), con N dai un **nome** al gatto. Salvata in `localStorage`, chiave `gattoMiao.breed`.
 Le razze sono dati in `src/core/breeds.ts` (colori, mantello, orecchie, coda, pelo lungo, taglia): per aggiungerne
 una basta una voce lì; `src/render/catArt.ts` disegna da codice ogni posa (idle, corsa, salto, caduta, scatto, graffio).
 

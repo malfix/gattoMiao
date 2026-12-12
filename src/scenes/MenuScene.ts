@@ -6,7 +6,7 @@ import { newRun } from '../core/rules';
 import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } from '../render/catArt';
 import { audio } from '../systems/AudioSystem';
 import { progressStore } from '../systems/progressStore';
-import { catBreed, keyBindings, language, padBindings } from '../systems/settings';
+import { catBreed, catSkin, keyBindings, language, padBindings } from '../systems/settings';
 import { breedName, t } from '../core/i18n';
 import { applyDocumentLanguage } from '../systems/documentLanguage';
 import { describeKeys, describeMove } from '../core/keyBindings';
@@ -47,23 +47,24 @@ export class MenuScene extends Phaser.Scene {
       .text(width / 2, height * 0.16, 'gattoMiao', { ...TEXT, fontSize: '72px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 10 })
       .setOrigin(0.5);
     const breed = catBreed.get();
-    ensureCatTextures(this, breed.id);
+    const skin = catSkin();
+    ensureCatTextures(this, skin);
     const cat = this.add
-      .image(width / 2, height * 0.38, catTextureKey(breed.id, 'idle'))
+      .image(width / 2, height * 0.38, catTextureKey(skin, 'idle'))
       .setOrigin(0.5, CAT_ORIGIN_Y)
       .setScale(CAT_DISPLAY_SCALE * 2.6 * breed.size);
     // Hop in place every so often: jump pose going up, fall pose coming down, idle in between.
     const baseY = cat.y;
     const hop = () => {
-      cat.setTexture(catTextureKey(breed.id, 'jump'));
+      cat.setTexture(catTextureKey(skin, 'jump'));
       this.tweens.add({
         targets: cat,
         y: baseY - 22,
         duration: 380,
         ease: 'Quad.Out',
         onComplete: () => {
-          cat.setTexture(catTextureKey(breed.id, 'fall'));
-          this.tweens.add({ targets: cat, y: baseY, duration: 380, ease: 'Quad.In', onComplete: () => cat.setTexture(catTextureKey(breed.id, 'idle')) });
+          cat.setTexture(catTextureKey(skin, 'fall'));
+          this.tweens.add({ targets: cat, y: baseY, duration: 380, ease: 'Quad.In', onComplete: () => cat.setTexture(catTextureKey(skin, 'idle')) });
         },
       });
     };

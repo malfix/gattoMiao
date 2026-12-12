@@ -1,4 +1,5 @@
 import { breedById, type Breed } from '../core/breeds';
+import { accessoryById, cleanName, skinOf, type Accessory } from '../core/accessories';
 import { detectLang, getLang, setLang, type Lang } from '../core/i18n';
 import { cloneKeyBindings, DEFAULT_KEY_BINDINGS, parseKeyBindings, serializeKeyBindings, type KeyAction, type KeyBindings } from '../core/keyBindings';
 import {
@@ -122,3 +123,34 @@ export const bigText = flag('gattoMiao.bigText', false);
 /** Volumes 0..10 (10 = the designed mix). */
 export const musicVolume = level('gattoMiao.musicVolume', 10);
 export const sfxVolume = level('gattoMiao.sfxVolume', 10);
+
+const ACCESSORY_KEY = 'gattoMiao.accessory';
+let accessoryId = accessoryById(storage.get(ACCESSORY_KEY)).id;
+
+/** Accessory the cat wears, persisted in localStorage. */
+export const catAccessory = {
+  get(): Accessory {
+    return accessoryById(accessoryId);
+  },
+  set(id: string): void {
+    accessoryId = accessoryById(id).id;
+    storage.set(ACCESSORY_KEY, accessoryId);
+  },
+};
+
+/** Texture family of the chosen breed + accessory (render/catArt.ts). */
+export const catSkin = (): string => skinOf(catBreed.get().id, catAccessory.get().id);
+
+const NAME_KEY = 'gattoMiao.catName';
+let name = cleanName(storage.get(NAME_KEY));
+
+/** The cat's name ('' = none), shown in the HUD and the statistics. */
+export const catName = {
+  get(): string {
+    return name;
+  },
+  set(n: string): void {
+    name = cleanName(n);
+    storage.set(NAME_KEY, name);
+  },
+};

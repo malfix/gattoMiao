@@ -46,6 +46,7 @@ const IT = {
   'settings.help': 'Su/giù: scegli   ←/→ o Invio: cambia   Esc / B: indietro',
   'menu.stats': 'Statistiche',
   'stats.title': 'Statistiche',
+  'stats.titleNamed': 'Statistiche di {name}',
   'stats.completion': 'Completamento',
   'stats.levels': 'Livelli completati',
   'stats.stars': 'Stelle',
@@ -81,7 +82,12 @@ const IT = {
   'levels.help': 'Su/giù: scegli   Invio / A: gioca   Esc / B: indietro',
   // cat select
   'cats.title': 'Scegli il gatto',
-  'cats.help': 'Su/giù: scegli   Invio / A: conferma   Esc / B: indietro',
+  'cats.help': 'Su/giù: gatto   ←/→: accessorio   N: nome   Invio / A: conferma   Esc / B: indietro',
+  'cats.accessory': 'Accessorio: ◀ {name} ▶',
+  'cats.accessoryLocked': 'Accessorio: ◀ 🔒 {need} ▶',
+  'cats.name': 'Nome: {name}   (N per cambiarlo)',
+  'cats.noName': 'Senza nome   (N per dargli un nome)',
+  'cats.namePrompt': 'Come si chiama il tuo gatto?',
   'cats.locked': 'Trova {n} campanellini segreti nei livelli per sbloccarlo (ne hai {have}).',
   // controls
   'controls.title': 'Comandi',
@@ -205,6 +211,7 @@ const EN: Record<MsgKey, string> = {
   'settings.help': 'Up/down: choose   ←/→ or Enter: change   Esc / B: back',
   'menu.stats': 'Statistics',
   'stats.title': 'Statistics',
+  'stats.titleNamed': '{name}’s statistics',
   'stats.completion': 'Completion',
   'stats.levels': 'Levels completed',
   'stats.stars': 'Stars',
@@ -238,7 +245,12 @@ const EN: Record<MsgKey, string> = {
   'levels.totalStars': 'Total stars: {n} / {total}',
   'levels.help': 'Up/down: choose   Enter / A: play   Esc / B: back',
   'cats.title': 'Choose your cat',
-  'cats.help': 'Up/down: choose   Enter / A: confirm   Esc / B: back',
+  'cats.help': 'Up/down: cat   ←/→: accessory   N: name   Enter / A: confirm   Esc / B: back',
+  'cats.accessory': 'Accessory: ◀ {name} ▶',
+  'cats.accessoryLocked': 'Accessory: ◀ 🔒 {need} ▶',
+  'cats.name': 'Name: {name}   (N to change it)',
+  'cats.noName': 'No name   (N to give one)',
+  'cats.namePrompt': 'What is your cat called?',
   'cats.locked': 'Find {n} secret bells in the levels to unlock it (you have {have}).',
   'controls.title': 'Controls',
   'controls.keyboard': 'KEYBOARD',
@@ -359,6 +371,18 @@ export const LEVELS_EN: Record<string, { name: string; hints: string[] }> = {
   level7: { name: 'The windy pass', hints: ['The wind blows in gusts: the leaves warn you', 'Cross in the lull, or brace against the wind'] },
   level8: { name: 'The frozen pond', hints: ['Ice is slippery: brake early!', 'In the mud you are slow: the crab is not'] },
 };
+
+/** English accessory names, by id (Italian ones are in core/accessories.ts). */
+export const ACCESSORIES_EN: Record<string, string> = {
+  none: 'Nothing',
+  collare: 'Collar with a bell',
+  fiore: 'Flower behind the ear',
+  fiocco: 'Pink bow',
+  bandana: 'Blue bandana',
+  cilindro: 'Top hat',
+  corona: 'Golden crown',
+};
+export const accessoryName = (a: { id: string; name: string }): string => (lang === 'en' ? (ACCESSORIES_EN[a.id] ?? a.name) : a.name);
 
 /** English breed names and blurbs, by breed id (Italian ones are in core/breeds.ts). */
 export const BREEDS_EN: Record<string, { name: string; blurb: string }> = {

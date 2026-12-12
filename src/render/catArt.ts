@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { mixN as mix, OUTLINE, Pen, penSprite, shadeN as shade } from './canvasKit';
 import { DPR } from './hidpi';
 import { breedById, type Breed } from '../core/breeds';
+import { parseSkin } from '../core/accessories';
 import { CAT_VIEWS, POSE_FRAMES, type CatViewName, type PoseName } from '../core/catPose';
 
 /**
@@ -223,9 +224,17 @@ function drawSideBody(pen: Pen, b: Breed, p: PoseParams, head: SideHead): void {
   // bib, ruff, head
   if (fill && b.pattern === 'tuxedo' && head !== 'back34') pen.ellipse(hx - 2.5, hy + 7, 7, 8, b.light);
   if (b.longFur) pen.circle(hx - 4, hy + 5, 5.5, b.pattern === 'tabby' && head !== 'back34' ? b.light : b.fur);
-  if (head === 'side') drawHead(pen, b, hx, hy, p.earsBack, p.eyesClosed);
-  else if (head === 'front34') drawFaceHead(pen, b, hx, hy, p.earsBack, p.eyesClosed, 0.6);
-  else drawBackHead(pen, b, hx - 1, hy, p.earsBack, -0.5);
+  const hr = b.ears === 'folded' ? 8.4 : 7.8;
+  if (head === 'side') {
+    drawHead(pen, b, hx, hy, p.earsBack, p.eyesClosed);
+    drawAccessory(pen, 'side', hx, hy, hr);
+  } else if (head === 'front34') {
+    drawFaceHead(pen, b, hx, hy, p.earsBack, p.eyesClosed, 0.6);
+    drawAccessory(pen, 'face', hx, hy, hr + 0.2, 0.6);
+  } else {
+    drawBackHead(pen, b, hx - 1, hy, p.earsBack, -0.5);
+    drawAccessory(pen, 'back', hx - 1, hy, hr + 0.2, -0.5);
+  }
 }
 
 /** Feet of the front/back views: [right front, left front, right hind, left hind] offsets in screen space. */
@@ -285,6 +294,7 @@ function drawFront(pen: Pen, b: Breed, p: PoseParams): void {
 
   if (b.longFur) pen.ellipse(CX, by - 2, 15, 8, b.pattern === 'tabby' ? b.light : b.fur);
   drawFaceHead(pen, b, CX, hy, p.earsBack, p.eyesClosed, 0);
+  drawAccessory(pen, 'face', CX, hy, b.ears === 'folded' ? 8.6 : 8);
 }
 
 /** Facing away (walking up the screen). */
@@ -305,6 +315,7 @@ function drawBack(pen: Pen, b: Breed, p: PoseParams): void {
   }
 
   drawBackHead(pen, b, CX, hy, p.earsBack, 0);
+  drawAccessory(pen, 'back', CX, hy, b.ears === 'folded' ? 8.6 : 8);
 
   const bodyW = 18 + (b.longFur ? 3 : 0);
   if (b.longFur) pen.ellipse(CX, by - 4, 14, 7, b.fur);
@@ -451,6 +462,72 @@ function drawBackHead(pen: Pen, b: Breed, hx: number, hy: number, earsBack: bool
   if (b.pattern === 'points') pen.ellipse(hx, hy - 2, 9, 7, shade(b.fur, 0.88), 0.9);
 }
 
+/** Accessory being drawn into the textures currently generated (set by ensureCatTextures / ensureCatHead). */
+let wearing = 'none';
+
+type HeadKind = 'side' | 'face' | 'back';
+
+/**
+ * The accessory on a head of radius r centred at (hx, hy). Side heads face right; `turn` shifts
+ * face/back heads for 3/4 views. Drawn in both pen passes, so it gets the outline too.
+ */
+function drawAccessory(pen: Pen, kind: HeadKind, hx: number, hy: number, r: number, turn = 0): void {
+  const fill = !pen.outline;
+  const neckX = kind === 'side' ? hx - 3 : hx + turn * 1.5;
+  switch (wearing) {
+    case 'collare': {
+      pen.ellipse(neckX, hy + r - 1, kind === 'side' ? 8 : 11, 3, 0xd8342a);
+      if (kind !== 'back') pen.circle(kind === 'side' ? hx - 0.5 : hx + turn * 2.5, hy + r + 1.2, 1.7, 0xffd24a);
+      if (fill && kind !== 'back') pen.circle(kind === 'side' ? hx - 1 : hx + turn * 2.5 - 0.5, hy + r + 0.7, 0.5, 0xffffff);
+      return;
+    }
+    case 'bandana': {
+      const cx = kind === 'side' ? hx - 2 : hx + turn * 2;
+      pen.ellipse(neckX, hy + r - 1.2, kind === 'side' ? 9 : 12, 3.4, 0x3a8ad8);
+      if (kind !== 'back') {
+        pen.tri(cx - 4.5, hy + r - 1.5, cx + 4.5, hy + r - 1.5, cx + (kind === 'side' ? -1 : 0), hy + r + 4.5, 0x3a8ad8);
+        if (fill) for (const [dx, dy] of [[-2, 0], [1.5, 0.4], [0, 2.4]] as const) pen.circle(cx + dx, hy + r + dy, 0.55, 0xffffff);
+      }
+      return;
+    }
+    case 'fiocco': {
+      const bx = kind === 'side' ? hx - 3 : kind === 'face' ? hx - 4.5 + turn * 2 : hx + 4.5 + turn * 2;
+      const by = hy - r + 1.5;
+      pen.tri(bx, by, bx - 4.2, by - 2.6, bx - 3.8, by + 2.4, 0xf07ab0);
+      pen.tri(bx, by, bx + 4.2, by - 2.6, bx + 3.8, by + 2.4, 0xf07ab0);
+      pen.circle(bx, by, 1.5, 0xd8508a);
+      return;
+    }
+    case 'fiore': {
+      const fx = kind === 'side' ? hx - 4 : kind === 'face' ? hx - 5 + turn * 2 : hx + 5 + turn * 2;
+      const fy = hy - r + 2.5;
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        pen.circle(fx + Math.cos(a) * 1.9, fy + Math.sin(a) * 1.9, 1.5, 0xfff4f8);
+      }
+      pen.circle(fx, fy, 1.2, 0xffd24a);
+      return;
+    }
+    case 'cilindro': {
+      const tx = kind === 'side' ? hx - 0.5 : hx + turn * 1.5;
+      const top = hy - r - 1;
+      pen.ellipse(tx, top + 0.6, 13, 3.4, 0x22202a);
+      pen.line(tx, top, tx, top - 6.5, 7.4, 0x22202a);
+      if (fill) pen.line(tx - 3.6, top - 1.6, tx + 3.6, top - 1.6, 1.6, 0xd8342a);
+      pen.ellipse(tx, top - 6.6, 7.4, 2.2, 0x2e2b36);
+      return;
+    }
+    case 'corona': {
+      const tx = kind === 'side' ? hx - 0.5 : hx + turn * 1.5;
+      const base = hy - r + 0.5;
+      pen.line(tx - 4.5, base, tx + 4.5, base, 2.4, 0xf2c230);
+      for (const dx of [-4, 0, 4]) pen.tri(tx + dx - 1.8, base - 0.8, tx + dx + 1.8, base - 0.8, tx + dx, base - 5, 0xf2c230);
+      if (fill) for (const dx of [-4, 0, 4]) pen.circle(tx + dx, base - 0.2, 0.7, dx === 0 ? 0xd8342a : 0x4fb8ff);
+      return;
+    }
+  }
+}
+
 function drawView(pen: Pen, b: Breed, view: CatViewName, p: PoseParams): void {
   if (view === 'front') drawFront(pen, b, p);
   else if (view === 'back') drawBack(pen, b, p);
@@ -458,23 +535,33 @@ function drawView(pen: Pen, b: Breed, view: CatViewName, p: PoseParams): void {
 }
 
 /** Generates (once) the HUD head icon of a breed. */
-export function ensureCatHead(scene: Phaser.Scene, breedId: string): void {
+export function ensureCatHead(scene: Phaser.Scene, skin: string): void {
+  const { breedId, accessoryId } = parseSkin(skin);
   const b = breedById(breedId);
-  if (scene.textures.exists(catHeadKey(b.id))) return;
-  scene.textures.addCanvas(catHeadKey(b.id), penSprite(28, 26, RES, (pen) => drawHead(pen, b, 13, 16, false, false), 4, 24));
+  if (scene.textures.exists(catHeadKey(skin))) return;
+  wearing = accessoryId;
+  // Head icon: room above for hats.
+  scene.textures.addCanvas(catHeadKey(skin), penSprite(28, 30, RES, (pen) => {
+    drawHead(pen, b, 13, 20, false, false);
+    drawAccessory(pen, 'side', 13, 20, b.ears === 'folded' ? 8.4 : 7.8);
+  }, 4, 28));
+  wearing = 'none';
 }
 
 /** Generates (once) every view × pose texture of a breed, plus its head icon. Cheap to call again. */
-export function ensureCatTextures(scene: Phaser.Scene, breedId: string): void {
+export function ensureCatTextures(scene: Phaser.Scene, skin: string): void {
+  const { breedId, accessoryId } = parseSkin(skin);
   const b = breedById(breedId);
-  ensureCatHead(scene, b.id);
-  if (scene.textures.exists(catTextureKey(b.id, 'idle', 0, 'back'))) return;
+  ensureCatHead(scene, skin);
+  if (scene.textures.exists(catTextureKey(skin, 'idle', 0, 'back'))) return;
+  wearing = accessoryId;
   for (const view of CAT_VIEWS)
     for (const pose of Object.keys(POSE_FRAMES) as PoseName[])
       for (let i = 0; i < POSE_FRAMES[pose]; i++) {
-        const key = catTextureKey(b.id, pose, i, view);
+        const key = catTextureKey(skin, pose, i, view);
         if (scene.textures.exists(key)) continue;
         // Soft light from above (canvasKit.penSprite) over the head-to-feet span.
         scene.textures.addCanvas(key, penSprite(CANVAS_W, CANVAS_H, RES, (pen) => drawView(pen, b, view, poseParams(pose, i)), 8, GROUND_Y));
       }
+  wearing = 'none';
 }

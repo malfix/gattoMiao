@@ -1,15 +1,15 @@
 import Phaser from 'phaser';
 import { setupView, VIEW } from '../render/hidpi';
-import { breedBlurb, breedName, t } from '../core/i18n';
+import { accessoryName, breedBlurb, breedName, t } from '../core/i18n';
+import { ACCESSORIES, accessoryUnlocked, skinOf } from '../core/accessories';
+import { preloadLevels, progressSummary } from './progressSummary';
 import { BREEDS, breedUnlocked } from '../core/breeds';
-import { bellCount } from '../core/progress';
-import { LEVELS } from '../config';
 import { progressStore } from '../systems/progressStore';
 import type { CatViewName, PoseName } from '../core/catPose';
 import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catHeadKey, catTextureKey, ensureCatHead, ensureCatTextures } from '../render/catArt';
 import { TEX } from '../render/placeholders';
 import { audio } from '../systems/AudioSystem';
-import { catBreed } from '../systems/settings';
+import { catAccessory, catBreed, catName } from '../systems/settings';
 import { addBackButton, MenuNav } from './menuNav';
 
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
@@ -71,12 +71,20 @@ export class CatSelectScene extends Phaser.Scene {
   private blurbText!: Phaser.GameObjects.Text;
   private cursor = 0;
   private bells = 0;
+  private stars = 0;
+  private accessory = 0;
+  private accessoryText!: Phaser.GameObjects.Text;
+  private nameLabel!: Phaser.GameObjects.Text;
   private reelIndex = 0;
   private leaving = false;
   private nav!: MenuNav;
 
   constructor() {
     super('CatSelect');
+  }
+
+  preload(): void {
+    preloadLevels(this);
   }
 
   create(): void {
@@ -89,13 +97,14 @@ export class CatSelectScene extends Phaser.Scene {
     const saved = catBreed.get().id;
     this.cursor = Math.max(0, BREEDS.findIndex((b) => b.id === saved));
     for (const b of BREEDS) ensureCatHead(this, b.id);
-    ensureCatTextures(this, BREEDS[this.cursor]!.id);
+    ensureCatTextures(this, this.skin());
 
     this.add
       .text(width / 2, height * 0.09, t('cats.title'), { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
       .setOrigin(0.5);
 
-    this.bells = bellCount(progressStore.get(), LEVELS);
+    ({ bells: this.bells, stars: this.stars } = progressSummary(this, progressStore.get()));
+    this.accessory = Math.max(0, ACCESSORIES.findIndex((a) => a.id === catAccessory.get().id));
     const top = height * 0.18;
     const left = width * 0.07;
     this.rows = BREEDS.map((b, i) => {
@@ -115,7 +124,17 @@ export class CatSelectScene extends Phaser.Scene {
     const px = width * 0.67;
     const py = height * 0.58;
     this.add.image(px, py, TEX.shadow).setScale(4.2, 3).setAlpha(0.35);
-    this.preview = this.add.image(px, py + 4, catTextureKey(BREEDS[this.cursor]!.id, 'idle')).setOrigin(0.5, CAT_ORIGIN_Y);
+    this.preview = this.add.image(px, py + 4, catTextureKey(this.skin(), 'idle')).setOrigin(0.5, CAT_ORIGIN_Y);
+    this.nameLabel = this.add
+      .text(px, height * 0.165, '', { ...TEXT, fontSize: '17px', color: '#cfc4dc' })
+      .setOrigin(0.5)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => this.askName());
+    this.accessoryText = this.add
+      .text(px, height * 0.215, '', { ...TEXT, fontSize: '17px', color: '#fff4dc' })
+      .setOrigin(0.5)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', (ptr: Phaser.Input.Pointer) => this.changeAccessory(ptr.worldX < px ? -1 : 1));
     this.nameText = this.add.text(px, height * 0.68, '', { ...TEXT, fontSize: '30px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 6 }).setOrigin(0.5, 0);
     this.blurbText = this.add
       .text(px, height * 0.77, '', { ...TEXT, fontSize: '17px', color: '#cfc4dc', align: 'center', wordWrap: { width: width * 0.48 } })
@@ -125,6 +144,14 @@ export class CatSelectScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.time.addEvent({ delay: FRAME_MS, loop: true, callback: () => this.tick() });
+    const kb = this.input.keyboard!;
+    kb.on('keydown-LEFT', () => this.changeAccessory(-1));
+    kb.on('keydown-RIGHT', () => this.changeAccessory(1));
+    kb.on('keydown-N', () => this.askName());
+    this.input.gamepad?.on('down', (_p: unknown, btn: Phaser.Input.Gamepad.Button) => {
+      if (btn.index === 14) this.changeAccessory(-1);
+      if (btn.index === 15) this.changeAccessory(1);
+    });
 
     addBackButton(this, () => this.leave());
     this.nav = new MenuNav(this, {
@@ -144,7 +171,7 @@ export class CatSelectScene extends Phaser.Scene {
     if (this.leaving || i === this.cursor) return;
     this.cursor = i;
     this.reelIndex = 0;
-    ensureCatTextures(this, BREEDS[i]!.id);
+    ensureCatTextures(this, this.skin());
     audio.play('select');
     this.refresh();
     // Little hop so the change is noticed.
@@ -161,6 +188,8 @@ export class CatSelectScene extends Phaser.Scene {
       return;
     }
     catBreed.set(BREEDS[this.cursor]!.id);
+    const acc = ACCESSORIES[this.accessory]!;
+    if (accessoryUnlocked(acc, this.stars, this.bells)) catAccessory.set(acc.id);
     audio.play('checkpoint');
     this.leave();
   }
@@ -172,6 +201,28 @@ export class CatSelectScene extends Phaser.Scene {
     this.scene.start('Menu');
   }
 
+  /** Texture family shown in the preview: breed under the cursor + accessory being tried. */
+  private skin(): string {
+    return skinOf(BREEDS[this.cursor]!.id, ACCESSORIES[this.accessory]!.id);
+  }
+
+  private changeAccessory(d: number): void {
+    if (this.leaving) return;
+    this.accessory = (this.accessory + d + ACCESSORIES.length) % ACCESSORIES.length;
+    ensureCatTextures(this, this.skin());
+    audio.play('select');
+    this.refresh();
+  }
+
+  /** The name is typed in a browser prompt (works with keyboards and on phones). */
+  private askName(): void {
+    if (this.leaving) return;
+    const n = window.prompt(t('cats.namePrompt'), catName.get());
+    if (n === null) return;
+    catName.set(n);
+    this.refresh();
+  }
+
   private previewScale(): number {
     return CAT_DISPLAY_SCALE * PREVIEW_SCALE * BREEDS[this.cursor]!.size;
   }
@@ -179,7 +230,7 @@ export class CatSelectScene extends Phaser.Scene {
   private tick(): void {
     const r = REEL[this.reelIndex % REEL.length]!;
     this.reelIndex++;
-    this.preview.setTexture(catTextureKey(BREEDS[this.cursor]!.id, r.pose, r.frame, r.view)).setFlipX(r.flip);
+    this.preview.setTexture(catTextureKey(this.skin(), r.pose, r.frame, r.view)).setFlipX(r.flip);
   }
 
   private refresh(): void {
@@ -197,6 +248,12 @@ export class CatSelectScene extends Phaser.Scene {
     this.blurbText.setText(open ? breedBlurb(b) : t('cats.locked', { n: b.bells ?? 0, have: this.bells }));
     if (open) this.preview.clearTint();
     else this.preview.setTintFill(0x2b2533);
+    const acc = ACCESSORIES[this.accessory]!;
+    const need = acc.bells ? `🔔×${acc.bells}` : `★×${acc.stars}`;
+    this.accessoryText
+      .setText(accessoryUnlocked(acc, this.stars, this.bells) ? t('cats.accessory', { name: accessoryName(acc) }) : t('cats.accessoryLocked', { need }))
+      .setColor(accessoryUnlocked(acc, this.stars, this.bells) ? '#fff4dc' : '#8a80a0');
+    this.nameLabel.setText(catName.get() ? t('cats.name', { name: catName.get() }) : t('cats.noName'));
     this.preview.setScale(this.previewScale());
     this.tick();
   }
