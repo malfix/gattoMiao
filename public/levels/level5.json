@@ -1,7 +1,7 @@
 {
   "name": "Le assi vecchie",
   "mood": "alba",
-  "par": 25,
+  "par": 40,
   "heights": [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4],
@@ -14,7 +14,17 @@
     [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
     [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
     [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0]
   ],
   "tiles": [
     [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "roccia", "roccia", "roccia", "roccia"],
@@ -28,7 +38,17 @@
     [null, null, null, "sabbia", null, null, null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "sabbia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
     [null, null, null, "sabbia", null, null, null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "sabbia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
     ["sabbia", "sabbia", "sabbia", "sabbia", null, null, null, null, null, null, null, null, "sabbia", "sabbia", "sabbia", "sabbia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
-    [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"]
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    ["sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", null, null, null, null, null, null, "ghiaia", "ghiaia", "sabbia", "sabbia", "sabbia", "sabbia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, "sabbia", null, null, null, null, null, null, "ghiaia", "ghiaia", "sabbia", "ghiaia", "ghiaia", "sabbia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, "sabbia", null, null, null, null, null, null, "ghiaia", "ghiaia", "sabbia", "ghiaia", "ghiaia", "sabbia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, "sabbia", null, null, null, null, null, null, "ghiaia", "ghiaia", "sabbia", "ghiaia", "ghiaia", "sabbia", "ghiaia", "ghiaia", "ghiaia", "ghiaia"]
   ],
   "bell": {
     "x": 21,
@@ -41,7 +61,7 @@
   "exit": {
     "x": 20,
     "y": 1,
-    "requires": 4
+    "requires": 6
   },
   "fish": [
     {
@@ -61,6 +81,19 @@
       "x": 16,
       "y": 0,
       "z": 4
+    },
+    {
+      "x": 2,
+      "y": 19
+    },
+    {
+      "x": 16,
+      "y": 20
+    },
+    {
+      "x": 9,
+      "y": 19,
+      "z": 1
     }
   ],
   "breakables": [
@@ -74,6 +107,10 @@
     {
       "x": 13,
       "y": 6
+    },
+    {
+      "x": 15,
+      "y": 19
     }
   ],
   "crumbles": [
@@ -151,6 +188,81 @@
       "x": 17,
       "y": 0,
       "z": 4
+    },
+    {
+      "x": 1,
+      "y": 11,
+      "z": 1
+    },
+    {
+      "x": 1,
+      "y": 12,
+      "z": 1
+    },
+    {
+      "x": 1,
+      "y": 13,
+      "z": 1
+    },
+    {
+      "x": 1,
+      "y": 14,
+      "z": 1
+    },
+    {
+      "x": 1,
+      "y": 15,
+      "z": 1
+    },
+    {
+      "x": 1,
+      "y": 16,
+      "z": 1
+    },
+    {
+      "x": 1,
+      "y": 17,
+      "z": 1
+    },
+    {
+      "x": 6,
+      "y": 19,
+      "z": 1
+    },
+    {
+      "x": 7,
+      "y": 19,
+      "z": 1
+    },
+    {
+      "x": 8,
+      "y": 19,
+      "z": 1
+    },
+    {
+      "x": 9,
+      "y": 19,
+      "z": 1
+    },
+    {
+      "x": 10,
+      "y": 19,
+      "z": 1
+    },
+    {
+      "x": 11,
+      "y": 19,
+      "z": 1
+    },
+    {
+      "x": 12,
+      "y": 19,
+      "z": 1
+    },
+    {
+      "x": 13,
+      "y": 19,
+      "z": 1
     }
   ],
   "hazards": [
@@ -168,6 +280,14 @@
         [15, 8]
       ],
       "speed": 1.4
+    },
+    {
+      "type": "rana",
+      "path": [
+        [14, 21],
+        [17, 21]
+      ],
+      "speed": 1
     }
   ],
   "hints": ["Le assi vecchie scricchiolano: non fermarti!", "Crollano mezzo secondo dopo che ci sali, poi tornano"]

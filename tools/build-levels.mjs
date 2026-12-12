@@ -18,37 +18,37 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
 // ---------------- Level 1: Il prato (tutorial)
 {
   const heights = parse([
-    '11111111100444',
-    '11111111100444',
-    '11233311100344',
-    '11233311100211',
-    '11111111110111',
-    '11111111110111',
-    '11111111100111',
-    '11122111100111',
-    '11122111100111',
-    '11111111100111',
-    '11111111100111',
-    '11111111100111',
+    '11111111100444..11111122',
+    '11111111100444..11111122',
+    '11233311100344..11221122',
+    '11233311100211..11221111',
+    '11111111110111..11111111',
+    '11111111110111..11111111',
+    '11111111100111.....11111',
+    '11122111100111..1111.111',
+    '11122111100111..1111.111',
+    '11111111100111..113311..',
+    '11111111100111..113311..',
+    '11111111100111..111111..',
   ]);
   save(1, {
     name: 'Il prato',
-    par: 25,
+    par: 35,
     heights,
     tiles: tilesBy(heights, (x, y, h) =>
-      x >= 11 && h >= 3 ? 'roccia' : h === 2 && x < 9 ? 'fiorito' : h >= 2 ? 'lastre' : x >= 11 ? 'ciottoli' : shore(heights, x, y) ? 'sabbia' : (y === 4 || y === 5) && x < 9 ? 'sentiero' : null,
+      x >= 11 && x <= 13 && h >= 3 ? 'roccia' : x >= 16 && h === 3 ? 'muschio' : x >= 16 && h === 2 ? 'fiorito' : h === 2 && x < 9 ? 'fiorito' : h >= 2 ? 'lastre' : x >= 11 ? 'ciottoli' : shore(heights, x, y) ? 'sabbia' : (y === 4 || y === 5) && x < 9 ? 'sentiero' : null,
     ),
     bell: { x: 5, y: 2 }, // secret
     spawn: { x: 1, y: 10 },
-    exit: { x: 12, y: 0, requires: 3 },
-    fish: [{ x: 4, y: 3 }, { x: 3, y: 7 }, { x: 12, y: 10 }],
-    checkpoints: [{ x: 11, y: 5 }],
-    breakables: [{ x: 6, y: 9, contains: 'fish' }],
+    exit: { x: 12, y: 0, requires: 5 },
+    fish: [{ x: 4, y: 3 }, { x: 3, y: 7 }, { x: 12, y: 10 }, { x: 22, y: 1 }, { x: 18, y: 9 }],
+    checkpoints: [{ x: 11, y: 5 }, { x: 16, y: 5 }],
+    breakables: [{ x: 6, y: 9, contains: 'fish' }, { x: 17, y: 4, contains: 'fish' }],
     hints: [
       '{move}: muoviti',
       '{jump}: salta — premi di nuovo in aria per il doppio salto',
       '{scratch}: graffia la cassetta!',
-      'Raccogli 3 pesci per aprire la cuccia',
+      'Raccogli 5 pesci per aprire la cuccia: due sono oltre il canale',
     ],
   });
 }
@@ -71,27 +71,41 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
     '11111.......1111',
     '11111.......2211',
     '11111.......2223',
+    '............3333',
+    '............3333',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '........11111111',
+    '........11111111',
+    '........11111111',
+    '........11111111',
   ]);
   save(2, {
     name: 'Le rocce',
-    par: 30,
+    par: 40,
     heights,
     tiles: tilesBy(heights, (x, y, h) =>
       h >= 5 ? 'muschio' : y >= 6 && x < 6 && h === 2 ? 'erbaalta' : h >= 2 ? 'roccia' : x >= 12 ? (shore(heights, x, y) ? 'sabbia' : 'ghiaia') : shore(heights, x, y) ? 'sabbia' : null,
     ),
     bell: { x: 1, y: 1 }, // secret
     spawn: { x: 1, y: 12 },
-    exit: { x: 15, y: 13, requires: 4 },
-    fish: [{ x: 0, y: 0 }, { x: 2, y: 6 }, { x: 15, y: 1 }],
+    exit: { x: 9, y: 24, requires: 6 },
+    fish: [{ x: 0, y: 0 }, { x: 2, y: 6 }, { x: 15, y: 1 }, { x: 11, y: 23 }, { x: 14, y: 25 }],
     breakables: [
       { x: 4, y: 1, contains: 'fish' },
       { x: 4, y: 13, contains: 'fish' },
       { x: 3, y: 3, contains: null },
+      { x: 15, y: 15, contains: 'fish' },
     ],
-    checkpoints: [{ x: 5, y: 4 }], // before the big jump: dying in C sends you back here, so no soft-lock
+    checkpoints: [{ x: 5, y: 4 }], // C and D are one-way: a checkpoint there would soft-lock the fish of A and B // before the big jump: dying in C sends you back here, so no soft-lock
     enemies: [
       { type: 'riccio', path: [[0, 10], [4, 10]], speed: 1.5 },
       { type: 'granchio', path: [[13, 2], [13, 10]], speed: 1.8 },
+      { type: 'riccio', path: [[8, 22], [15, 22]], speed: 1.4 },
     ],
     hints: [
       'Sali sulle rocce e poi sulla rupe muschiosa',
@@ -105,34 +119,34 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
 // ---------------- Level 3: Il ruscello (rafts, brambles, mud, everything)
 {
   const heights = parse([
-    '.........4444444',
-    '.........4444444',
-    '................',
-    '................',
-    '................',
-    '111.............',
-    '111.............',
-    '111.........3333',
-    '............3333',
-    '............1123',
-    '............1112',
-    '11111.......1111',
-    '11111.......1111',
-    '11111.......1111',
-    '11111.......1111',
-    '11111.......1111',
+    '.........4444444......4444',
+    '.........4444444......4444',
+    '......................4444',
+    '......................4444',
+    '......................4444',
+    '111...................4444',
+    '111.......................',
+    '111.........3333..........',
+    '............3333..........',
+    '............1123..........',
+    '............1112..........',
+    '11111.......1111..........',
+    '11111.......1111..........',
+    '11111.......1111..........',
+    '11111.......1111..........',
+    '11111.......1111..........',
   ]);
   save(3, {
     name: 'Il ruscello',
-    par: 60,
+    par: 70,
     heights,
     tiles: tilesBy(heights, (x, y, h) =>
-      h >= 4 ? 'roccia' : h >= 2 ? 'assi' : x >= 12 ? 'ciottoli' : shore(heights, x, y) ? 'sabbia' : null,
+      h >= 4 && x >= 22 ? 'muschio' : h >= 4 ? 'roccia' : h >= 2 ? 'assi' : x >= 12 ? 'ciottoli' : shore(heights, x, y) ? 'sabbia' : null,
     ),
     bell: { x: 15, y: 9 }, // secret
     spawn: { x: 1, y: 14 },
-    exit: { x: 15, y: 0, requires: 5 },
-    fish: [{ x: 1, y: 5 }, { x: 15, y: 15 }, { x: 9, y: 1 }, { x: 4, y: 11 }],
+    exit: { x: 24, y: 0, requires: 7 },
+    fish: [{ x: 1, y: 5 }, { x: 15, y: 15 }, { x: 9, y: 1 }, { x: 4, y: 11 }, { x: 24, y: 2 }, { x: 25, y: 5 }],
     breakables: [
       { x: 2, y: 6, contains: 'fish' },
       { x: 13, y: 8, contains: 'fish' },
@@ -144,16 +158,20 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
       { type: 'spikes', x: 13, y: 10 },
       { type: 'spikes', x: 10, y: 0 },
       { type: 'water', x: 10, y: 1 },
+      { type: 'spikes', x: 23, y: 4 },
     ],
     checkpoints: [{ x: 13, y: 14 }, { x: 14, y: 1 }],
     enemies: [
       { type: 'granchio', path: [[12, 15], [15, 15], [15, 13]], speed: 1.6 },
       { type: 'rana', path: [[9, 0], [9, 1]], speed: 0.8 }, // guards the fish behind the thistles
+      { type: 'granchio', path: [[22, 3], [25, 3]], speed: 1.5 },
     ],
     platforms: [
       { w: 1, d: 1, z: 1, path: [[5, 13], [11, 13]], speed: 1.3 },
       // Top flush with the deck (h3): walk on, ride north, hop +1 onto the rocks (h4).
       { w: 2, d: 1, z: 3, path: [[12, 6], [12, 2]], speed: 1 },
+      // From the rocks (h4) east to island E: top flush with both.
+      { w: 2, d: 1, z: 4, path: [[16, 1], [20, 1]], speed: 1.2 },
     ],
     hints: ['Le zattere ti trasportano: aspettale!', 'Attento a rovi, cardi e fango'],
   });
@@ -179,26 +197,35 @@ const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`
     '1111111113333311',
     '1111111111111111',
     '1111111111111111',
+    '1111111111111111',
+    '1111111111155555',
+    '1111111111155555',
+    '1111111111155555',
+    '1111222111155555',
+    '1111222111111111',
+    '1111111111111111',
+    '1111111111111111',
   ]);
   save(4, {
     name: 'La radura',
     mood: 'tramonto',
-    par: 35,
+    par: 40,
     heights,
     tiles: tilesBy(heights, (x, y, h) =>
-      h === 5 ? 'muschio' : h >= 7 ? 'roccia' : h === 3 ? 'erbaalta' : h === 2 ? 'fiorito' : shore(heights, x, y) ? 'sabbia' : y === 12 || y === 13 ? 'sentiero' : null,
+      h === 5 && y >= 14 ? 'roccia' : h === 5 ? 'muschio' : h >= 7 ? 'roccia' : h === 3 ? 'erbaalta' : h === 2 ? 'fiorito' : shore(heights, x, y) ? 'sabbia' : y === 12 || y === 13 ? 'sentiero' : null,
     ),
     bell: { x: 15, y: 6 }, // secret
     spawn: { x: 1, y: 12 },
-    exit: { x: 7, y: 0, requires: 6 },
-    cushions: [{ x: 2, y: 5 }, { x: 13, y: 7 }],
-    fish: [{ x: 1, y: 1 }, { x: 8, y: 1 }, { x: 14, y: 4 }, { x: 10, y: 9 }, { x: 6, y: 13 }, { x: 15, y: 13 }],
+    exit: { x: 7, y: 0, requires: 8 },
+    cushions: [{ x: 2, y: 5 }, { x: 13, y: 7 }, { x: 9, y: 16 }],
+    fish: [{ x: 1, y: 1 }, { x: 8, y: 1 }, { x: 14, y: 4 }, { x: 10, y: 9 }, { x: 6, y: 13 }, { x: 15, y: 13 }, { x: 13, y: 16 }, { x: 14, y: 18 }, { x: 5, y: 18 }],
     breakables: [{ x: 3, y: 9, contains: 'fish' }],
-    checkpoints: [{ x: 9, y: 8 }, { x: 0, y: 2 }],
+    checkpoints: [{ x: 9, y: 8 }, { x: 0, y: 2 }, { x: 8, y: 14 }],
     hazards: [{ type: 'spikes', x: 6, y: 5 }, { type: 'spikes', x: 7, y: 5 }],
     enemies: [
       { type: 'riccio', path: [[4, 12], [8, 12]], speed: 1.5 },
       { type: 'rana', path: [[9, 11], [12, 11]], speed: 1.2 },
+      { type: 'riccio', path: [[0, 19], [3, 19]], speed: 1.3 },
     ],
     hints: [
       'I funghi fanno rimbalzare: saltaci sopra!',
@@ -233,28 +260,44 @@ const cellsLine = (x0, y0, x1, y1) => planks(x0, y0, x1, y1, 0).map(({ x, y }) =
     '1111........1111......',
     '1111........1111......',
     '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '......................',
+    '111111........1111....',
+    '111111........1111....',
+    '111111........1111....',
+    '111111........1111....',
   ]);
   save(5, {
     name: 'Le assi vecchie',
     mood: 'alba',
-    par: 25,
+    par: 40,
     heights,
     tiles: tilesBy(heights, (x, y, h) => (h >= 4 ? 'roccia' : x >= 12 ? (shore(heights, x, y) ? 'sabbia' : 'ghiaia') : shore(heights, x, y) ? 'sabbia' : null)),
     bell: { x: 21, y: 3 }, // secret
     spawn: { x: 1, y: 9 },
-    exit: { x: 20, y: 1, requires: 4 },
-    fish: [{ x: 1, y: 5 }, { x: 8, y: 7, z: 1 }, { x: 14, y: 9 }, { x: 16, y: 0, z: 4 }],
+    exit: { x: 20, y: 1, requires: 6 },
+    fish: [{ x: 1, y: 5 }, { x: 8, y: 7, z: 1 }, { x: 14, y: 9 }, { x: 16, y: 0, z: 4 }, { x: 2, y: 19 }, { x: 16, y: 20 }, { x: 9, y: 19, z: 1 }],
     breakables: [{ x: 3, y: 10, contains: 'fish' }],
-    checkpoints: [{ x: 13, y: 6 }],
+    checkpoints: [{ x: 13, y: 6 }, { x: 15, y: 19 }],
     crumbles: [
       ...planks(4, 7, 11, 7, 1),
       // Staircase from B (13,3) up to the rock: z 2, 3, 4, then east along y 0.
       { x: 13, y: 2, z: 2 },
       { x: 13, y: 1, z: 3 },
       ...planks(13, 0, 17, 0, 4),
+      // South: from A down to island F, then east to island G.
+      ...planks(1, 11, 1, 17, 1),
+      ...planks(6, 19, 13, 19, 1),
     ],
     hazards: [{ type: 'spikes', x: 15, y: 6 }],
-    enemies: [{ type: 'granchio', path: [[12, 8], [15, 8]], speed: 1.4 }],
+    enemies: [
+      { type: 'granchio', path: [[12, 8], [15, 8]], speed: 1.4 },
+      { type: 'rana', path: [[14, 21], [17, 21]], speed: 1 },
+    ],
     hints: ['Le assi vecchie scricchiolano: non fermarti!', 'Crollano mezzo secondo dopo che ci sali, poi tornano'],
   });
 }
@@ -279,25 +322,40 @@ const cellsLine = (x0, y0, x1, y1) => planks(x0, y0, x1, y1, 0).map(({ x, y }) =
     '111111.......11111.',
     '111111.......11111.',
     '111111.......11111.',
+    '...................',
+    '...................',
+    '...................',
+    '...................',
+    '...................',
+    '...................',
+    '...................',
+    '11114444...........',
+    '11111114...........',
+    '11114114...........',
+    '11114444...........',
+    '11111111...........',
   ]);
   save(6, {
     name: 'Il mulino',
-    par: 40,
+    par: 55,
     heights,
     tiles: tilesBy(heights, (x, y, h) =>
-      h >= 4 ? 'roccia' : h === 3 ? 'muschio' : h === 2 ? 'lastre' : y <= 5 ? 'fiorito' : x >= 13 ? 'sentiero' : shore(heights, x, y) ? 'sabbia' : null,
+      h >= 4 ? 'roccia' : h === 3 ? 'muschio' : h === 2 ? 'lastre' : y <= 5 || (y >= 22 && x >= 5 && x <= 6) ? 'fiorito' : x >= 13 ? 'sentiero' : shore(heights, x, y) ? 'sabbia' : null,
     ),
     bell: { x: 17, y: 0 }, // secret
     spawn: { x: 1, y: 12 },
-    exit: { x: 15, y: 2, requires: 5 },
-    fish: [{ x: 0, y: 8 }, { x: 5, y: 13 }, { x: 17, y: 12 }, { x: 15, y: 10 }, { x: 13, y: 0 }, { x: 17, y: 4 }],
+    exit: { x: 15, y: 2, requires: 7 },
+    fish: [{ x: 0, y: 8 }, { x: 5, y: 13 }, { x: 17, y: 12 }, { x: 15, y: 10 }, { x: 13, y: 0 }, { x: 17, y: 4 }, { x: 5, y: 22 }, { x: 6, y: 23 }, { x: 2, y: 24 }],
     switches: [
       { x: 4, y: 10, bridge: cellsLine(6, 10, 12, 10) },
       { x: 15, y: 9, gate: [[16, 6]] },
+      { x: 3, y: 12, bridge: cellsLine(2, 14, 2, 20) },
+      { x: 1, y: 25, gate: [[4, 22]] },
     ],
-    checkpoints: [{ x: 14, y: 12 }],
+    checkpoints: [{ x: 14, y: 12 }, { x: 2, y: 22 }],
     enemies: [
       { type: 'riccio', path: [[13, 7], [17, 7]], speed: 1.3 },
+      { type: 'granchio', path: [[0, 23], [3, 23]], speed: 1.4 },
       { type: 'rana', path: [[13, 3], [17, 3]], speed: 1 },
     ],
     hints: ['{scratch}: graffia la leva!', 'Le leve alzano ponti e abbassano palizzate'],
@@ -309,40 +367,45 @@ const cellsLine = (x0, y0, x1, y1) => planks(x0, y0, x1, y1, 0).map(({ x, y }) =
 // just before a gust), or brace against it.
 {
   const heights = parse([
-    '............222222',
-    '............222222',
-    '............222222',
-    '...............1..',
-    '...............1..',
-    '...............1..',
-    '...............1..',
-    '...............1..',
-    '.............11111',
-    '.............11111',
-    '1111.........11111',
-    '1111111111111.1111',
-    '1111.........11111',
-    '1111.........11111',
+    '............222222......2222',
+    '............2222222222222222',
+    '............222222......2222',
+    '...............1........2222',
+    '...............1........2222',
+    '...............1............',
+    '...............1............',
+    '...............1............',
+    '.............11111..........',
+    '.............11111..........',
+    '1111.........11111..........',
+    '1111111111111.1111..........',
+    '1111.........11111..........',
+    '1111.........11111..........',
   ]);
   save(7, {
     name: 'Il passo del vento',
     mood: 'nuvole',
-    par: 25,
+    par: 35,
     heights,
-    tiles: tilesBy(heights, (x, y, h) => (h >= 2 ? 'lastre' : y === 11 && x >= 4 && x <= 12 ? 'assi' : x === 15 && y <= 7 ? 'assi' : shore(heights, x, y) ? 'sabbia' : null)),
+    tiles: tilesBy(heights, (x, y, h) => (h >= 2 && y === 1 && x >= 18 && x <= 23 ? 'assi' : h >= 2 ? 'lastre' : y === 11 && x >= 4 && x <= 12 ? 'assi' : x === 15 && y <= 7 ? 'assi' : shore(heights, x, y) ? 'sabbia' : null)),
     bell: { x: 12, y: 2 }, // secret
     spawn: { x: 1, y: 12 },
-    exit: { x: 16, y: 1, requires: 5 },
-    fish: [{ x: 0, y: 10 }, { x: 8, y: 11 }, { x: 15, y: 5 }, { x: 13, y: 0 }, { x: 17, y: 13 }],
+    exit: { x: 26, y: 2, requires: 7 },
+    fish: [{ x: 0, y: 10 }, { x: 8, y: 11 }, { x: 15, y: 5 }, { x: 13, y: 0 }, { x: 17, y: 13 }, { x: 21, y: 1 }, { x: 26, y: 4 }],
     breakables: [{ x: 17, y: 9, contains: 'fish' }],
-    checkpoints: [{ x: 14, y: 12 }],
+    checkpoints: [{ x: 14, y: 12 }, { x: 13, y: 1 }],
     winds: [
       // Across the first causeway, towards the camera.
       { x: 5, y: 9, w: 7, d: 5, dx: 0, dy: 1, strength: 3.4, on: 1.6, off: 1.8 },
       // Across the north causeway, to the left.
       { x: 13, y: 3, w: 5, d: 5, dx: -1, dy: 0, strength: 3.2, on: 1.4, off: 1.6 },
+      // Across the east causeway, towards the camera.
+      { x: 18, y: 0, w: 6, d: 3, dx: 0, dy: 1, strength: 3.2, on: 1.5, off: 1.5 },
     ],
-    enemies: [{ type: 'riccio', path: [[14, 10], [17, 10]], speed: 1.2 }],
+    enemies: [
+      { type: 'riccio', path: [[14, 10], [17, 10]], speed: 1.2 },
+      { type: 'rana', path: [[24, 3], [27, 3]], speed: 1 },
+    ],
     hints: ['Il vento soffia a raffiche: le foglie ti avvisano', 'Attraversa nella pausa, o punta i piedi controvento'],
   });
 }
@@ -369,31 +432,41 @@ const cellsLine = (x0, y0, x1, y1) => planks(x0, y0, x1, y1, 0).map(({ x, y }) =
     '11111111111..11............',
     '1111111111111111...........',
     '11111..........1...........',
+    '11111......................',
+    '111111111111111............',
+    '111111111111111............',
+    '111111..1111111............',
+    '111111111111111............',
+    '1111111111..111............',
+    '111111111111111............',
+    '111111111111111............',
   ]);
   const holes = new Set(['8,11', '9,11', '11,13', '12,13']);
+  const rink = (x, y) => y >= 17 && x >= 3;
   save(8, {
     name: 'Lo stagno ghiacciato',
     mood: 'gelo',
-    par: 40,
+    par: 45,
     heights,
     tiles: tilesBy(heights, (x, y, h) => {
       if (h === 0) return null;
       if (y <= 3) return x <= 2 ? 'muschio' : 'roccia';
       if (y >= 4 && y <= 8) return 'fango';
-      if (x >= 5 && y >= 9) return holes.has(`${x},${y}`) ? null : 'ghiaccio';
+      if ((x >= 5 && y >= 9 && y <= 15) || rink(x, y)) return holes.has(`${x},${y}`) ? null : 'ghiaccio';
       return shore(heights, x, y) ? 'sabbia' : null;
     }),
     bell: { x: 0, y: 3 }, // secret
     spawn: { x: 1, y: 13 },
-    exit: { x: 25, y: 1, requires: 6 },
-    fish: [{ x: 6, y: 10 }, { x: 13, y: 14 }, { x: 11, y: 5 }, { x: 13, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 8, z: 1 }, { x: 15, y: 15 }],
+    exit: { x: 25, y: 1, requires: 8 },
+    fish: [{ x: 6, y: 10 }, { x: 13, y: 14 }, { x: 11, y: 5 }, { x: 13, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 8, z: 1 }, { x: 15, y: 15 }, { x: 8, y: 19 }, { x: 13, y: 21 }],
     crumbles: planks(1, 4, 1, 11, 1),
     switches: [{ x: 9, y: 1, bridge: cellsLine(15, 2, 23, 2) }],
-    checkpoints: [{ x: 11, y: 8 }, { x: 12, y: 2 }],
+    checkpoints: [{ x: 11, y: 8 }, { x: 12, y: 2 }, { x: 2, y: 16 }],
     enemies: [
       { type: 'granchio', path: [[10, 6], [12, 6]], speed: 1.5 },
       { type: 'rana', path: [[5, 12], [9, 12]], speed: 1 },
       { type: 'riccio', path: [[8, 3], [13, 3]], speed: 1.3 },
+      { type: 'rana', path: [[4, 22], [12, 22]], speed: 1 },
     ],
     winds: [{ x: 15, y: 0, w: 9, d: 4, dx: 0, dy: -1, strength: 2.4, on: 1.2, off: 2 }],
     hints: ['Sul ghiaccio si scivola: frena in anticipo!', 'Nel fango sei lento: il granchio no'],

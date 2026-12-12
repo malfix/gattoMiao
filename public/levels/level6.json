@@ -1,6 +1,6 @@
 {
   "name": "Il mulino",
-  "par": 40,
+  "par": 55,
   "heights": [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 1, 1, 1, 1, 4],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 1, 1, 1, 1, 1, 4],
@@ -15,7 +15,19 @@
     [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 1, 1, 0],
     [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0],
     [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0],
-    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0]
+    [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 4, 1, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
   ],
   "tiles": [
     ["fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "roccia", "fiorito", "fiorito", "fiorito", "fiorito", "fiorito", "roccia"],
@@ -31,7 +43,19 @@
     [null, null, null, null, null, "sabbia", null, null, null, null, null, null, null, "sentiero", "lastre", "muschio", "sentiero", "sentiero", "sentiero"],
     [null, null, null, null, null, "sabbia", null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
     [null, null, null, null, null, "sabbia", null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
-    [null, null, null, null, null, "sabbia", null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"]
+    ["sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    ["sabbia", "sabbia", "sabbia", "sabbia", "roccia", "roccia", "roccia", "roccia", null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, null, "fiorito", "fiorito", "roccia", null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, "roccia", "fiorito", "fiorito", "roccia", null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, "roccia", "roccia", "roccia", "roccia", null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, null, "fiorito", "fiorito", "sabbia", null, null, null, null, null, "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"]
   ],
   "bell": {
     "x": 17,
@@ -44,7 +68,7 @@
   "exit": {
     "x": 15,
     "y": 2,
-    "requires": 5
+    "requires": 7
   },
   "fish": [
     {
@@ -70,6 +94,18 @@
     {
       "x": 17,
       "y": 4
+    },
+    {
+      "x": 5,
+      "y": 22
+    },
+    {
+      "x": 6,
+      "y": 23
+    },
+    {
+      "x": 2,
+      "y": 24
     }
   ],
   "switches": [
@@ -92,12 +128,36 @@
       "gate": [
         [16, 6]
       ]
+    },
+    {
+      "x": 3,
+      "y": 12,
+      "bridge": [
+        [2, 14],
+        [2, 15],
+        [2, 16],
+        [2, 17],
+        [2, 18],
+        [2, 19],
+        [2, 20]
+      ]
+    },
+    {
+      "x": 1,
+      "y": 25,
+      "gate": [
+        [4, 22]
+      ]
     }
   ],
   "checkpoints": [
     {
       "x": 14,
       "y": 12
+    },
+    {
+      "x": 2,
+      "y": 22
     }
   ],
   "enemies": [
@@ -108,6 +168,14 @@
         [17, 7]
       ],
       "speed": 1.3
+    },
+    {
+      "type": "granchio",
+      "path": [
+        [0, 23],
+        [3, 23]
+      ],
+      "speed": 1.4
     },
     {
       "type": "rana",

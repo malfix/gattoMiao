@@ -5,9 +5,30 @@ import { LEVELS } from '../../src/config';
 import { mirrorLevel } from '../../src/core/variants';
 import { heightAt, parseLevel, type Level } from '../../src/level/loader';
 import { platformCells, pulledLevers, reachableFrom, reaches, routeEstimate } from '../../src/level/graph';
+import { difficulty } from '../../src/level/graph';
 
 const dir = join(__dirname, '../../public/levels');
 const load = (file: string): Level => parseLevel(JSON.parse(readFileSync(join(dir, file), 'utf8')));
+
+describe('difficulty stays coherent with the original levels (tests/unit/difficulty.baseline.json)', () => {
+  const baseline = JSON.parse(readFileSync(join(__dirname, 'difficulty.baseline.json'), 'utf8')) as Record<string, { peak: number; density: number; area: number; route: number }>;
+  for (const key of LEVELS) {
+    const b = baseline[key];
+    if (!b) continue;
+    it(`${key}: no harder single move, similar density of hard moves`, () => {
+      const d = difficulty(load(`${key}.json`));
+      expect(d.peak).toBeLessThanOrEqual(b.peak + 0.01);
+      expect(Math.abs(d.density - b.density)).toBeLessThanOrEqual(Math.max(0.25 * b.density, 0.3));
+    });
+  }
+  it('levels 1-8 are at least 40% bigger than they were, with longer routes', () => {
+    for (const key of LEVELS.slice(0, 8)) {
+      const l = load(`${key}.json`);
+      expect(l.width * l.depth, key).toBeGreaterThanOrEqual(baseline[key]!.area * 1.4);
+      expect(routeEstimate(l), key).toBeGreaterThan(baseline[key]!.route);
+    }
+  });
+});
 
 describe('mirror variant', () => {
   for (const key of LEVELS)

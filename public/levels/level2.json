@@ -1,6 +1,6 @@
 {
   "name": "Le rocce",
-  "par": 30,
+  "par": 40,
   "heights": [
     [5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
     [5, 5, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
@@ -15,7 +15,19 @@
     [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
     [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
     [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 2, 1, 1],
-    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 3]
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 3],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1]
   ],
   "tiles": [
     ["muschio", "muschio", "roccia", "roccia", "roccia", "roccia", null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "ghiaia"],
@@ -31,7 +43,19 @@
     [null, null, null, null, "sabbia", null, null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "ghiaia"],
     [null, null, null, null, "sabbia", null, null, null, null, null, null, null, "sabbia", "ghiaia", "ghiaia", "ghiaia"],
     [null, null, null, null, "sabbia", null, null, null, null, null, null, null, "roccia", "roccia", "ghiaia", "ghiaia"],
-    [null, null, null, null, "sabbia", null, null, null, null, null, null, null, "roccia", "roccia", "roccia", "roccia"]
+    ["sabbia", "sabbia", "sabbia", "sabbia", "sabbia", null, null, null, null, null, null, null, "roccia", "roccia", "roccia", "roccia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia", "roccia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia", "roccia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, null, null, null, "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia", "sabbia"],
+    [null, null, null, null, null, null, null, null, "sabbia", null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, null, null, null, "sabbia", null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia"],
+    [null, null, null, null, null, null, null, null, "sabbia", null, null, null, "ghiaia", "ghiaia", "ghiaia", "ghiaia"]
   ],
   "bell": {
     "x": 1,
@@ -42,9 +66,9 @@
     "y": 12
   },
   "exit": {
-    "x": 15,
-    "y": 13,
-    "requires": 4
+    "x": 9,
+    "y": 24,
+    "requires": 6
   },
   "fish": [
     {
@@ -58,6 +82,14 @@
     {
       "x": 15,
       "y": 1
+    },
+    {
+      "x": 11,
+      "y": 23
+    },
+    {
+      "x": 14,
+      "y": 25
     }
   ],
   "breakables": [
@@ -75,6 +107,11 @@
       "x": 3,
       "y": 3,
       "contains": null
+    },
+    {
+      "x": 15,
+      "y": 15,
+      "contains": "fish"
     }
   ],
   "checkpoints": [
@@ -99,6 +136,14 @@
         [13, 10]
       ],
       "speed": 1.8
+    },
+    {
+      "type": "riccio",
+      "path": [
+        [8, 22],
+        [15, 22]
+      ],
+      "speed": 1.4
     }
   ],
   "hints": [

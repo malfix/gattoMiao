@@ -1,7 +1,7 @@
 {
   "name": "La radura",
   "mood": "tramonto",
-  "par": 35,
+  "par": 40,
   "heights": [
     [5, 5, 5, 5, 0, 0, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0],
     [5, 5, 5, 5, 0, 0, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0],
@@ -15,6 +15,14 @@
     [1, 1, 1, 1, 2, 2, 2, 1, 1, 3, 3, 3, 3, 3, 1, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 1, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 3, 3, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5],
+    [1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 5, 5, 5, 5, 5],
+    [1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
   ],
@@ -32,7 +40,15 @@
     [null, null, null, null, null, null, null, null, null, "erbaalta", "erbaalta", "erbaalta", "erbaalta", "erbaalta", null, null],
     [null, null, null, null, null, null, null, null, null, "erbaalta", "erbaalta", "erbaalta", "erbaalta", "erbaalta", null, null],
     ["sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
-    ["sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"]
+    ["sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero", "sentiero"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia", "roccia", "roccia"],
+    [null, null, null, null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia", "roccia", "roccia"],
+    [null, null, null, null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia", "roccia", "roccia"],
+    [null, null, null, null, "fiorito", "fiorito", "fiorito", null, null, null, null, "roccia", "roccia", "roccia", "roccia", "roccia"],
+    [null, null, null, null, "fiorito", "fiorito", "fiorito", null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
   ],
   "bell": {
     "x": 15,
@@ -45,7 +61,7 @@
   "exit": {
     "x": 7,
     "y": 0,
-    "requires": 6
+    "requires": 8
   },
   "cushions": [
     {
@@ -55,6 +71,10 @@
     {
       "x": 13,
       "y": 7
+    },
+    {
+      "x": 9,
+      "y": 16
     }
   ],
   "fish": [
@@ -81,6 +101,18 @@
     {
       "x": 15,
       "y": 13
+    },
+    {
+      "x": 13,
+      "y": 16
+    },
+    {
+      "x": 14,
+      "y": 18
+    },
+    {
+      "x": 5,
+      "y": 18
     }
   ],
   "breakables": [
@@ -98,6 +130,10 @@
     {
       "x": 0,
       "y": 2
+    },
+    {
+      "x": 8,
+      "y": 14
     }
   ],
   "hazards": [
@@ -128,6 +164,14 @@
         [12, 11]
       ],
       "speed": 1.2
+    },
+    {
+      "type": "riccio",
+      "path": [
+        [0, 19],
+        [3, 19]
+      ],
+      "speed": 1.3
     }
   ],
   "hints": [

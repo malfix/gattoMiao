@@ -98,7 +98,7 @@ function surfaces(w: World): Map<string, number[]> {
   return out;
 }
 
-type Move = { x: number; y: number; h: number; k: number; kind: 'walk' | 'jump' | 'bounce' };
+export type Move = { x: number; y: number; h: number; k: number; kind: 'walk' | 'jump' | 'bounce' };
 
 /** Every surface reachable in one move from (x, y, h), under the jump design rules. */
 function moves(w: World, surf: Map<string, number[]>, cushion: Set<string>, x: number, y: number, h: number): Move[] {
@@ -208,10 +208,11 @@ function moveCost(level: Level, from: number, m: Move): number {
   return t;
 }
 
-/** Fastest time from one cell to every surface (Dijkstra over the moves). */
-function timesFrom(w: World, surf: Map<string, number[]>, cushion: Set<string>, sx: number, sy: number, sh: number): Map<string, number> {
+/** Fastest time from one cell to every surface (Dijkstra over the moves), with the move that reached each. */
+function timesFrom(w: World, surf: Map<string, number[]>, cushion: Set<string>, sx: number, sy: number, sh: number) {
   const level = w.level;
   const dist = new Map<string, number>([[key(sx, sy, sh), 0]]);
+  const prev = new Map<string, { from: string; move: Move; fromH: number }>();
   const open: [number, number, number, number][] = [[0, sx, sy, sh]];
   while (open.length) {
     open.sort((a, b) => a[0] - b[0]);
@@ -222,19 +223,26 @@ function timesFrom(w: World, surf: Map<string, number[]>, cushion: Set<string>, 
       const kk = key(m.x, m.y, m.h);
       if (nd < (dist.get(kk) ?? Infinity)) {
         dist.set(kk, nd);
+        prev.set(kk, { from: key(x, y, h), move: m, fromH: h });
         open.push([nd, m.x, m.y, m.h]);
       }
     }
   }
-  return dist;
+  return { dist, prev };
+}
+
+/** A move of the optimal route, with the height it starts from. */
+export interface RouteMove extends Move {
+  fromH: number;
 }
 
 /**
- * Optimistic time (s) for a good run: spawn → the fastest choice and order of `exit.requires`
- * fish → exit. Moves follow the jump rules; costs are ground distance at run speed plus
- * per-jump, bounce, crate and platform-wait overheads. Roombas are ignored.
+ * Optimistic route for a good run: spawn → the fastest choice and order of `exit.requires` fish →
+ * exit (dynamic programming over subsets of fish). Moves follow the jump rules; costs are ground
+ * distance at run speed plus per-jump, bounce, crate and platform-wait overheads; levers add a
+ * detour each, a boss its fight. Enemies are ignored.
  */
-export function routeEstimate(level: Level): number {
+export function routeDetails(level: Level): { time: number; moves: RouteMove[] } {
   // Optimistic: levers count as already pulled, plus a detour to each one (LEVER_TIME).
   const w = makeWorld(level, pulledLevers(level, level.spawn.x, level.spawn.y));
   const surf = surfaces(w);
@@ -248,21 +256,107 @@ export function routeEstimate(level: Level): number {
   const spawn: Stop = { x: level.spawn.x, y: level.spawn.y, h: surfaceAt(level.spawn.x, level.spawn.y), extra: 0 };
   const exit: Stop = { x: level.exit.x, y: level.exit.y, h: surfaceAt(level.exit.x, level.exit.y), extra: 0 };
   const stops = [spawn, ...fish, exit];
-  const table = stops.map((s) => timesFrom(w, surf, cushion, s.x, s.y, s.h));
-  const cost = (i: number, j: number) => (table[i]!.get(key(stops[j]!.x, stops[j]!.y, stops[j]!.h)) ?? Infinity) + stops[j]!.extra;
+  const table = stops.map((st) => timesFrom(w, surf, cushion, st.x, st.y, st.h));
+  const stopKey = (j: number) => key(stops[j]!.x, stops[j]!.y, stops[j]!.h);
+  const cost = (i: number, j: number) => (table[i]!.dist.get(stopKey(j)) ?? Infinity) + stops[j]!.extra;
+  const n = fish.length;
   const exitIdx = stops.length - 1;
-  let best = Infinity;
-  // Depth-first over orders of fish (n ≤ ~8), stopping once `requires` are collected.
-  const go = (at: number, taken: number, count: number, t: number) => {
-    if (t >= best) return;
-    if (count === level.exit.requires) {
-      best = Math.min(best, t + cost(at, exitIdx));
-      return;
+  const extra = level.switches.length * LEVER_TIME + (level.boss ? BOSS_TIME : 0);
+  // dp[mask][i]: fastest way to have collected the fish in `mask`, standing on fish i (1-based stop).
+  const size = 1 << n;
+  const dp = new Float64Array(size * n).fill(Infinity);
+  const from = new Int32Array(size * n).fill(-1);
+  for (let i = 0; i < n; i++) dp[(1 << i) * n + i] = cost(0, i + 1);
+  let best = level.exit.requires === 0 ? cost(0, exitIdx) : Infinity;
+  let bestEnd = -1;
+  let bestMask = 0;
+  for (let mask = 1; mask < size; mask++) {
+    let bits = 0;
+    for (let m = mask; m; m &= m - 1) bits++;
+    for (let i = 0; i < n; i++) {
+      const d = dp[mask * n + i]!;
+      if (!(mask & (1 << i)) || d === Infinity) continue;
+      if (bits === level.exit.requires) {
+        const t = d + cost(i + 1, exitIdx);
+        if (t < best) {
+          best = t;
+          bestEnd = i;
+          bestMask = mask;
+        }
+        continue;
+      }
+      for (let j = 0; j < n; j++) {
+        if (mask & (1 << j)) continue;
+        const nm = mask | (1 << j);
+        const nd = d + cost(i + 1, j + 1);
+        if (nd < dp[nm * n + j]!) {
+          dp[nm * n + j] = nd;
+          from[nm * n + j] = i;
+        }
+      }
     }
-    for (let i = 1; i <= fish.length; i++) if (!(taken & (1 << i))) go(i, taken | (1 << i), count + 1, t + cost(at, i));
-  };
-  go(0, 1, 0, 0);
-  return best + level.switches.length * LEVER_TIME + (level.boss ? BOSS_TIME : 0);
+  }
+  if (best === Infinity) return { time: Infinity, moves: [] };
+  // Stops in order, then the moves between consecutive stops.
+  const order: number[] = [exitIdx];
+  for (let i = bestEnd, mask = bestMask; i >= 0; ) {
+    order.unshift(i + 1);
+    const p = from[mask * n + i]!;
+    mask &= ~(1 << i);
+    i = p;
+  }
+  order.unshift(0);
+  const route: RouteMove[] = [];
+  for (let k = 1; k < order.length; k++) {
+    const { prev } = table[order[k - 1]!]!;
+    const leg: RouteMove[] = [];
+    for (let at = stopKey(order[k]!), step = prev.get(at); step; at = step.from, step = prev.get(at)) leg.unshift({ ...step.move, fromH: step.fromH });
+    route.push(...leg);
+  }
+  return { time: best + extra, moves: route };
+}
+
+/** Optimistic time (s) for a good run: see routeDetails. */
+export const routeEstimate = (level: Level): number => routeDetails(level).time;
+
+/** Hardness of crossing a cell because of its mechanics (not counting the jump onto it). */
+function cellHardness(level: Level, x: number, y: number, h: number): number {
+  let hard = 0;
+  if (level.crumbles.some((c) => c.x === x && c.y === y)) hard = Math.max(hard, 0.5);
+  if (level.winds.some((w) => x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.d)) hard = Math.max(hard, 0.4);
+  const m = level.materials[y]?.[x];
+  if (heightAt(level, x, y) === h && m === 'ghiaccio') hard = Math.max(hard, 0.25);
+  if (heightAt(level, x, y) === h && m === 'fango') hard = Math.max(hard, 0.2);
+  if (heightAt(level, x, y) !== h && level.platforms.some((p) => p.z === h)) hard = Math.max(hard, 0.3);
+  return hard;
+}
+
+/**
+ * How hard the route is, independent of how long the level is:
+ * - peak: the hardest single move, 0..1 (a jump's void cells over the rule's limit for its rise;
+ *   a cushion bounce counts 0.7; crossing crumbling planks, wind, ice, mud or a raft counts a bit);
+ * - density: total hardness of the route's moves per 10 s of route time;
+ * - hardJumps: jumps at the limit (≥ 80% of the rule) or climbing +2.
+ */
+export function difficulty(level: Level): { peak: number; density: number; hardJumps: number } {
+  const { time, moves: route } = routeDetails(level);
+  let peak = 0;
+  let sum = 0;
+  let hardJumps = 0;
+  for (const m of route) {
+    let hard = 0;
+    if (m.kind === 'bounce') hard = 0.7;
+    else if (m.kind === 'jump') {
+      const gap = m.k - 1;
+      const lim = maxGap(m.h - m.fromH);
+      hard = Math.max(gap / Math.max(1, lim), m.h - m.fromH >= 2 ? 0.8 : 0);
+    }
+    hard = Math.max(hard, cellHardness(level, m.x, m.y, m.h));
+    peak = Math.max(peak, hard);
+    sum += hard;
+    if (hard >= 0.8) hardJumps++;
+  }
+  return { peak, density: Number.isFinite(time) && time > 0 ? (sum / time) * 10 : 0, hardJumps };
 }
 
 /** True if some reachable surface is on cell (x, y). */

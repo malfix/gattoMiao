@@ -1,0 +1,65 @@
+{
+  "level1": {
+    "peak": 0.833,
+    "density": 1.943,
+    "hardJumps": 1,
+    "area": 168,
+    "route": 8.1
+  },
+  "level2": {
+    "peak": 1,
+    "density": 2.074,
+    "hardJumps": 2,
+    "area": 224,
+    "route": 12.1
+  },
+  "level3": {
+    "peak": 1,
+    "density": 1.92,
+    "hardJumps": 4,
+    "area": 256,
+    "route": 25.9
+  },
+  "level4": {
+    "peak": 1,
+    "density": 2.007,
+    "hardJumps": 2,
+    "area": 224,
+    "route": 14.1
+  },
+  "level5": {
+    "peak": 0.8,
+    "density": 7.707,
+    "hardJumps": 1,
+    "area": 264,
+    "route": 9.5
+  },
+  "level6": {
+    "peak": 0.5,
+    "density": 0.324,
+    "hardJumps": 0,
+    "area": 266,
+    "route": 15.4
+  },
+  "level7": {
+    "peak": 0.5,
+    "density": 5.145,
+    "hardJumps": 0,
+    "area": 252,
+    "route": 9.4
+  },
+  "level8": {
+    "peak": 0.5,
+    "density": 8.963,
+    "hardJumps": 0,
+    "area": 432,
+    "route": 16.2
+  },
+  "level9": {
+    "peak": 0,
+    "density": 0,
+    "hardJumps": 0,
+    "area": 256,
+    "route": 25.6
+  }
+}
