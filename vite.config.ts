@@ -1,5 +1,8 @@
 import { defineConfig } from 'vitest/config';
+import { readFileSync } from 'node:fs';
 import { serviceWorker } from './tools/serviceWorker.ts';
+
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
 export default defineConfig({
   // Relative asset URLs: the build works at any path (GitHub Pages serves it under /gattoMiao/).
@@ -14,6 +17,8 @@ export default defineConfig({
   },
   // Offline play / install as an app: sw.js precaching the whole build.
   plugins: [serviceWorker()],
+  // Shown in the menu, compared with the last version seen for the "What's new" badge.
+  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   test: {
     include: ['tests/unit/**/*.test.ts'],
     environment: 'node',

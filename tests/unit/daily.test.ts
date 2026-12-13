@@ -21,7 +21,7 @@ describe('daily challenge', () => {
       expect(lv.par, date).toBeGreaterThan(0);
       expect(lv.width * lv.depth, date).toBeLessThan(2000);
     }
-  });
+  }, 60_000); // 365 levels generated and checked
 
   it('formats dates as YYYY-MM-DD', () => {
     expect(todayKey(new Date(2026, 1, 3))).toBe('2026-02-03');

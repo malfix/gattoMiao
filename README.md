@@ -65,6 +65,10 @@ npm run test:visual  # confronto screenshot dei livelli (solo in locale, macOS)
 | Graffio | J | X |
 | Pausa | Esc | Start (Menu) |
 | Audio on/off (effetti e musica) | M | — |
+| Continua / scheda scelta (dal menu) | Invio, frecce | A, d-pad |
+| Altro… (dal menu) | X | — |
+| Sfida del giorno (dal menu) | D | — |
+| Lingua / audio (dal menu) | F / M | — |
 | Mappa del mondo (dal menu) | P | — |
 | Elenco dei livelli (dal menu) | L | — |
 | Livelli condivisi (dal menu) | C | — |

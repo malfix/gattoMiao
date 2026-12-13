@@ -8,7 +8,7 @@ const menuLabels = (page: Page) =>
 
 test('an English browser gets English; the menu switches language and remembers it', async ({ page }) => {
   const errors = await openGame(page, 'Menu', '&menu');
-  expect((await menuLabels(page))[0]).toBe('New game');
+  expect((await menuLabels(page))[0]).toBe('Play');
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('en');
   await page.screenshot({ path: 'test-results/menu-en.png' });
 
@@ -22,14 +22,13 @@ test('an English browser gets English; the menu switches language and remembers 
   await press(page, 'Escape');
   await page.waitForFunction(() => (window as any).__game.scene.isActive('Menu'));
 
-  await press(page, 'ArrowDown', 5); // → Language: English
-  await press(page, 'Enter');
-  await page.waitForFunction(() => (window as any).__game.scene.getScene('Menu').items?.[0]?.label === 'Nuova partita');
+  await press(page, 'f'); // language: the IT/EN pill, or F
+  await page.waitForFunction(() => (window as any).__game.scene.getScene('Menu').items?.[0]?.label === 'Gioca');
   expect(await page.evaluate(() => localStorage.getItem('gattoMiao.lang'))).toBe('it');
 
   await page.reload();
   await page.waitForFunction(() => (window as any).__game?.scene.isActive('Menu'));
-  expect((await menuLabels(page))[0]).toBe('Nuova partita');
+  expect((await menuLabels(page))[0]).toBe('Gioca');
   expect(errors).toEqual([]);
 });
 
