@@ -4,7 +4,7 @@ import { worldToScreen } from '../core/iso';
 import { TIDE_FLOODS, tideLevel } from '../core/mechanics';
 import type { Level } from '../level/loader';
 import type { TideDef } from '../level/schema';
-import { WATER_FRAMES } from '../render/outdoorArt';
+import { WATER_FRAMES } from '../render/waterArt';
 import { tex, waterKey } from '../render/outdoorTextures';
 
 /** Water rising over every cell of height 1 (core/mechanics.ts tideLevel), drawn as water tiles fading in. */

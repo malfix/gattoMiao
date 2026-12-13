@@ -7,7 +7,8 @@ import type { Material } from '../level/schema';
 import { cellHash } from './canvasKit';
 import { DPR } from './hidpi';
 import { LOW_QUALITY } from './quality';
-import { BLOCK_PAD, BLOCK_TEX_H, DECO_ANCHOR, DECO_H, DECO_W, WATER_FRAMES, type DecoKind, type Edge } from './outdoorArt';
+import { BLOCK_PAD, BLOCK_TEX_H } from './outdoorArt';
+import { DECO_ANCHOR, DECO_H, DECO_W, WATER_FRAMES, type DecoKind, type Edge } from './waterArt';
 import { aoKey, DECO_VARIANTS, decoKey, EDGES, ensureColumnTexture, flushAtlas, foamKey, rimKey, tex, waterKey, waterRectKey } from './outdoorTextures';
 
 /** Neighbour cell across each edge of a tile top (see EDGES). */

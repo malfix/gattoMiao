@@ -49,6 +49,9 @@ Nell'editor **🔗 Condividi link** produce un link (`…/gattoMiao/#lvl=g1.…`
 npm install
 npm run dev          # http://localhost:5173
 npm run build        # build di produzione in dist/
+npm test             # test unitari (vitest)
+npm run test:e2e     # test end-to-end (Playwright)
+npm run test:visual  # confronto screenshot dei livelli (solo in locale, macOS)
 ```
 
 ## Controlli

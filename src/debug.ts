@@ -2,6 +2,11 @@ import type { GameScene } from './scenes/GameScene';
 
 /** Test/debug hooks, installed only with ?debug=1. */
 export const DEBUG = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('debug');
+/**
+ * ?debug=1&freeze: a still picture for visual tests: no water animation, no tweens, no iris,
+ * no cat animation, no HUD (pair with clock=manual so nothing simulates either).
+ */
+export const FROZEN = DEBUG && new URLSearchParams(window.location.search).has('freeze');
 
 export function installDebug(scene: GameScene): void {
   if (!DEBUG) return;

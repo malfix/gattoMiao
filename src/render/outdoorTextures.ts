@@ -3,30 +3,13 @@ import { TILE_H, TILE_W, TILE_Z } from '../config';
 import { ENEMY_TYPES, type EnemyType, type Material } from '../level/schema';
 import { makeCanvas, penSprite, poly, type Ctx, type Pt } from './canvasKit';
 import { DPR } from './hidpi';
-import {
-  BLOCK_PAD,
-  BLOCK_TEX_H,
-  bodyFor,
-  DECO_H,
-  DECO_W,
-  drawBlock,
-  drawDeco,
-  drawFoam,
-  drawWater,
-  drawWaterRect,
-  WATER_FRAMES,
-  type BlockKind,
-  type DecoKind,
-  type Edge,
-  type Wet,
-} from './outdoorArt';
+import { BLOCK_PAD, BLOCK_TEX_H, bodyFor, drawBlock, type BlockKind, type Wet } from './outdoorArt';
+import { DECO_H, DECO_W, drawDeco, drawFoam, drawWater, drawWaterRect, WATER_FRAMES, type DecoKind, type Edge } from './waterArt';
 import {
   GATE_BLOCKS,
-  HAZARD_PAD,
   MUSHROOM_PX,
   drawBell,
   drawBowl,
-  drawBrambles,
   drawCrate,
   drawCrumble,
   drawFish,
@@ -34,14 +17,13 @@ import {
   drawKennel,
   drawLeaf,
   drawLever,
-  drawMud,
   drawMushroom,
   drawPawPrint,
   drawPlate,
   drawRaft,
   drawStone,
-  drawThistles,
 } from './propArt';
+import { drawBrambles, drawMud, drawThistles, HAZARD_PAD } from './hazardArt';
 import { drawEnemy, drawSeagull, ENEMY_FEET_Y, ENEMY_FRAMES, ENEMY_H, ENEMY_W, GULL_FEET_Y, GULL_FRAMES, GULL_H, GULL_W } from './enemyArt';
 
 /**

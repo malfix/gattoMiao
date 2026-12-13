@@ -17,7 +17,7 @@ import {
   type RunState,
 } from '../core/rules';
 import { CollisionWorld } from '../core/world';
-import { installDebug } from '../debug';
+import { FROZEN, installDebug } from '../debug';
 import { Breakable } from '../entities/Breakable';
 import { CatView } from '../entities/CatView';
 import { Bell } from '../entities/Bell';
@@ -266,8 +266,11 @@ export class GameScene extends Phaser.Scene {
       night.glow(this.exit!.sprite, 0xffe0a0, () => true, 1.6);
       this.seagull?.markOverNight();
     }
-    iris(this, this.catView.sprite, true);
-    this.scene.launch('Hud');
+    if (FROZEN) {
+      this.tweens.timeScale = 0;
+      this.time.timeScale = 0;
+    } else iris(this, this.catView.sprite, true);
+    if (!FROZEN) this.scene.launch('Hud');
     const day = dailyDateOf(this.levelKey);
     const title = day
       ? t('daily.title', { name: getLang() === 'en' ? dailyNameEn(level.name) : level.name, date: day })
@@ -279,8 +282,8 @@ export class GameScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     if (!this.cat || !this.world || !this.controls) return;
-    const dt = delta / 1000;
-    this.terrain?.update(dt);
+    const dt = FROZEN ? 0 : delta / 1000;
+    if (!FROZEN) this.terrain?.update(dt);
     if (!this.manualClock) {
       this.controls.poll();
       if (this.freeze > 0) {
