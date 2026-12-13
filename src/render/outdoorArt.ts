@@ -530,6 +530,70 @@ const dressLeaves: Painter = (c, r) => {
   }
 };
 
+/** Clay roof tiles: rows of curved red tiles with shadows between them. */
+const topTiles: Painter = (c, r) => {
+  c.fillStyle = '#8a3424';
+  c.fillRect(0, 0, 64, 64);
+  const rows = 6;
+  for (let j = 0; j < rows; j++) {
+    const v = (j * 64) / rows;
+    for (let i = 0; i < 6; i++) {
+      const u = i * 11 + (j % 2) * 5.5 - 3;
+      const base = pick<Rgb>(r, [[184, 80, 58], [196, 92, 64], [170, 72, 52], [204, 104, 72]]);
+      const g = c.createLinearGradient(u, 0, u + 11, 0);
+      g.addColorStop(0, css(base, 0.75));
+      g.addColorStop(0.45, css(base, 1.15));
+      g.addColorStop(1, css(base, 0.8));
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(u, v + 64 / rows);
+      c.lineTo(u, v + 2);
+      c.quadraticCurveTo(u + 5.5, v - 1.5, u + 11, v + 2);
+      c.lineTo(u + 11, v + 64 / rows);
+      c.fill();
+    }
+    c.fillStyle = 'rgba(40,10,5,.35)';
+    c.fillRect(0, v + 64 / rows - 1.2, 64, 1.2);
+  }
+  speck(c, r, 60, 0, 0, 64, 64, ['rgba(255,230,200,.18)', 'rgba(40,20,10,.25)', 'rgba(120,140,60,.3)'], 0.5, 1.2);
+};
+const bandTiles: Painter = (c) => {
+  c.fillStyle = '#6a2818';
+  c.fillRect(0, 0, 64, 5);
+  for (let u = 0; u < 64; u += 5.5) {
+    c.fillStyle = '#a84a34';
+    c.beginPath();
+    c.arc(u + 2.75, 4.5, 2.6, 0, Math.PI);
+    c.fill();
+  }
+};
+/** Plastered wall under the roof: warm ochre with a few cracks. */
+const sideWall: Painter = (c, r) => {
+  const g = c.createLinearGradient(0, 0, 0, 32);
+  g.addColorStop(0, '#e0b878');
+  g.addColorStop(1, '#c49a5e');
+  c.fillStyle = g;
+  c.fillRect(0, 0, 64, 32);
+  speck(c, r, 90, 0, 0, 64, 32, ['rgba(255,240,210,.3)', 'rgba(90,60,30,.25)'], 0.6, 1.6);
+  c.strokeStyle = 'rgba(90,60,30,.35)';
+  c.lineWidth = 0.6;
+  for (let k = 0; k < 2; k++) {
+    let x = 8 + r() * 48, y = 4 + r() * 10;
+    c.beginPath();
+    c.moveTo(x, y);
+    for (let s = 0; s < 3; s++) c.lineTo((x += (r() - 0.5) * 6), (y += 3 + r() * 4));
+    c.stroke();
+  }
+  // A small shuttered window now and then.
+  if (r() < 0.4) {
+    const x = 18 + r() * 24;
+    c.fillStyle = '#4a6a3a';
+    c.fillRect(x, 10, 10, 12);
+    c.fillStyle = 'rgba(0,0,0,.35)';
+    c.fillRect(x + 4.6, 10, 0.8, 12);
+  }
+};
+
 // ---------------------------------------------------------------- screen-space dressing
 export function blades(c: Ctx, r: Rng, n: number, lmin: number, lmax: number, cols: readonly string[], edge = false): void {
   const items: [number, number, number, number, string, number][] = [];
@@ -633,6 +697,7 @@ const MATERIAL_ART: Record<Material, MaterialArt> = {
   assi: { top: topPlanks, band: bandPlanks, body: 'terra', lip: true },
   ghiaccio: { top: topIce, band: bandIce, body: 'roccia', lip: true, side: (c, r) => sideRock(c, r, [128, 142, 150]) },
   fango: { top: topMudGround, band: bandMud, body: 'terra' },
+  tegole: { top: topTiles, band: bandTiles, body: 'terra', lip: true, side: sideWall },
   foglie: { top: topLeaves, band: bandGrass, body: 'terra', over: true, dress: (c, r) => dressLeaves(c, r) },
 };
 

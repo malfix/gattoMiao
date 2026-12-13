@@ -57,9 +57,10 @@ export class Wind {
         continue;
       }
       const p = worldToScreen(l.x, l.y, l.z);
+      if (w.smoke) l.img.setScale(1 + (LEAF_LIFE - l.life) * 1.6);
       l.img
         .setPosition(p.x, p.y)
-        .setAngle(l.life * 300 * l.spin)
+        .setAngle(w.smoke ? 0 : l.life * 300 * l.spin)
         .setAlpha(Math.min(1, l.life * 3, (LEAF_LIFE - l.life) * 4))
         .setDepth(entityDepth(l.x, l.y, l.z, 0, 9));
     }
@@ -71,7 +72,7 @@ export class Wind {
     const x = w.x + Math.random() * w.w;
     const y = w.y + Math.random() * w.d;
     const z = this.surface(x, y) + 0.2 + Math.random() * 0.9;
-    const img = this.pool.pop() ?? this.scene.add.image(0, 0, ...tex(this.scene, TEX.leaf));
+    const img = this.pool.pop() ?? (w.smoke ? this.scene.add.image(0, 0, 'puff').setTint(0xb8b4c0) : this.scene.add.image(0, 0, ...tex(this.scene, TEX.leaf)));
     img.setVisible(true);
     this.leaves.push({ img, x, y, z, life: LEAF_LIFE * (0.7 + Math.random() * 0.3), spin: Math.random() < 0.5 ? -1 : 1 });
   }

@@ -1,0 +1,119 @@
+{
+  "name": "Il campanile",
+  "mood": "nuvole",
+  "par": 30,
+  "heights": [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 8, 8, 8],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 8, 8, 8],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 8, 8, 8],
+    [5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5],
+    [5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5],
+    [5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5],
+    [5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 5],
+    [5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  "tiles": [
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "roccia", "roccia", "roccia", "roccia"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "roccia", "roccia", "roccia", "roccia"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "roccia", "roccia", "roccia", "roccia"],
+    ["lastre", "lastre", "lastre", "lastre", "lastre", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "lastre", "lastre", "lastre", "lastre"],
+    ["lastre", "lastre", "lastre", "lastre", "lastre", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "lastre", "lastre", "lastre", "lastre"],
+    ["lastre", "lastre", "lastre", "lastre", "lastre", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "lastre", "lastre", "lastre", "lastre"],
+    ["lastre", "lastre", "lastre", "lastre", "lastre", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "lastre", "lastre", "lastre", "lastre"],
+    ["lastre", "lastre", "lastre", "lastre", "lastre", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"]
+  ],
+  "bell": {
+    "x": 6,
+    "y": 13
+  },
+  "spawn": {
+    "x": 3,
+    "y": 12
+  },
+  "exit": {
+    "x": 13,
+    "y": 1,
+    "requires": 4
+  },
+  "fish": [
+    {
+      "x": 5,
+      "y": 12
+    },
+    {
+      "x": 0,
+      "y": 3
+    },
+    {
+      "x": 8,
+      "y": 5,
+      "z": 5
+    },
+    {
+      "x": 15,
+      "y": 6
+    },
+    {
+      "x": 15,
+      "y": 0
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 0,
+      "y": 6
+    },
+    {
+      "x": 15,
+      "y": 3
+    }
+  ],
+  "winds": [
+    {
+      "x": 1,
+      "y": 9,
+      "w": 2,
+      "d": 2,
+      "dx": 0,
+      "dy": 0,
+      "strength": 1,
+      "on": 2,
+      "off": 1.5,
+      "up": 5,
+      "smoke": true
+    },
+    {
+      "x": 12,
+      "y": 3,
+      "w": 2,
+      "d": 2,
+      "dx": 0,
+      "dy": 0,
+      "strength": 1,
+      "on": 2,
+      "off": 1.5,
+      "up": 8,
+      "smoke": true
+    }
+  ],
+  "ropes": [
+    {
+      "from": [4, 5],
+      "to": [12, 5],
+      "z": 5
+    }
+  ],
+  "hints": ["Fumo, corda, ancora fumo: fino in cima al campanile"]
+}

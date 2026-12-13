@@ -36,6 +36,8 @@ const ISLAND: Material[] = [
   'prato', 'roccia', 'ciottoli', 'muschio', 'assi', 'lastre', 'sabbia', 'ghiaccio', 'roccia',
   // World 2
   'foglie', 'foglie', 'sentiero', 'muschio', 'fango', 'assi', 'muschio', 'foglie', 'foglie',
+  // World 3
+  'tegole', 'tegole', 'lastre', 'tegole', 'tegole', 'lastre', 'tegole', 'tegole', 'lastre',
 ];
 /** Node of a level on its world's page. */
 const nodeOf = (i: number) => NODES[i % WORLD_SIZE]!;

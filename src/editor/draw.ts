@@ -16,6 +16,7 @@ export const MAT_COLOR: Record<Material, string> = {
   ghiaccio: '#bfe4f2',
   fango: '#5a3e26',
   foglie: '#c8702a',
+  tegole: '#b8503a',
 };
 export const ICONS: Record<string, string> = {
   spawn: '🐱',
@@ -29,6 +30,7 @@ export const ICONS: Record<string, string> = {
   granchio: '🦀',
   riccio: '🦔',
   rana: '🐸',
+  gatto: '🐈‍⬛',
   lever: '🕹️',
 };
 
@@ -193,7 +195,7 @@ export function drawEditor(canvas: HTMLCanvasElement, g0: CanvasRenderingContext
     drawPath(p.path, '#d8a060', 0.5);
     tag(`z${p.z}`, p.path[0]![0], p.path[0]![1]);
   }
-  const ENEMY_COLOR: Record<EnemyType, string> = { granchio: '#ff7050', riccio: '#c8a070', rana: '#80d050' };
+  const ENEMY_COLOR: Record<EnemyType, string> = { granchio: '#ff7050', riccio: '#c8a070', rana: '#80d050', gatto: '#9a90b0' };
   for (const e of l.enemies) {
     drawPath(e.path, ENEMY_COLOR[e.type]);
     icon(ICONS[e.type]!, e.path[0]![0], e.path[0]![1]);
@@ -237,6 +239,16 @@ export function drawEditor(canvas: HTMLCanvasElement, g0: CanvasRenderingContext
     tag(`${p.time}s`, p.x, p.y);
   });
   for (const w of l.winds) if (w.up !== undefined) tag(`↑${w.up}`, w.x, w.y);
+  for (const r of l.ropes ?? []) {
+    g.strokeStyle = '#e8d0a0';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo((r.from[0] + 0.5) * C, (r.from[1] + 0.5) * C);
+    g.lineTo((r.to[0] + 0.5) * C, (r.to[1] + 0.5) * C);
+    g.stroke();
+    g.lineWidth = 1;
+    tag(`z${r.z}`, r.from[0], r.from[1]);
+  }
   if (l.tide) {
     g.fillStyle = '#9fd8ff';
     g.font = `bold ${Math.round(C * 0.4)}px system-ui`;

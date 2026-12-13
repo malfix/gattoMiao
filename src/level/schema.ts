@@ -1,5 +1,5 @@
 /** Surface materials (the top block of a column). Visual, except ghiaccio (slippery) and fango (slow): see SURFACES in config. */
-export const MATERIALS = ['prato', 'fiorito', 'erbaalta', 'sentiero', 'ciottoli', 'ghiaia', 'sabbia', 'roccia', 'muschio', 'lastre', 'assi', 'ghiaccio', 'fango', 'foglie'] as const;
+export const MATERIALS = ['prato', 'fiorito', 'erbaalta', 'sentiero', 'ciottoli', 'ghiaia', 'sabbia', 'roccia', 'muschio', 'lastre', 'assi', 'ghiaccio', 'fango', 'foglie', 'tegole'] as const;
 export type Material = (typeof MATERIALS)[number];
 
 export interface CellPoint {
@@ -26,7 +26,7 @@ export interface HazardDef extends CellPoint {
 }
 
 /** Enemy look; all patrol their path the same way and die to one scratch. */
-export const ENEMY_TYPES = ['granchio', 'riccio', 'rana'] as const;
+export const ENEMY_TYPES = ['granchio', 'riccio', 'rana', 'gatto'] as const;
 export type EnemyType = (typeof ENEMY_TYPES)[number];
 
 export interface EnemyDef {
@@ -72,6 +72,15 @@ export interface WindDef extends CellPoint {
   off: number;
   /** Updraft: lifts the cat up to this height (dx, dy may then be 0). */
   up?: number;
+  /** Drawn as chimney smoke instead of leaves. */
+  smoke?: boolean;
+}
+
+/** A tightrope from one cell to another along a row or column, walkable at height z. */
+export interface RopeDef {
+  from: [number, number];
+  to: [number, number];
+  z: number;
 }
 
 /** A bouncy mushroom that travels along a path of cells (flat ground, like enemies). */
@@ -95,7 +104,7 @@ export interface TideDef {
 }
 
 /** Light of the level: a colour wash over the whole scene (none = plain daylight). */
-export const MOODS = ['alba', 'tramonto', 'nuvole', 'gelo', 'autunno'] as const;
+export const MOODS = ['alba', 'tramonto', 'nuvole', 'gelo', 'autunno', 'sera'] as const;
 export type Mood = (typeof MOODS)[number];
 
 /** Level file as authored (public/levels/*.json). Array fields are optional there. */
@@ -122,6 +131,7 @@ export interface LevelData {
   crumbles?: CrumbleDef[];
   switches?: SwitchDef[];
   movingCushions?: MovingCushionDef[];
+  ropes?: RopeDef[];
   plates?: PlateDef[];
   tide?: TideDef;
   winds?: WindDef[];

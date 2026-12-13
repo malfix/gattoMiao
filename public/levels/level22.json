@@ -1,0 +1,93 @@
+{
+  "name": "Il gatto del vicolo",
+  "mood": "sera",
+  "par": 20,
+  "heights": [
+    [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 3, 3, 3, 3],
+    [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 3, 3, 3, 3],
+    [2, 2, 2, 3, 3, 3, 2, 2, 2, 2, 2, 2, 0, 0, 3, 3, 3, 3],
+    [2, 2, 2, 3, 3, 3, 2, 2, 2, 2, 2, 2, 0, 0, 3, 3, 3, 3],
+    [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 3, 3, 3, 3],
+    [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 0, 0, 3, 3, 3, 3],
+    [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+    [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0],
+    [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0],
+    [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0],
+    [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0],
+    [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0]
+  ],
+  "tiles": [
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "lastre", "lastre", "lastre", "lastre"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "lastre", "lastre", "lastre", "lastre"],
+    ["tegole", "tegole", "tegole", "lastre", "lastre", "lastre", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "lastre", "lastre", "lastre", "lastre"],
+    ["tegole", "tegole", "tegole", "lastre", "lastre", "lastre", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "lastre", "lastre", "lastre", "lastre"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "lastre", "lastre", "lastre", "lastre"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "lastre", "lastre", "lastre", "assi", "assi", "lastre", "lastre", "lastre", "lastre"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "lastre", "lastre", "lastre", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi"]
+  ],
+  "bell": {
+    "x": 11,
+    "y": 11
+  },
+  "spawn": {
+    "x": 1,
+    "y": 10
+  },
+  "exit": {
+    "x": 16,
+    "y": 1,
+    "requires": 4
+  },
+  "fish": [
+    {
+      "x": 4,
+      "y": 2
+    },
+    {
+      "x": 10,
+      "y": 5
+    },
+    {
+      "x": 1,
+      "y": 11
+    },
+    {
+      "x": 8,
+      "y": 10
+    },
+    {
+      "x": 16,
+      "y": 4
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 11,
+      "y": 0
+    }
+  ],
+  "enemies": [
+    {
+      "type": "gatto",
+      "path": [
+        [1, 8],
+        [10, 8]
+      ],
+      "speed": 1.4
+    },
+    {
+      "type": "gatto",
+      "path": [
+        [6, 1],
+        [10, 1]
+      ],
+      "speed": 1.3
+    }
+  ],
+  "hints": ["I gatti del vicolo scattano verso di te e poi si stancano: colpiscili allora"]
+}

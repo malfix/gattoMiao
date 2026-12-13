@@ -1,0 +1,93 @@
+{
+  "name": "Tegole e corde",
+  "mood": "tramonto",
+  "par": 25,
+  "heights": [
+    [2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2],
+    [2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2],
+    [2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2],
+    [2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2],
+    [2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2],
+    [2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2],
+    [2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2],
+    [2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2],
+    [2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2]
+  ],
+  "tiles": [
+    ["tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole"]
+  ],
+  "bell": {
+    "x": 0,
+    "y": 0
+  },
+  "spawn": {
+    "x": 1,
+    "y": 4
+  },
+  "exit": {
+    "x": 18,
+    "y": 4,
+    "requires": 4
+  },
+  "fish": [
+    {
+      "x": 1,
+      "y": 8
+    },
+    {
+      "x": 9,
+      "y": 2,
+      "z": 2
+    },
+    {
+      "x": 10,
+      "y": 6,
+      "z": 2
+    },
+    {
+      "x": 18,
+      "y": 1
+    },
+    {
+      "x": 17,
+      "y": 8
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 16,
+      "y": 0
+    }
+  ],
+  "ropes": [
+    {
+      "from": [3, 2],
+      "to": [16, 2],
+      "z": 2
+    },
+    {
+      "from": [3, 6],
+      "to": [16, 6],
+      "z": 2
+    }
+  ],
+  "enemies": [
+    {
+      "type": "gatto",
+      "path": [
+        [16, 7],
+        [19, 7]
+      ],
+      "speed": 1.3
+    }
+  ],
+  "hints": ["Due corde lunghe: la seconda ha un pesce a metà"]
+}

@@ -11,7 +11,8 @@ export const PLAYTEST_KEY = 'gattoMiao.customLevel';
 /** Level key the game uses for a play-tested level. */
 export const CUSTOM_LEVEL = 'custom';
 
-export type Level = Required<Omit<LevelData, 'tiles' | 'par' | 'bell' | 'mood' | 'boss' | 'movingCushions' | 'plates' | 'tide'>> & {
+export type Level = Required<Omit<LevelData, 'tiles' | 'par' | 'bell' | 'mood' | 'boss' | 'movingCushions' | 'plates' | 'tide' | 'ropes'>> & {
+  ropes?: LevelData['ropes'];
   movingCushions?: LevelData['movingCushions'];
   plates?: LevelData['plates'];
   tide?: LevelData['tide'];
@@ -75,6 +76,7 @@ export function normalize(raw: LevelData): Level {
     ...(raw.movingCushions ? { movingCushions: structuredClone(raw.movingCushions) } : {}),
     ...(raw.plates ? { plates: structuredClone(raw.plates) } : {}),
     ...(raw.tide ? { tide: { ...raw.tide } } : {}),
+    ...(raw.ropes ? { ropes: structuredClone(raw.ropes) } : {}),
   };
 }
 
@@ -94,6 +96,7 @@ export function toJSON(l: Level): LevelData {
   if (l.movingCushions?.length) out.movingCushions = l.movingCushions;
   if (l.plates?.length) out.plates = l.plates;
   if (l.tide) out.tide = l.tide;
+  if (l.ropes?.length) out.ropes = l.ropes;
   if (l.hints.length) out.hints = l.hints;
   return out as unknown as LevelData;
 }
@@ -231,14 +234,21 @@ export function toggleLeverCell(l: Level, i: number, x: number, y: number, kind:
 }
 
 /** A wind area dragged from (x0, y0) to (x1, y1); with `up` it is an updraft lifting to that height. */
-export function addWind(l: Level, x0: number, y0: number, x1: number, y1: number, dir: [number, number], strength: number, on: number, off: number, up?: number): void {
+export function addWind(l: Level, x0: number, y0: number, x1: number, y1: number, dir: [number, number], strength: number, on: number, off: number, up?: number, smoke = false): void {
   const x = Math.max(0, Math.min(x0, x1));
   const y = Math.max(0, Math.min(y0, y1));
   const w = Math.min(width(l), Math.max(x0, x1) + 1) - x;
   const d = Math.min(depth(l), Math.max(y0, y1) + 1) - y;
   if (w <= 0 || d <= 0) return;
-  if (up !== undefined) l.winds.push({ x, y, w, d, dx: 0, dy: 0, strength: 1, on, off, up } as WindDef);
+  if (up !== undefined) l.winds.push({ x, y, w, d, dx: 0, dy: 0, strength: 1, on, off, up, ...(smoke ? { smoke: true } : {}) } as WindDef);
   else l.winds.push({ x, y, w, d, dx: dir[0], dy: dir[1], strength, on, off } as WindDef);
+}
+
+/** A tightrope between two cells of a row or column (ignored otherwise), at height z. */
+export function addRope(l: Level, from: [number, number], to: [number, number], z: number): boolean {
+  if ((from[0] !== to[0] && from[1] !== to[1]) || (from[0] === to[0] && from[1] === to[1])) return false;
+  (l.ropes ??= []).push({ from, to, z: Math.max(1, Math.round(z)) });
+  return true;
 }
 
 export function addMovingCushion(l: Level, path: [number, number][], speed: number): void {
@@ -279,6 +289,7 @@ export function eraseAt(l: Level, x: number, y: number): void {
   l.switches = l.switches.filter(not).map((s) => ({ ...s, bridge: s.bridge.filter((c) => !cellAt(c, x, y)), gate: s.gate.filter((c) => !cellAt(c, x, y)) }));
   if (l.plates) l.plates = l.plates.filter(not).map((s) => ({ ...s, bridge: s.bridge.filter((c) => !cellAt(c, x, y)), gate: s.gate.filter((c) => !cellAt(c, x, y)) }));
   if (l.movingCushions) l.movingCushions = l.movingCushions.filter((m) => !pathCrosses(m.path, x, y));
+  if (l.ropes) l.ropes = l.ropes.filter((r) => !pathCrosses([r.from, r.to], x, y));
   l.winds = l.winds.filter((w) => !(x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.d));
 }
 

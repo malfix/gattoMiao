@@ -17,6 +17,7 @@ export type Tool =
   | 'mcushion'
   | 'wind'
   | 'updraft'
+  | 'rope'
   | 'erase';
 
 export const TOOLS: { id: Tool; icon: string; key?: string }[] = [
@@ -41,6 +42,7 @@ export const TOOLS: { id: Tool; icon: string; key?: string }[] = [
   { id: 'mcushion', icon: '🍄↔' },
   { id: 'wind', icon: '🍃', key: 'w' },
   { id: 'updraft', icon: '⬆️' },
+  { id: 'rope', icon: '🪢' },
   { id: 'erase', icon: '🧽', key: 'e' },
 ];
 export const DIRS: { label: string; d: [number, number] }[] = [

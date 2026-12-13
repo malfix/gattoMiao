@@ -10,6 +10,7 @@ import { Hazard } from '../../entities/Hazard';
 import { Lever } from '../../entities/Lever';
 import { MovingCushion } from '../../entities/MovingCushion';
 import { Tide } from '../../entities/Tide';
+import { Rope } from '../../entities/Rope';
 import { MovingPlatform } from '../../entities/MovingPlatform';
 import { Roomba } from '../../entities/Roomba';
 import { Seagull } from '../../entities/Seagull';
@@ -48,6 +49,7 @@ export function buildEntities(s: GameScene, level: Level): void {
     s.cushions.push(new MovingCushion(s, d, heightAt(level, x, y)));
   }
   if (level.tide) s.tide = new Tide(s, level, level.tide);
+  for (const r of level.ropes) new Rope(s, world, r);
     if (level.bell && !s.variant) {
       const c = s.cellTop(level.bell);
       s.bell = new Bell(s, c.x, c.y, level.bell.z ?? c.z);

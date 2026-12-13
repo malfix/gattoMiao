@@ -1,0 +1,75 @@
+{
+  "name": "I tetti rossi",
+  "mood": "tramonto",
+  "par": 30,
+  "heights": [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 0, 0],
+    [0, 0, 0, 0, 0, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 3, 3, 3, 3, 0, 0, 0, 2, 2, 2, 2, 2, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 0],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 0],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  "tiles": [
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "tegole", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "tegole", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "tegole", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"],
+    ["assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi"]
+  ],
+  "bell": {
+    "x": 16,
+    "y": 8
+  },
+  "spawn": {
+    "x": 1,
+    "y": 10
+  },
+  "exit": {
+    "x": 13,
+    "y": 1,
+    "requires": 4
+  },
+  "fish": [
+    {
+      "x": 7,
+      "y": 11
+    },
+    {
+      "x": 6,
+      "y": 5
+    },
+    {
+      "x": 15,
+      "y": 7
+    },
+    {
+      "x": 11,
+      "y": 0
+    },
+    {
+      "x": 0,
+      "y": 8
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 8,
+      "y": 4
+    }
+  ],
+  "hints": ["Le tegole scivolano: frena prima del bordo!"]
+}

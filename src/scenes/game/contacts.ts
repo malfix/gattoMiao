@@ -93,7 +93,7 @@ export function touchContacts(s: GameScene, bossHurt: boolean): void {
       }
     }
 
-    if (bossHurt || s.roombas.some((r) => !r.dead && intersects(catBox, r.hitbox))) s.hurt();
+    if (bossHurt || s.roombas.some((r) => r.harmful && intersects(catBox, r.hitbox))) s.hurt();
     else if (s.hazards.some((h) => intersects(catBox, h.hitbox))) s.hurt();
 
     if (cat.body.z < KILL_Z) s.hurt(true);

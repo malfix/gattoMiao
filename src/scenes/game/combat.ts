@@ -63,7 +63,14 @@ export function scratchHits(s: GameScene, ev: CatEvents): void {
             }
             continue;
           }
-          r.kill();
+          if (r.lastSwing === cat.scratchId) continue;
+          r.lastSwing = cat.scratchId;
+          if (!r.hit()) {
+            // A rival cat only gets stunned by the first scratch.
+            audio.play('hurt');
+            s.freeze = HITSTOP_KILL;
+            continue;
+          }
           audio.play('zap');
           statsStore.add('enemies');
           s.freeze = HITSTOP_KILL;

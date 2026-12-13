@@ -19,6 +19,7 @@ import {
   type MovingCushionDef,
   type PlateDef,
   type TideDef,
+  type RopeDef,
 } from './schema';
 
 export class LevelError extends Error {
@@ -55,6 +56,7 @@ export interface Level {
   switches: SwitchDef[];
   winds: WindDef[];
   movingCushions: MovingCushionDef[];
+  ropes: RopeDef[];
   plates: PlateDef[];
   tide: TideDef | null;
   hints: string[];
@@ -325,6 +327,7 @@ export function parseLevel(raw: unknown): Level {
     return [
       {
         ...(isNum(up) && up > 0 ? { up } : {}),
+        ...(v.smoke === true ? { smoke: true } : {}),
         ...p,
         w: isInt(v.w) ? v.w : 1,
         d: isInt(v.d) ? v.d : 1,
@@ -341,6 +344,16 @@ export function parseLevel(raw: unknown): Level {
     const where = `movingCushions[${i}]`;
     if (!isObj(v)) return void fail(`${where}: must be an object`), [];
     return [{ path: path(v.path, where), speed: speed(v, where) }];
+  });
+
+  const ropes: RopeDef[] = list('ropes').flatMap((v, i) => {
+    const where = `ropes[${i}]`;
+    if (!isObj(v)) return void fail(`${where}: must be an object`), [];
+    const [from, to] = [cells([v.from], `${where}.from`)[0], cells([v.to], `${where}.to`)[0]];
+    if (!from || !to) return [];
+    if (from[0] !== to[0] && from[1] !== to[1]) fail(`${where}: must run along a row or a column`);
+    if (!isNum(v.z) || v.z <= 0) fail(`${where}.z: must be a height > 0`);
+    return [{ from, to, z: isNum(v.z) ? v.z : 1 }];
   });
 
   const plates: PlateDef[] = list('plates').flatMap((v, i) => {
@@ -386,7 +399,7 @@ export function parseLevel(raw: unknown): Level {
   if (exit.requires > total) fail(`exit.requires: needs ${exit.requires} fish but the level only has ${total}`);
 
   if (problems.length) throw new LevelError(name, problems);
-  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, bell, boss, crumbles, switches, winds, movingCushions, plates, tide, hints, par, mood };
+  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, bell, boss, crumbles, switches, winds, movingCushions, ropes, plates, tide, hints, par, mood };
 }
 
 export type { LevelData };

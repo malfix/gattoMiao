@@ -9,7 +9,8 @@ import { OUTLINE, TAU, type Pen } from './canvasKit';
 export const ENEMY_W = 48;
 export const ENEMY_H = 34;
 export const ENEMY_FEET_Y = 32;
-export const ENEMY_FRAMES: Record<EnemyType, number> = { granchio: 4, riccio: 4, rana: 3 };
+/** Walk frames per enemy; the rival cat (gatto) is drawn with the cat art instead (0 here). */
+export const ENEMY_FRAMES: Record<EnemyType, number> = { granchio: 4, riccio: 4, rana: 3, gatto: 0 };
 
 function drawCrab(p: Pen, f: number, outline: boolean): void {
   const C = { shell: 0xd8552e, dark: 0x9a3418, light: 0xf59a68, leg: 0xc4482a }, cx = 24, cy = 23;

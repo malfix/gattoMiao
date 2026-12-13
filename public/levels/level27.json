@@ -1,0 +1,117 @@
+{
+  "name": "Il tetto più alto",
+  "mood": "sera",
+  "par": 65,
+  "heights": [
+    [0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0],
+    [0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0],
+    [0, 0, 5, 5, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 0, 0],
+    [0, 0, 5, 5, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 0, 0],
+    [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0],
+    [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0],
+    [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0],
+    [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0],
+    [0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0],
+    [0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0]
+  ],
+  "tiles": [
+    ["lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre"],
+    ["lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "lastre", "lastre", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "lastre", "lastre", "tegole", "tegole"],
+    ["tegole", "tegole", "lastre", "lastre", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "lastre", "lastre", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"]
+  ],
+  "bell": {
+    "x": 12,
+    "y": 4
+  },
+  "spawn": {
+    "x": 7,
+    "y": 14
+  },
+  "exit": {
+    "x": 7,
+    "y": 0,
+    "requires": 4
+  },
+  "boss": {
+    "x": 7,
+    "y": 7,
+    "radius": 3.5,
+    "kind": "corvo"
+  },
+  "fish": [
+    {
+      "x": 2,
+      "y": 4
+    },
+    {
+      "x": 13,
+      "y": 5
+    },
+    {
+      "x": 7,
+      "y": 9
+    },
+    {
+      "x": 5,
+      "y": 8
+    },
+    {
+      "x": 10,
+      "y": 8
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 7,
+      "y": 11
+    }
+  ],
+  "winds": [
+    {
+      "x": 4,
+      "y": 4,
+      "w": 1,
+      "d": 2,
+      "dx": 0,
+      "dy": 0,
+      "strength": 1,
+      "on": 2,
+      "off": 1.5,
+      "up": 5,
+      "smoke": true
+    },
+    {
+      "x": 11,
+      "y": 4,
+      "w": 1,
+      "d": 2,
+      "dx": 0,
+      "dy": 0,
+      "strength": 1,
+      "on": 2,
+      "off": 1.5,
+      "up": 5,
+      "smoke": true
+    }
+  ],
+  "hints": ["Il corvo è tornato, e qui le tegole scivolano"]
+}

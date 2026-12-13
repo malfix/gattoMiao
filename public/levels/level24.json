@@ -1,0 +1,114 @@
+{
+  "name": "La piazza del mercato",
+  "par": 40,
+  "heights": [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 2, 2, 2, 2, 2, 2, 5],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 2, 2, 2, 2, 2, 2, 5],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 2, 2, 2, 2, 2, 2, 5],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 5, 5, 2, 5, 5, 5, 5],
+    [2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2],
+    [2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2],
+    [2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2],
+    [2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2],
+    [2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2],
+    [2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2],
+    [2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2],
+    [2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2]
+  ],
+  "tiles": [
+    ["lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "roccia", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "roccia"],
+    ["lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "roccia", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "roccia"],
+    ["lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "roccia", "lastre", "lastre", "lastre", "lastre", "lastre", "lastre", "roccia"],
+    ["assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "roccia", "roccia", "roccia", "tegole", "roccia", "roccia", "roccia", "roccia"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"],
+    ["tegole", "tegole", "tegole", "tegole", "tegole", "assi", "assi", "assi", "assi", "assi", "assi", "assi", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole", "tegole"]
+  ],
+  "bell": {
+    "x": 14,
+    "y": 2
+  },
+  "spawn": {
+    "x": 1,
+    "y": 6
+  },
+  "exit": {
+    "x": 16,
+    "y": 1,
+    "requires": 5
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 10
+    },
+    {
+      "x": 18,
+      "y": 5
+    },
+    {
+      "x": 13,
+      "y": 11
+    },
+    {
+      "x": 13,
+      "y": 0
+    },
+    {
+      "x": 18,
+      "y": 2
+    }
+  ],
+  "plates": [
+    {
+      "x": 3,
+      "y": 7,
+      "time": 6,
+      "bridge": [
+        [5, 7],
+        [6, 7],
+        [7, 7],
+        [8, 7],
+        [9, 7],
+        [10, 7],
+        [11, 7]
+      ],
+      "gate": []
+    },
+    {
+      "x": 17,
+      "y": 9,
+      "time": 6,
+      "bridge": [],
+      "gate": [
+        [15, 3]
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 19,
+      "y": 4
+    }
+  ],
+  "enemies": [
+    {
+      "type": "gatto",
+      "path": [
+        [12, 8],
+        [19, 8]
+      ],
+      "speed": 1.4
+    }
+  ],
+  "hints": ["Pedane, ponti e un gatto di guardia"]
+}

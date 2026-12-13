@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { box, type Box3 } from '../core/aabb';
 import { entityDepth } from '../core/depth';
-import { isVulnerable, makeBrain, stepBrain, type EnemyBrain, type EnemySense } from '../core/enemyAI';
+import { hitBrain, isHarmless, isVulnerable, makeBrain, stepBrain, type EnemyBrain, type EnemySense } from '../core/enemyAI';
+import { viewFor, type PoseName } from '../core/catPose';
+import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } from '../render/catArt';
 import { worldToScreen } from '../core/iso';
 import type { CollisionWorld } from '../core/world';
 import type { EnemyDef, EnemyType } from '../level/schema';
@@ -10,6 +12,8 @@ import { ENEMY_ORIGIN_Y, ENEMY_RES, enemyKey, tex } from '../render/outdoorTextu
 import { TILE_Z } from '../config';
 
 const R = 0.32;
+/** Texture family of the rival cats (render/catArt.ts). */
+const RIVAL_SKIN = 'nero';
 const H = 0.3;
 const SCALE = 1 / ENEMY_RES;
 /** Ground distance per walk frame, tiles. */
@@ -28,8 +32,13 @@ export class Roomba {
   y = 0;
   z = 0;
   dead = false;
+  /** Scratch swing (Cat.scratchId) that last hit it: one hit per swing. */
+  lastSwing = -1;
   private walked = 0;
   private time = 0;
+  /** Rival cat: last direction of travel (for its view). */
+  private fx = 1;
+  private fy = 0;
   private bang?: Phaser.GameObjects.Text;
 
   constructor(
@@ -40,13 +49,32 @@ export class Roomba {
     const [px, py] = def.path[0]!;
     this.brain = makeBrain(def.type, def.path, def.speed, world.heightAt(px, py));
     this.type = def.type;
-    this.sprite = scene.add.image(0, 0, ...tex(scene, enemyKey(this.type, 0))).setOrigin(0.5, ENEMY_ORIGIN_Y).setScale(SCALE);
+    if (this.type === 'gatto') {
+      // The rival cat is drawn like the player's cat: a black one, a little greyed.
+      ensureCatTextures(scene, RIVAL_SKIN);
+      this.sprite = scene.add.image(0, 0, catTextureKey(RIVAL_SKIN, 'idle')).setOrigin(0.5, CAT_ORIGIN_Y).setScale(CAT_DISPLAY_SCALE).setTint(0xc8c0e0);
+    } else this.sprite = scene.add.image(0, 0, ...tex(scene, enemyKey(this.type, 0))).setOrigin(0.5, ENEMY_ORIGIN_Y).setScale(SCALE);
     this.place();
   }
 
   get hitbox(): Box3 {
     const z = this.z + this.brain.lift;
     return box(this.x - R, this.y - R, z, this.x + R, this.y + R, z + H);
+  }
+
+  /** False while it cannot hurt (a stunned rival cat). */
+  get harmful(): boolean {
+    return !this.dead && !isHarmless(this.brain);
+  }
+
+  /** A scratch landed: true if that finished it (then it plays the knock-out), false if it only stunned it. */
+  hit(): boolean {
+    if (!hitBrain(this.brain)) {
+      this.scene.tweens.add({ targets: this.sprite, angle: { from: -15, to: 15 }, duration: 80, yoyo: true, repeat: 3, onComplete: () => this.sprite.setAngle(0) });
+      return false;
+    }
+    this.kill();
+    return true;
   }
 
   /** False while a hedgehog is curled up: scratches bounce off. */
@@ -65,6 +93,10 @@ export class Roomba {
     this.place();
     const moved = Math.hypot(this.x - prevX, this.y - prevY);
     this.walked += moved;
+    if (moved > 1e-4) {
+      this.fx = (this.x - prevX) / moved;
+      this.fy = (this.y - prevY) / moved;
+    }
     // Only the hedgehog is drawn in profile; crab and frog face the camera.
     const sdx = this.x - prevX - (this.y - prevY);
     if (this.type === 'riccio' && Math.abs(sdx) > 1e-6) this.sprite.setFlipX(sdx < 0);
@@ -86,6 +118,7 @@ export class Roomba {
 
   private animate(moving: boolean): void {
     const b = this.brain;
+    if (this.type === 'gatto') return this.animateCat(moving);
     let frame = 0;
     let jitter = 0;
     let hop = 0;
@@ -101,6 +134,16 @@ export class Roomba {
     this.sprite.setTexture(...tex(this.scene, enemyKey(this.type, frame)));
     const s = worldToScreen(this.x, this.y, this.z);
     this.sprite.setPosition(s.x + jitter, s.y - b.lift * TILE_Z - Math.max(0, hop));
+  }
+
+  private animateCat(moving: boolean): void {
+    const b = this.brain;
+    const pose: PoseName = b.mode === 'stun' ? 'fall' : b.mode === 'spotted' ? 'scratch' : b.mode === 'tired' ? 'sit' : moving ? 'run' : 'idle';
+    const frame = pose === 'run' ? Math.floor(this.walked / 0.22) % 4 : pose === 'sit' ? 0 : Math.floor(this.time / 0.55) % 2;
+    const { view, flip } = viewFor(this.fx, this.fy);
+    this.sprite.setTexture(catTextureKey(RIVAL_SKIN, pose, pose === 'idle' || pose === 'run' ? frame : 0, view)).setFlipX(flip);
+    const s = worldToScreen(this.x, this.y, this.z);
+    this.sprite.setPosition(s.x, s.y + 2);
   }
 
   private place(): void {

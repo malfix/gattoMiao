@@ -11,6 +11,8 @@ import {
   addEnemy,
   addLever,
   addMovingCushion,
+  addRope,
+  pathCrosses,
   setTide,
   addPlatform,
   addWind,
@@ -64,6 +66,8 @@ export class EditorApp {
   private path: [number, number][] = [];
   private lever = -1;
   private plateTime = 5;
+  private ropeZ = 2;
+  private smoke = false;
   private upHeight = 4;
   private dragStart: [number, number] | null = null;
   private hover: [number, number] | null = null;
@@ -279,7 +283,15 @@ export class EditorApp {
       case 'mcushion':
         box.append(...this.numberInput(t.speed, this.speed, 0.1, (v) => (this.speed = Math.max(0.1, v))), help(t.pathHelp));
         return;
-      case 'updraft':
+      case 'rope':
+        box.append(...this.numberInput('z', this.ropeZ, 1, (v) => (this.ropeZ = Math.max(1, Math.round(v)))), help(t.ropeHelp));
+        return;
+      case 'updraft': {
+        const sm = el('input', { type: 'checkbox', checked: this.smoke });
+        sm.style.width = 'auto';
+        sm.onchange = () => (this.smoke = sm.checked);
+        box.append(el('label', {}, sm, ' ', t.smoke));
+      }
         box.append(
           ...this.numberInput(t.upHeight, this.upHeight, 1, (v) => (this.upHeight = Math.max(1, Math.round(v)))),
           el('div', { className: 'row' }, ...this.numberInput(t.on, this.wind.on, 0.1, (v) => (this.wind.on = Math.max(0.1, v))), ...this.numberInput(t.off, this.wind.off, 0.1, (v) => (this.wind.off = Math.max(0, v)))),
@@ -489,7 +501,7 @@ export class EditorApp {
         const [x0, y0] = this.dragStart;
         const [x1, y1] = this.hover;
         const up = this.tool === 'updraft' ? this.upHeight : undefined;
-        this.edit(() => addWind(this.level, x0, y0, x1, y1, this.windDir, this.wind.strength, this.wind.on, this.tool === 'updraft' ? this.wind.off : this.wind.off, up));
+        this.edit(() => addWind(this.level, x0, y0, x1, y1, this.windDir, this.wind.strength, this.wind.on, this.wind.off, up, this.smoke));
       }
       this.dragStart = null;
     });
@@ -546,6 +558,17 @@ export class EditorApp {
         }
         if (this.lever >= 0) this.edit(() => toggleLeverCell(l, this.lever, x, y, kind));
         return;
+      }
+      case 'rope': {
+        if (alt) return this.edit(() => l.ropes && (l.ropes = l.ropes.filter((r) => !pathCrosses([r.from, r.to], x, y))));
+        // First click: one end; second click: the other end (same row or column).
+        if (!this.path.length) {
+          this.path = [[x, y]];
+          return this.draw();
+        }
+        const from = this.path[0]!;
+        this.path = [];
+        return this.edit(() => addRope(l, from, [x, y], this.ropeZ));
       }
       case 'mcushion':
         if (alt) return this.finishPath();

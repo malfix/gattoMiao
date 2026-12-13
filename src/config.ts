@@ -60,6 +60,8 @@ export const NORMAL_SURFACE: Surface = { accel: 1, friction: 1, speed: 1 };
 export const SURFACES: Partial<Record<string, Surface>> = {
   ghiaccio: { accel: 0.18, friction: 0.05, speed: 1.15 },
   fango: { accel: 1, friction: 1.5, speed: 0.5 },
+  // Roof tiles: slippery, though less than ice.
+  tegole: { accel: 0.35, friction: 0.12, speed: 1.05 },
 };
 
 // --- Rules
@@ -67,6 +69,7 @@ export const START_LIVES = 7;
 /** Seconds of invulnerability after a respawn. */
 export const INVULN_TIME = 1.5;
 /** Level keys in play order (public/levels/<key>.json). */
-export const LEVELS = ['level1', 'level2', 'level3', 'level4', 'level5', 'level6', 'level7', 'level8', 'level9', 'level10', 'level11', 'level12', 'level13', 'level14', 'level15', 'level16', 'level17', 'level18'] as const;
+export const LEVELS = ['level1', 'level2', 'level3', 'level4', 'level5', 'level6', 'level7', 'level8', 'level9', 'level10', 'level11', 'level12', 'level13', 'level14', 'level15', 'level16', 'level17', 'level18',
+  'level19', 'level20', 'level21', 'level22', 'level23', 'level24', 'level25', 'level26', 'level27'] as const;
 /** Levels per world (the map shows one world at a time). */
 export const WORLD_SIZE = 9;

@@ -10,7 +10,7 @@ import { makePatrol, patrolPosition, stepPatrol, type Patrol } from './patrol';
  * - rana (frog): really hops: it moves in leaps, resting between them, and mid-leap it is high
  *   enough for the cat to run underneath.
  */
-export type EnemyMode = 'patrol' | 'spotted' | 'chase' | 'return' | 'warn' | 'curl' | 'hop' | 'rest';
+export type EnemyMode = 'patrol' | 'spotted' | 'chase' | 'return' | 'warn' | 'curl' | 'hop' | 'rest' | 'tired' | 'stun';
 
 export interface EnemyBrain {
   type: EnemyType;
@@ -28,6 +28,8 @@ export interface EnemyBrain {
   homeS: number;
   /** Crab: the ground height it may move on. */
   groundH: number;
+  /** Scratches it can still take (the rival cat takes two). */
+  hp: number;
 }
 
 /** What an enemy knows about the world each step. */
@@ -87,6 +89,7 @@ export function makeBrain(type: EnemyType, path: readonly (readonly [number, num
     homeY: p.y,
     homeS: 0,
     groundH,
+    hp: type === 'gatto' ? 2 : 1,
   };
 }
 
@@ -104,8 +107,71 @@ export function stepBrain(b: EnemyBrain, dt: number, s: EnemySense): void {
       return stepHog(b, dt);
     case 'rana':
       return stepFrog(b, dt);
+    case 'gatto':
+      return stepRival(b, dt, s);
   }
 }
+
+// ---------------------------------------------------------------- rival cat
+/** The rival cat: sees further than the crab and runs faster, but tires after a chase. */
+export const RIVAL = { range: 3.4, speedFactor: 2.1, maxSpeed: 4, spot: 0.3, chaseTime: 1.6, tiredTime: 1.1, stunTime: 1.3 };
+
+function stepRival(b: EnemyBrain, dt: number, s: EnemySense): void {
+  const dist = Math.hypot(s.catX - b.x, s.catY - b.y);
+  switch (b.mode) {
+    case 'chase':
+      b.timer -= dt;
+      if (b.timer <= 0 || dist > CHASE_GIVE_UP + 1 || !catOnGround(s)) {
+        b.mode = 'tired';
+        b.timer = RIVAL.tiredTime;
+        return;
+      }
+      crabMove(b, s, s.catX, s.catY, Math.min(RIVAL.maxSpeed, b.patrol.speed * RIVAL.speedFactor), dt);
+      return;
+    case 'tired':
+    case 'stun':
+      b.timer -= dt;
+      if (b.timer <= 0) b.mode = 'return';
+      return;
+    case 'spotted':
+      b.timer -= dt;
+      if (b.timer <= 0) {
+        b.mode = 'chase';
+        b.timer = RIVAL.chaseTime;
+      }
+      return;
+    case 'patrol':
+      if (b.timer < 0) b.timer = Math.min(0, b.timer + dt);
+      if (!cooling(b) && dist < RIVAL.range && catOnGround(s) && s.heightAt(Math.floor(s.catX), Math.floor(s.catY)) === b.groundH) {
+        b.homeX = b.x;
+        b.homeY = b.y;
+        b.homeS = b.patrol.s;
+        b.mode = 'spotted';
+        b.timer = RIVAL.spot;
+        return;
+      }
+      walk(b, dt);
+      return;
+    default:
+      // return: same as the crab
+      return stepCrab(b, dt, s);
+  }
+}
+
+/**
+ * A scratch landed. Returns true if it finished the enemy; a rival cat with hp left is stunned
+ * instead (still, harmless, for RIVAL.stunTime).
+ */
+export function hitBrain(b: EnemyBrain): boolean {
+  b.hp--;
+  if (b.hp <= 0) return true;
+  b.mode = 'stun';
+  b.timer = RIVAL.stunTime;
+  return false;
+}
+
+/** Stunned rival cats do not hurt. */
+export const isHarmless = (b: EnemyBrain): boolean => b.mode === 'stun';
 
 function walk(b: EnemyBrain, dt: number): void {
   const p = stepPatrol(b.patrol, dt);

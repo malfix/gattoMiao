@@ -1,4 +1,4 @@
-// Level authoring helper: `node tools/build-levels.mjs` rewrites public/levels/level{1..18}.json.
+// Level authoring helper: `node tools/build-levels.mjs` rewrites public/levels/level{1..27}.json.
 // The JSON files are what the game loads; edit maps here and regenerate, or edit the JSON directly
 // (but then do not regenerate, or your edits are overwritten). `npm test` checks every level is beatable.
 // Map rows: one char per cell, digit = column height, '.' = water (void).
@@ -830,6 +830,324 @@ const updraft = (x, y, w, d, up, on = 2.2, off = 1.4) => ({ x, y, w, d, dx: 0, d
     checkpoints: [{ x: 7, y: 11 }],
     winds: [updraft(4, 4, 1, 2, 4), updraft(11, 4, 1, 2, 4)],
     hints: ['Il corvo è più veloce del gabbiano', 'Le correnti portano ai rami alti'],
+  });
+}
+// ================================================================ World 3: La città dei canali
+// Rooftops over the canals: clay roof tiles (slippery), plastered walls, wooden docks. New: tiles,
+// chimney smoke (updrafts), tightropes, rival cats.
+const city = (heights, x, y, h) => (h >= 5 ? 'lastre' : h >= 2 ? 'tegole' : 'assi');
+const smoke = (x, y, w, d, up, on = 2, off = 1.5) => ({ x, y, w, d, dx: 0, dy: 0, strength: 1, on, off, up, smoke: true });
+
+// ---------------- Level 19: I tetti rossi (slippery roof tiles)
+{
+  const heights = parse([
+    '...........44444..',
+    '...........44444..',
+    '...........44444..',
+    '...........44444..',
+    '.....3333.........',
+    '.....3333.........',
+    '.....3333...22222.',
+    '............22222.',
+    '111.........22222.',
+    '111...............',
+    '111..2222.........',
+    '111..2222.........',
+  ]);
+  save(19, {
+    name: 'I tetti rossi',
+    mood: 'tramonto',
+    par: 30,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => city(heights, x, y, h)),
+    bell: { x: 16, y: 8 }, // secret
+    spawn: { x: 1, y: 10 },
+    exit: { x: 13, y: 1, requires: 4 },
+    fish: [{ x: 7, y: 11 }, { x: 6, y: 5 }, { x: 15, y: 7 }, { x: 11, y: 0 }, { x: 0, y: 8 }],
+    checkpoints: [{ x: 8, y: 4 }],
+    hints: ['Le tegole scivolano: frena prima del bordo!'],
+  });
+}
+
+// ---------------- Level 20: I comignoli (chimney smoke)
+{
+  const heights = parse([
+    '44444.7777......',
+    '44444.7777......',
+    '44444.7777......',
+    '................',
+    '222222..........',
+    '222222..........',
+    '222222..1111111.',
+    '222222..1111111.',
+    '........1111111.',
+    '........1111111.',
+  ]);
+  save(20, {
+    name: 'I comignoli',
+    mood: 'nuvole',
+    par: 30,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => city(heights, x, y, h)),
+    bell: { x: 14, y: 6 }, // secret
+    spawn: { x: 1, y: 6 },
+    exit: { x: 7, y: 0, requires: 4 },
+    fish: [{ x: 1, y: 7 }, { x: 14, y: 9 }, { x: 10, y: 6 }, { x: 0, y: 0 }, { x: 9, y: 2 }],
+    checkpoints: [{ x: 1, y: 1 }],
+    winds: [smoke(4, 4, 2, 2, 4), smoke(3, 0, 2, 2, 7)],
+    enemies: [{ type: 'gatto', path: [[8, 8], [14, 8]], speed: 1.4 }],
+    hints: ['Il fumo dei comignoli ti solleva: entraci quando sbuffa', 'Un gatto rivale! Graffialo due volte'],
+  });
+}
+
+// ---------------- Level 21: Funamboli (tightropes)
+{
+  const heights = parse([
+    '3333........3333',
+    '3333........3333',
+    '3333........3333',
+    '3333........3333',
+    '3333........3333',
+    '3333........3333',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................',
+    '............3333',
+    '............3333',
+    '............3333',
+    '............3333',
+  ]);
+  save(21, {
+    name: 'Funamboli',
+    mood: 'alba',
+    par: 25,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => city(heights, x, y, h)),
+    bell: { x: 0, y: 5 }, // secret
+    spawn: { x: 1, y: 1 },
+    exit: { x: 14, y: 15, requires: 4 },
+    fish: [{ x: 0, y: 3 }, { x: 15, y: 0 }, { x: 12, y: 16 }, { x: 7, y: 2, z: 3 }, { x: 13, y: 9, z: 3 }],
+    checkpoints: [{ x: 12, y: 1 }],
+    ropes: [
+      { from: [3, 2], to: [12, 2], z: 3 },
+      { from: [13, 5], to: [13, 13], z: 3 },
+    ],
+    hints: ['Cammina sulla corda: resta al centro!'],
+  });
+}
+
+// ---------------- Level 22: Il gatto del vicolo (rival cats)
+{
+  const heights = parse([
+    '222222222222..3333',
+    '222222222222..3333',
+    '222333222222..3333',
+    '222333222222..3333',
+    '222222222222..3333',
+    '222222222333..3333',
+    '222222222333......',
+    '222222222222......',
+    '222222222222......',
+    '222222222222......',
+    '222222222222......',
+    '222222222222......',
+  ]);
+  save(22, {
+    name: 'Il gatto del vicolo',
+    mood: 'sera',
+    par: 20,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => (h === 3 ? 'lastre' : city(heights, x, y, h))),
+    bell: { x: 11, y: 11 }, // secret
+    spawn: { x: 1, y: 10 },
+    exit: { x: 16, y: 1, requires: 4 },
+    fish: [{ x: 4, y: 2 }, { x: 10, y: 5 }, { x: 1, y: 11 }, { x: 8, y: 10 }, { x: 16, y: 4 }],
+    checkpoints: [{ x: 11, y: 0 }],
+    enemies: [
+      { type: 'gatto', path: [[1, 8], [10, 8]], speed: 1.4 },
+      { type: 'gatto', path: [[6, 1], [10, 1]], speed: 1.3 },
+    ],
+    hints: ['I gatti del vicolo scattano verso di te e poi si stancano: colpiscili allora'],
+  });
+}
+
+// ---------------- Level 23: Tegole e corde
+{
+  const heights = parse([
+    '2222............2222',
+    '2222............2222',
+    '2222............2222',
+    '2222............2222',
+    '2222............2222',
+    '2222............2222',
+    '2222............2222',
+    '2222............2222',
+    '2222............2222',
+  ]);
+  save(23, {
+    name: 'Tegole e corde',
+    mood: 'tramonto',
+    par: 25,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => city(heights, x, y, h)),
+    bell: { x: 0, y: 0 }, // secret
+    spawn: { x: 1, y: 4 },
+    exit: { x: 18, y: 4, requires: 4 },
+    fish: [{ x: 1, y: 8 }, { x: 9, y: 2, z: 2 }, { x: 10, y: 6, z: 2 }, { x: 18, y: 1 }, { x: 17, y: 8 }],
+    checkpoints: [{ x: 16, y: 0 }],
+    ropes: [
+      { from: [3, 2], to: [16, 2], z: 2 },
+      { from: [3, 6], to: [16, 6], z: 2 },
+    ],
+    enemies: [{ type: 'gatto', path: [[16, 7], [19, 7]], speed: 1.3 }],
+    hints: ['Due corde lunghe: la seconda ha un pesce a metà'],
+  });
+}
+
+// ---------------- Level 24: La piazza del mercato (plates and a rival)
+{
+  const heights = parse([
+    '............52222225',
+    '............52222225',
+    '............52222225',
+    '............55525555',
+    '22222.......22222222',
+    '22222.......22222222',
+    '22222.......22222222',
+    '22222.......22222222',
+    '22222.......22222222',
+    '22222.......22222222',
+    '22222.......22222222',
+    '22222.......22222222',
+  ]);
+  save(24, {
+    name: 'La piazza del mercato',
+    par: 40,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => (h >= 5 ? 'roccia' : y <= 2 ? 'lastre' : city(heights, x, y, h))),
+    bell: { x: 14, y: 2 }, // secret
+    spawn: { x: 1, y: 6 },
+    exit: { x: 16, y: 1, requires: 5 },
+    fish: [{ x: 0, y: 4 }, { x: 2, y: 10 }, { x: 18, y: 5 }, { x: 13, y: 11 }, { x: 13, y: 0 }, { x: 18, y: 2 }],
+    plates: [
+      { x: 3, y: 7, time: 6, bridge: cellsLine(5, 7, 11, 7), gate: [] },
+      { x: 17, y: 9, time: 6, bridge: [], gate: [[15, 3]] },
+    ],
+    checkpoints: [{ x: 19, y: 4 }],
+    enemies: [{ type: 'gatto', path: [[12, 8], [19, 8]], speed: 1.4 }],
+    hints: ['Pedane, ponti e un gatto di guardia'],
+  });
+}
+
+// ---------------- Level 25: Il campanile (smoke and a rope up the bell tower)
+{
+  const heights = parse([
+    '............8888',
+    '............8888',
+    '............8888',
+    '55555.......5555',
+    '55555.......5555',
+    '55555.......5555',
+    '55555.......5555',
+    '55555...........',
+    '................',
+    '2222222.........',
+    '2222222.........',
+    '2222222.........',
+    '2222222.........',
+    '2222222.........',
+  ]);
+  save(25, {
+    name: 'Il campanile',
+    mood: 'nuvole',
+    par: 30,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => (h >= 8 ? 'roccia' : city(heights, x, y, h))),
+    bell: { x: 6, y: 13 }, // secret
+    spawn: { x: 3, y: 12 },
+    exit: { x: 13, y: 1, requires: 4 },
+    fish: [{ x: 5, y: 12 }, { x: 0, y: 3 }, { x: 8, y: 5, z: 5 }, { x: 15, y: 6 }, { x: 15, y: 0 }],
+    checkpoints: [{ x: 0, y: 6 }, { x: 15, y: 3 }],
+    winds: [smoke(1, 9, 2, 2, 5), smoke(12, 3, 2, 2, 8)],
+    ropes: [{ from: [4, 5], to: [12, 5], z: 5 }],
+    hints: ['Fumo, corda, ancora fumo: fino in cima al campanile'],
+  });
+}
+
+// ---------------- Level 26: Notte in città (rivals and smoke)
+{
+  const heights = parse([
+    '............6666..',
+    '............6666..',
+    '............6666..',
+    '33333333333333....',
+    '33333333333333....',
+    '33333433333333....',
+    '33333333333333....',
+    '33333333333333....',
+    '33333333333333....',
+    '33333333333333....',
+    '33333333333333....',
+    '33333333333333....',
+  ]);
+  save(26, {
+    name: 'Notte in città',
+    mood: 'sera',
+    par: 25,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => (h >= 4 ? 'lastre' : city(heights, x, y, h))),
+    bell: { x: 0, y: 11 }, // secret
+    spawn: { x: 1, y: 10 },
+    exit: { x: 14, y: 1, requires: 4 },
+    fish: [{ x: 2, y: 4 }, { x: 10, y: 10 }, { x: 6, y: 7 }, { x: 5, y: 5 }, { x: 15, y: 0 }],
+    checkpoints: [{ x: 0, y: 3 }],
+    winds: [smoke(12, 3, 2, 2, 6, 2.2, 1.2)],
+    enemies: [
+      { type: 'gatto', path: [[1, 6], [12, 6]], speed: 1.4 },
+      { type: 'gatto', path: [[1, 9], [12, 9]], speed: 1.3 },
+    ],
+    hints: ['Di notte i gatti del vicolo sono in giro'],
+  });
+}
+
+// ---------------- Level 27: Il tetto più alto (the crow over the rooftops)
+{
+  const heights = parse([
+    '......3333......',
+    '......3333......',
+    '....22222222....',
+    '...2222222222...',
+    '..552222222255..',
+    '..552222222255..',
+    '..222222222222..',
+    '..222222222222..',
+    '..222222222222..',
+    '..222222222222..',
+    '...2222222222...',
+    '....22222222....',
+    '.......22.......',
+    '.......22.......',
+    '......2222......',
+    '......2222......',
+  ]);
+  save(27, {
+    name: 'Il tetto più alto',
+    mood: 'sera',
+    par: 65,
+    heights,
+    tiles: tilesBy(heights, (x, y, h) => (y <= 1 ? 'lastre' : h >= 5 ? 'lastre' : 'tegole')),
+    bell: { x: 12, y: 4 }, // secret
+    spawn: { x: 7, y: 14 },
+    exit: { x: 7, y: 0, requires: 4 },
+    boss: { x: 7, y: 7, radius: 3.5, kind: 'corvo' },
+    fish: [{ x: 2, y: 4 }, { x: 13, y: 5 }, { x: 7, y: 9 }, { x: 5, y: 8 }, { x: 10, y: 8 }],
+    checkpoints: [{ x: 7, y: 11 }],
+    winds: [smoke(4, 4, 1, 2, 5), smoke(11, 4, 1, 2, 5)],
+    hints: ['Il corvo è tornato, e qui le tegole scivolano'],
   });
 }
 console.log('levels written');

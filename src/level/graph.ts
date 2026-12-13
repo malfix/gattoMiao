@@ -50,6 +50,15 @@ export function platformCells(level: Level, i: number): { x: number; y: number }
  */
 const allSwitches = (level: Level) => [...level.switches, ...level.plates];
 
+/** Cells a tightrope passes over (ends included). */
+export function ropeCells(r: { from: [number, number]; to: [number, number] }): [number, number][] {
+  const [x0, y0] = r.from;
+  const [x1, y1] = r.to;
+  const out: [number, number][] = [];
+  for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) out.push([x, y]);
+  return out;
+}
+
 /** Height of the palisade blocking a gate cell until its lever is pulled. */
 const GATE_BLOCKS = 3;
 
@@ -98,6 +107,7 @@ function surfaces(w: World): Map<string, number[]> {
     for (const c of platformCells(level, i)) add(c.x, c.y, p.z);
   });
   for (const c of level.crumbles) add(c.x, c.y, c.z ?? heightAt(level, c.x, c.y));
+  for (const r of level.ropes) for (const [x, y] of ropeCells(r)) if (heightAt(level, x, y) < r.z) add(x, y, r.z);
   allSwitches(level).forEach((sw, i) => {
     if (w.pulled.has(i)) for (const [x, y] of sw.bridge) add(x, y, sw.z ?? heightAt(level, sw.x, sw.y));
   });
@@ -354,9 +364,11 @@ function cellHardness(level: Level, x: number, y: number, h: number): number {
   if (level.winds.some((w) => x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.d)) hard = Math.max(hard, 0.4);
   if (level.tide && heightAt(level, x, y) === 1 && h === 1) hard = Math.max(hard, 0.3);
   if (level.plates.some((p) => p.bridge.some(([bx, by]) => bx === x && by === y))) hard = Math.max(hard, 0.4);
+  if (level.ropes.some((r) => r.z === h && ropeCells(r).some(([rx, ry]) => rx === x && ry === y)) && heightAt(level, x, y) < h) hard = Math.max(hard, 0.45);
   const m = level.materials[y]?.[x];
   if (heightAt(level, x, y) === h && m === 'ghiaccio') hard = Math.max(hard, 0.25);
   if (heightAt(level, x, y) === h && m === 'fango') hard = Math.max(hard, 0.2);
+  if (heightAt(level, x, y) === h && m === 'tegole') hard = Math.max(hard, 0.2);
   if (heightAt(level, x, y) !== h && level.platforms.some((p) => p.z === h)) hard = Math.max(hard, 0.3);
   return hard;
 }

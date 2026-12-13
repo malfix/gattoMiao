@@ -64,6 +64,7 @@ export function mirrorLevel(raw: LevelData): LevelData {
       if (s.gate) m.gate = s.gate.map(cell);
       return m;
     });
+  if (raw.ropes) out.ropes = raw.ropes.map((r) => ({ ...r, from: cell(r.from), to: cell(r.to) }));
   if (raw.winds) out.winds = raw.winds.map((w) => ({ ...w, x: W - w.x - w.w, dx: -w.dx }));
   return out;
 }
