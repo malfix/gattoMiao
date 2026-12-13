@@ -6,10 +6,11 @@ const isActive = (page: Page, key: string) =>
   page.waitForFunction((k) => (window as any).__game.scene.isActive(k), key, { timeout: 15_000 });
 
 /** Breaks every fish crate with a real scratch, collects every fish, then enters the kennel. */
-async function clearLevel(page: Page, shot: string): Promise<void> {
+async function clearLevel(page: Page, shot: string | null): Promise<void> {
   await page.waitForFunction(() => (window as any).__gatto?.scene.state && (window as any).__gatto.scene.mode === 'play');
   await sim(page, 0.3);
-  await page.screenshot({ path: `test-results/${shot}.png` });
+  // Screenshots of big levels are slow on a GPU-less CI runner: only when asked.
+  if (shot) await page.screenshot({ path: `test-results/${shot}.png` });
 
   const crates = await page.evaluate(() =>
     (window as any).__gatto.scene.breakables
@@ -80,10 +81,11 @@ test('Esc pauses and resumes the game', async ({ page }) => {
 });
 
 test('full run: every level in order → win screen → menu', async ({ page }) => {
-  test.setTimeout(90_000);
+  // 18 levels in a row: generous, CI runners render without a GPU.
+  test.setTimeout(300_000);
   const errors = await openGame(page);
   for (const key of LEVELS) {
-    const shot = `run-${key}`;
+    const shot = key === LEVELS[0] ? `run-${key}` : null;
     await page.waitForFunction((k) => (window as any).__gatto?.scene.levelKey === k, key);
     await clearLevel(page, shot);
     await page.waitForFunction(() => (window as any).__gatto.scene.state?.complete === true);
