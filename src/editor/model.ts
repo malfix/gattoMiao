@@ -1,4 +1,4 @@
-import type { BreakableDef, CellPoint, EnemyType, EntityPoint, LevelData, Material, Mood, PlatformDef, SwitchDef, WindDef } from '../level/schema';
+import type { BreakableDef, CellPoint, EnemyType, EntityPoint, LevelData, Material, Mood, PlateDef, PlatformDef, SwitchDef, WindDef } from '../level/schema';
 
 /**
  * Level editor operations: pure edits of a LevelData (the JSON format of public/levels).
@@ -206,30 +206,49 @@ export function addPlatform(l: Level, def: PlatformDef): void {
 }
 
 /** Index of the lever on a cell, or -1. */
-export const leverAt = (l: Level, x: number, y: number) => l.switches.findIndex((s) => at(s, x, y));
+/** Levers (stay pulled) or pressure plates (timed): same editing, different lists. */
+export type SwitchKind = 'switches' | 'plates';
+const switchList = (l: Level, kind: SwitchKind): SwitchDef[] => (kind === 'plates' ? (l.plates ??= []) : l.switches);
 
-export function addLever(l: Level, x: number, y: number): number {
+export const leverAt = (l: Level, x: number, y: number, kind: SwitchKind = 'switches') => switchList(l, kind).findIndex((s) => at(s, x, y));
+
+/** Adds a lever, or a pressure plate lasting `time` s, on a land cell (or returns the one already there). */
+export function addLever(l: Level, x: number, y: number, kind: SwitchKind = 'switches', time = 5): number {
   if (!inside(l, x, y) || l.heights[y]![x] === 0) return -1;
-  const i = leverAt(l, x, y);
+  const i = leverAt(l, x, y, kind);
   if (i >= 0) return i;
-  l.switches.push({ x, y, bridge: [], gate: [] } as SwitchDef);
-  return l.switches.length - 1;
+  const list = switchList(l, kind);
+  list.push(kind === 'plates' ? ({ x, y, bridge: [], gate: [], time } as PlateDef) : ({ x, y, bridge: [], gate: [] } as SwitchDef));
+  return list.length - 1;
 }
 
-/** Adds or removes a cell controlled by a lever: water cells are bridge, land cells gate. */
-export function toggleLeverCell(l: Level, i: number, x: number, y: number): void {
-  const s = l.switches[i];
+/** Adds or removes a cell controlled by a lever or plate: water cells are bridge, land cells gate. */
+export function toggleLeverCell(l: Level, i: number, x: number, y: number, kind: SwitchKind = 'switches'): void {
+  const s = switchList(l, kind)[i];
   if (!s || !inside(l, x, y) || at(s, x, y)) return;
   const key = l.heights[y]![x] === 0 ? 'bridge' : 'gate';
   s[key] = s[key].some((c) => cellAt(c, x, y)) ? s[key].filter((c) => !cellAt(c, x, y)) : [...s[key], [x, y]];
 }
 
-export function addWind(l: Level, x0: number, y0: number, x1: number, y1: number, dir: [number, number], strength: number, on: number, off: number): void {
+/** A wind area dragged from (x0, y0) to (x1, y1); with `up` it is an updraft lifting to that height. */
+export function addWind(l: Level, x0: number, y0: number, x1: number, y1: number, dir: [number, number], strength: number, on: number, off: number, up?: number): void {
   const x = Math.max(0, Math.min(x0, x1));
   const y = Math.max(0, Math.min(y0, y1));
   const w = Math.min(width(l), Math.max(x0, x1) + 1) - x;
   const d = Math.min(depth(l), Math.max(y0, y1) + 1) - y;
-  if (w > 0 && d > 0) l.winds.push({ x, y, w, d, dx: dir[0], dy: dir[1], strength, on, off } as WindDef);
+  if (w <= 0 || d <= 0) return;
+  if (up !== undefined) l.winds.push({ x, y, w, d, dx: 0, dy: 0, strength: 1, on, off, up } as WindDef);
+  else l.winds.push({ x, y, w, d, dx: dir[0], dy: dir[1], strength, on, off } as WindDef);
+}
+
+export function addMovingCushion(l: Level, path: [number, number][], speed: number): void {
+  if (path.length >= 2) (l.movingCushions ??= []).push({ path, speed });
+}
+
+/** Turns the tide on (seconds dry / flooded) or off (null). */
+export function setTide(l: Level, tide: { dry: number; wet: number } | null): void {
+  if (tide) l.tide = { dry: Math.max(0.5, tide.dry), wet: Math.max(0.5, tide.wet) };
+  else delete l.tide;
 }
 
 /** True if a polyline through cell centres passes over cell (x, y). */
@@ -258,6 +277,8 @@ export function eraseAt(l: Level, x: number, y: number): void {
   l.enemies = l.enemies.filter((e) => !pathCrosses(e.path, x, y));
   l.platforms = l.platforms.filter((p) => !pathCrosses(p.path, x, y));
   l.switches = l.switches.filter(not).map((s) => ({ ...s, bridge: s.bridge.filter((c) => !cellAt(c, x, y)), gate: s.gate.filter((c) => !cellAt(c, x, y)) }));
+  if (l.plates) l.plates = l.plates.filter(not).map((s) => ({ ...s, bridge: s.bridge.filter((c) => !cellAt(c, x, y)), gate: s.gate.filter((c) => !cellAt(c, x, y)) }));
+  if (l.movingCushions) l.movingCushions = l.movingCushions.filter((m) => !pathCrosses(m.path, x, y));
   l.winds = l.winds.filter((w) => !(x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.d));
 }
 

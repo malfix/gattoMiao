@@ -8,6 +8,7 @@ import type { SwitchDef } from '../level/schema';
 import { GATE_BLOCKS } from '../render/propArt';
 import { tex } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
+import { goodColor } from '../render/palette';
 
 const BRIDGE_THICKNESS = 0.25;
 const GATE_INSET = 0.04;
@@ -100,7 +101,7 @@ export class Lever {
     this.pulled = true;
     if (this.plateTime !== null) {
       this.timer = this.plateTime;
-      this.sprite.setTint(0x9ff59f);
+      this.sprite.setTint(goodColor());
     } else {
       this.sprite.setTexture(...tex(this.scene, TEX.leverOn));
       this.scene.tweens.add({ targets: this.sprite, scaleY: 0.85, yoyo: true, duration: 90 });
@@ -128,7 +129,7 @@ export class Lever {
     this.timer = Math.max(0, this.timer - dt);
     // Blink faster as time runs out.
     const blink = this.timer < 2 ? Math.floor(this.timer * 8) % 2 : 0;
-    this.sprite.setTint(blink ? 0xffffff : 0x9ff59f);
+    this.sprite.setTint(blink ? 0xffffff : goodColor());
     if (this.timer > 0) return Math.floor(before) !== Math.floor(this.timer) && this.timer < 3 ? 'tick' : null;
     if (this.gates.some((g) => intersects(g.solid.box, catBox))) return null; // wait until the cat steps out
     this.pulled = false;

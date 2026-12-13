@@ -9,6 +9,8 @@ import { ENEMY_TYPES, MATERIALS, MOODS, type EnemyType, type LevelData, type Mat
 import {
   addEnemy,
   addLever,
+  addMovingCushion,
+  setTide,
   addPlatform,
   addWind,
   depth,
@@ -45,7 +47,10 @@ type Tool =
   | 'enemy'
   | 'platform'
   | 'lever'
+  | 'plate'
+  | 'mcushion'
   | 'wind'
+  | 'updraft'
   | 'erase';
 
 
@@ -67,7 +72,10 @@ const TOOLS: { id: Tool; icon: string; key?: string }[] = [
   { id: 'enemy', icon: ICONS.granchio!, key: 'n' },
   { id: 'platform', icon: '🛶', key: 'p' },
   { id: 'lever', icon: ICONS.lever!, key: 'l' },
+  { id: 'plate', icon: '⏺' },
+  { id: 'mcushion', icon: '🍄↔' },
   { id: 'wind', icon: '🍃', key: 'w' },
+  { id: 'updraft', icon: '⬆️' },
   { id: 'erase', icon: '🧽', key: 'e' },
 ];
 const DIRS: { label: string; d: [number, number] }[] = [
@@ -134,6 +142,8 @@ export class EditorApp {
   private wind = { strength: 3, on: 1.6, off: 1.6 };
   private path: [number, number][] = [];
   private lever = -1;
+  private plateTime = 5;
+  private upHeight = 4;
   private dragStart: [number, number] | null = null;
   private hover: [number, number] | null = null;
   private painting = false;
@@ -241,6 +251,14 @@ export class EditorApp {
     req.onchange = () => this.edit(() => (l.exit.requires = Math.max(0, Math.round(Number(req.value)))));
     const par = el('input', { type: 'number', value: String(l.par ?? ''), min: '1' });
     par.onchange = () => this.edit(() => (l.par = Number(par.value) > 0 ? Number(par.value) : undefined));
+    const tideOn = el('input', { type: 'checkbox', checked: !!l.tide });
+    tideOn.style.width = 'auto';
+    const tideDry = el('input', { type: 'number', value: String(l.tide?.dry ?? 4.5), step: '0.5' });
+    const tideWet = el('input', { type: 'number', value: String(l.tide?.wet ?? 3), step: '0.5' });
+    const applyTide = () => this.edit(() => setTide(l, tideOn.checked ? { dry: Number(tideDry.value), wet: Number(tideWet.value) } : null));
+    tideOn.onchange = applyTide;
+    tideDry.onchange = applyTide;
+    tideWet.onchange = applyTide;
     const mood = el('select');
     for (const m of ['', ...MOODS]) mood.append(el('option', { value: m, textContent: m || '—', selected: (l.mood ?? '') === m }));
     mood.onchange = () => this.edit(() => (mood.value ? (l.mood = mood.value as Mood) : delete l.mood));
@@ -264,6 +282,8 @@ export class EditorApp {
       par,
       el('label', { textContent: t.mood }),
       mood,
+      el('label', {}, tideOn, ' ', t.tide),
+      el('div', { className: 'row' }, tideDry, t.tideDry, tideWet, t.tideWet),
       el('label', { textContent: t.hints }),
       hints,
       el('div', { className: 'help', textContent: t.legend }),
@@ -335,8 +355,20 @@ export class EditorApp {
           help(t.pathHelp),
         );
         return;
+      case 'mcushion':
+        box.append(...this.numberInput(t.speed, this.speed, 0.1, (v) => (this.speed = Math.max(0.1, v))), help(t.pathHelp));
+        return;
+      case 'updraft':
+        box.append(
+          ...this.numberInput(t.upHeight, this.upHeight, 1, (v) => (this.upHeight = Math.max(1, Math.round(v)))),
+          el('div', { className: 'row' }, ...this.numberInput(t.on, this.wind.on, 0.1, (v) => (this.wind.on = Math.max(0.1, v))), ...this.numberInput(t.off, this.wind.off, 0.1, (v) => (this.wind.off = Math.max(0, v)))),
+          help(t.windHelp),
+        );
+        return;
+      case 'plate':
       case 'lever': {
-        const s = this.level.switches[this.lever];
+        if (this.tool === 'plate') box.append(...this.numberInput(t.plateTime, this.plateTime, 0.5, (v) => (this.plateTime = Math.max(1, v))));
+        const s = this.tool === 'plate' ? this.level.plates?.[this.lever] : this.level.switches[this.lever];
         if (s) {
           const z = el('input', { type: 'number', value: String(s.z ?? this.level.heights[s.y]![s.x]), step: '1' });
           z.onchange = () => this.edit(() => (s.z = Math.max(0, Number(z.value))));
@@ -447,7 +479,7 @@ export class EditorApp {
     this.tool = tool;
     this.path = [];
     this.dragStart = null;
-    if (tool !== 'lever') this.lever = -1;
+    this.lever = -1;
     this.renderLeft();
     this.draw();
   }
@@ -532,10 +564,11 @@ export class EditorApp {
         this.painting = false;
         this.refresh();
       }
-      if (this.tool === 'wind' && this.dragStart && this.hover) {
+      if ((this.tool === 'wind' || this.tool === 'updraft') && this.dragStart && this.hover) {
         const [x0, y0] = this.dragStart;
         const [x1, y1] = this.hover;
-        this.edit(() => addWind(this.level, x0, y0, x1, y1, this.windDir, this.wind.strength, this.wind.on, this.wind.off));
+        const up = this.tool === 'updraft' ? this.upHeight : undefined;
+        this.edit(() => addWind(this.level, x0, y0, x1, y1, this.windDir, this.wind.strength, this.wind.on, this.tool === 'updraft' ? this.wind.off : this.wind.off, up));
       }
       this.dragStart = null;
     });
@@ -574,23 +607,31 @@ export class EditorApp {
         this.path.push([x, y]);
         this.draw();
         return;
-      case 'lever': {
-        const i = leverAt(l, x, y);
+      case 'lever':
+      case 'plate': {
+        const kind = this.tool === 'plate' ? 'plates' : 'switches';
+        const i = leverAt(l, x, y, kind);
         if (alt) {
-          if (i >= 0) this.edit(() => l.switches.splice(i, 1));
+          if (i >= 0) this.edit(() => (kind === 'plates' ? l.plates!.splice(i, 1) : l.switches.splice(i, 1)));
           this.lever = -1;
           return this.renderLeft();
         }
         if (i >= 0 || (this.lever < 0 && l.heights[y]![x]! > 0)) {
           if (i >= 0) this.lever = i;
-          else this.edit(() => (this.lever = addLever(l, x, y)));
+          else this.edit(() => (this.lever = addLever(l, x, y, kind, this.plateTime)));
           this.renderLeft();
           this.draw();
           return;
         }
-        if (this.lever >= 0) this.edit(() => toggleLeverCell(l, this.lever, x, y));
+        if (this.lever >= 0) this.edit(() => toggleLeverCell(l, this.lever, x, y, kind));
         return;
       }
+      case 'mcushion':
+        if (alt) return this.finishPath();
+        this.path.push([x, y]);
+        this.draw();
+        return;
+      case 'updraft':
       case 'wind':
         if (alt) return this.edit(() => (l.winds = l.winds.filter((w) => !(x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.d))));
         this.dragStart = [x, y];
@@ -605,6 +646,7 @@ export class EditorApp {
     this.path = [];
     if (path.length < 2) return this.draw();
     if (this.tool === 'enemy') this.edit(() => addEnemy(this.level, this.enemyType, path, this.speed));
+    else if (this.tool === 'mcushion') this.edit(() => addMovingCushion(this.level, path, this.speed));
     else this.edit(() => addPlatform(this.level, { ...this.plat, path, speed: this.speed }));
   }
 
@@ -641,6 +683,7 @@ export class EditorApp {
       level: this.level,
       reach: this.overlay ? this.reach : null,
       lever: this.lever,
+      leverKind: this.tool === 'plate' ? 'plates' : 'switches',
       path: this.path,
       dragStart: this.dragStart,
       hover: this.hover,

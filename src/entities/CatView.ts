@@ -9,6 +9,8 @@ import type { CollisionWorld } from '../core/world';
 import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } from '../render/catArt';
 import { dust } from '../render/effects';
 import { TEX } from '../render/placeholders';
+import { badColor, goodColor } from '../render/palette';
+import { colorblind } from '../systems/settings';
 
 const SHADOW_ALPHA = 0.35;
 /** Show the landing guide when the feet are at least this high above the surface below. */
@@ -36,6 +38,8 @@ export class CatView {
   private readonly silhouette: Phaser.GameObjects.Image;
   /** Outline on the ledge ahead while airborne: green = still reachable, red = too high. */
   private readonly ledgeMark: Phaser.GameObjects.Image;
+  /** ✓ / ✕ over the ledge marker in colour-blind mode. */
+  private readonly ledgeSign: Phaser.GameObjects.Text;
   private readonly baseScale: number;
   private time = 0;
   /** Seconds standing still doing nothing (sit / nap poses). */
@@ -66,6 +70,10 @@ export class CatView {
     this.guideTile = scene.add.image(0, 0, TEX.guide).setOrigin(0.5, 0).setVisible(false);
     this.guideLine = scene.add.graphics().setVisible(false);
     this.ledgeMark = scene.add.image(0, 0, TEX.guide).setOrigin(0.5, 0).setVisible(false);
+    this.ledgeSign = scene.add
+      .text(0, 0, '', { fontFamily: 'sans-serif', fontSize: '15px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1a24', strokeThickness: 4 })
+      .setOrigin(0.5)
+      .setVisible(false);
     this.sprite = scene.add.image(0, 0, catTextureKey(skin, 'idle')).setOrigin(0.5, CAT_ORIGIN_Y).setScale(this.baseScale);
     this.silhouette = scene.add
       .image(0, 0, catTextureKey(skin, 'idle'))
@@ -84,6 +92,7 @@ export class CatView {
   hideExtras(): void {
     this.zzz?.setVisible(false);
     this.ledgeMark.setVisible(false);
+    this.ledgeSign.setVisible(false);
     this.guideTile.setVisible(false);
     this.guideLine.setVisible(false);
     this.silhouette.setVisible(false);
@@ -222,11 +231,13 @@ export class CatView {
     // --- ledge ahead: can I still get up there?
     const ledge = ledgeAhead(cat, world);
     this.ledgeMark.setVisible(!!ledge);
+    this.ledgeSign.setVisible(!!ledge && colorblind.get());
     if (ledge) {
       const tp = worldToScreen(ledge.cx, ledge.cy, ledge.top);
+      if (colorblind.get()) this.ledgeSign.setText(ledge.reachable ? '✓' : '✕').setPosition(tp.x, tp.y + 16).setDepth(entityDepth(ledge.cx + 0.5, ledge.cy + 0.5, ledge.top, 0.5, 9));
       this.ledgeMark
         .setPosition(tp.x, tp.y)
-        .setTintFill(ledge.reachable ? 0x7cff8a : 0xff6a5a)
+        .setTintFill(ledge.reachable ? goodColor() : badColor())
         .setAlpha(0.35 + 0.15 * Math.sin(this.time * 12))
         .setDepth(entityDepth(ledge.cx + 0.5, ledge.cy + 0.5, ledge.top, 0.5, 1));
     }

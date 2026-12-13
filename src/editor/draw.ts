@@ -37,8 +37,9 @@ export interface EditorView {
   level: Level;
   /** Reachable surfaces ("x,y,h"), to dim the rest; null = no overlay. */
   reach: Set<string> | null;
-  /** Selected lever (its cells highlighted), -1 = none. */
+  /** Selected lever or plate (its cells highlighted), -1 = none. */
   lever: number;
+  leverKind: 'switches' | 'plates';
   /** Path being drawn (enemy or raft). */
   path: [number, number][];
   /** Wind area being dragged from here to the hover cell. */
@@ -133,7 +134,7 @@ export function drawEditor(canvas: HTMLCanvasElement, g0: CanvasRenderingContext
   }
   // Levers and their cells.
   l.switches.forEach((s, i) => {
-    const sel = i === st.lever;
+    const sel = st.leverKind === 'switches' && i === st.lever;
     for (const [x, y] of s.bridge) {
       g.fillStyle = sel ? 'rgba(160,110,60,.95)' : 'rgba(160,110,60,.55)';
       g.fillRect(x * C + 2, y * C + C * 0.3, C - 4, C * 0.4);
@@ -216,14 +217,25 @@ export function drawEditor(canvas: HTMLCanvasElement, g0: CanvasRenderingContext
     drawPath(m.path, '#ff9a6a');
     icon(ICONS.cushion!, m.path[0]![0], m.path[0]![1]);
   }
-  for (const p of l.plates ?? []) {
+  (l.plates ?? []).forEach((p, i) => {
+    const sel = st.leverKind === 'plates' && i === st.lever;
     for (const [x, y] of p.bridge) {
-      g.fillStyle = 'rgba(160,110,60,.45)';
+      g.fillStyle = sel ? 'rgba(160,110,60,.95)' : 'rgba(160,110,60,.45)';
       g.fillRect(x * C + 2, y * C + C * 0.3, C - 4, C * 0.4);
+    }
+    for (const [x, y] of p.gate) {
+      g.fillStyle = sel ? '#6a4020' : 'rgba(106,64,32,.6)';
+      for (let k = 0; k < 4; k++) g.fillRect(x * C + 4 + (k * (C - 8)) / 4, y * C + 3, (C - 8) / 5, C - 6);
+    }
+    if (sel) {
+      g.strokeStyle = '#ffd27f';
+      g.lineWidth = 2;
+      g.strokeRect(p.x * C + 1, p.y * C + 1, C - 2, C - 2);
+      g.lineWidth = 1;
     }
     icon('⏺', p.x, p.y);
     tag(`${p.time}s`, p.x, p.y);
-  }
+  });
   for (const w of l.winds) if (w.up !== undefined) tag(`↑${w.up}`, w.x, w.y);
   if (l.tide) {
     g.fillStyle = '#9fd8ff';

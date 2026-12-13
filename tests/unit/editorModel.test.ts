@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   addLever,
+  addMovingCushion,
   addWind,
+  setTide,
   eraseAt,
   fishCount,
   newLevel,
@@ -22,7 +24,7 @@ describe('level editor model', () => {
   });
 
   it('round-trips every shipped level unchanged', () => {
-    for (let n = 1; n <= 8; n++) {
+    for (let n = 1; n <= 18; n++) {
       const raw = JSON.parse(readFileSync(`public/levels/level${n}.json`, 'utf8')) as LevelData;
       expect(parseLevel(toJSON(normalize(raw)))).toEqual(parseLevel(raw));
     }
@@ -94,5 +96,27 @@ describe('level editor model', () => {
     const j = toJSON(newLevel(4, 4)) as unknown as Record<string, unknown>;
     expect(j.fish).toBeUndefined();
     expect(j.tiles).toBeUndefined();
+  });
+
+  it('world 2 tools: timed plates, moving mushrooms, updrafts, tide', () => {
+    const l = newLevel(10, 8);
+    const p = addLever(l, 2, 2, 'plates', 6);
+    toggleLeverCell(l, p, 0, 3, 'plates'); // water → bridge
+    expect(l.plates).toEqual([{ x: 2, y: 2, bridge: [[0, 3]], gate: [], time: 6 }]);
+    expect(l.switches).toEqual([]);
+    addMovingCushion(l, [[1, 1], [4, 1]], 1.2);
+    addWind(l, 3, 3, 4, 4, [1, 0], 2, 2, 1, 5);
+    expect(l.winds[0]).toMatchObject({ x: 3, y: 3, w: 2, d: 2, dx: 0, dy: 0, up: 5 });
+    setTide(l, { dry: 4, wet: 2 });
+    const parsed = parseLevel(toJSON(l));
+    expect(parsed.plates).toHaveLength(1);
+    expect(parsed.movingCushions).toHaveLength(1);
+    expect(parsed.tide).toEqual({ dry: 4, wet: 2 });
+    setTide(l, null);
+    eraseAt(l, 2, 2);
+    eraseAt(l, 3, 1);
+    expect(l.plates).toEqual([]);
+    expect(l.movingCushions).toEqual([]);
+    expect(toJSON(l).tide).toBeUndefined();
   });
 });

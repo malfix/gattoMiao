@@ -162,3 +162,6 @@ export const lowQuality = flag('gattoMiao.lowQuality', false);
 export const vibration = flag('gattoMiao.vibration', true);
 /** Large on-screen touch buttons (×1.25). */
 export const bigButtons = flag('gattoMiao.bigButtons', false);
+
+/** Colour-blind friendly cues: blue/orange instead of green/red, plus symbols on the ledge marker. */
+export const colorblind = flag('gattoMiao.colorblind', false);

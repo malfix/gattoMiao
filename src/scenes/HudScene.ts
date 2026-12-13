@@ -11,6 +11,7 @@ import { assistMode, bigText, catName, catSkin, keyBindings, padBindings } from 
 import { describeKeys } from '../core/keyBindings';
 import { MenuNav } from './menuNav';
 import { printStore } from '../systems/printStore';
+import { goodCss } from '../render/palette';
 import { CUSTOM_LEVEL } from '../editor/model';
 import { TouchControls } from '../ui/TouchControls';
 import { CAT_DISPLAY_SCALE, catHeadKey, ensureCatTextures } from '../render/catArt';
@@ -199,7 +200,7 @@ export class HudScene extends Phaser.Scene {
       const left = Math.max(0, game.timeLimit - game.elapsed);
       this.timeText.setText(`⏱ ${formatTime(left)}`).setColor(left < 10 ? '#ff8a7a' : '#fff4dc');
     } else this.timeText.setText(formatTime(game.elapsed));
-    this.fishText.setColor(isExitOpen(s) ? '#9ff59f' : '#fff4dc');
+    this.fishText.setColor(isExitOpen(s) ? goodCss() : '#fff4dc');
     if (this.fpsText.visible) this.fpsText.setText(`${this.game.loop.actualFps.toFixed(0)} fps · ${game.children.length} obj`);
     this.pawText.setVisible(game.printTotal > 0).setText(`🐾${printStore.count(game.levelKey)}/${game.printTotal}`);
     const sg = game.seagull;

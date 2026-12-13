@@ -5,6 +5,7 @@ import { worldToScreen } from '../core/iso';
 import { GULL_ORIGIN_Y, gullKey, tex } from '../render/outdoorTextures';
 import { ENEMY_RES } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
+import { badColor } from '../render/palette';
 
 /** Drawn at ENEMY_RES, shown a bit larger than the other enemies: it is the boss. */
 const SCALE = 1.6 / ENEMY_RES;
@@ -36,7 +37,7 @@ export class Seagull {
   ) {
     this.boss = makeBoss(cx, cy, radius, floorZ, crow ? 1.25 : 1);
     this.shadow = scene.add.image(0, 0, TEX.shadow).setAlpha(0.3);
-    this.target = scene.add.image(0, 0, TEX.guide).setOrigin(0.5, 0).setTintFill(0xff5a4a).setVisible(false);
+    this.target = scene.add.image(0, 0, TEX.guide).setOrigin(0.5, 0).setTintFill(badColor()).setVisible(false);
     this.sprite = scene.add.image(0, 0, ...tex(scene, gullKey(0))).setOrigin(0.5, GULL_ORIGIN_Y).setScale(SCALE);
     if (crow) this.sprite.setTint(0x4a4858);
   }
