@@ -36,7 +36,8 @@ Dal menu **Editor livelli** (E), oppure `?editor` nell'indirizzo. Griglia vista 
 
 ### Sfida del giorno, impronte e album
 
-- **Sfida del giorno** (menu, D): ogni giorno un livello nuovo generato dalla data, uguale per tutti, con il tuo record.
+- **Sfida del giorno** (menu, D): ogni giorno un livello nuovo generato dalla data, uguale per tutti, con record, medaglie (🥇🥈🥉) e serie di giorni di fila; si rigiocano anche le sfide delle ultime due settimane.
+- **Sfida un amico**: dalla mappa, C copia un link che porta il fantasma della tua corsa migliore; chi lo apre corre contro di te.
 - **Impronte d'oro**: tre nascoste in ogni livello, lontano dai sentieri. Riempiono l'**album** (menu, B): una scheda per razza ogni 4 impronte, e un diploma per tutte le 54.
 
 ### Livelli condivisi

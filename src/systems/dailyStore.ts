@@ -34,6 +34,10 @@ export const dailyStore = {
   days(): number {
     return Object.keys(load()).length;
   },
+  /** Dates of the completed challenges (kept ones). */
+  dates(): Set<string> {
+    return new Set(Object.keys(load()));
+  },
 };
 
 /** Game level key of a daily challenge. */

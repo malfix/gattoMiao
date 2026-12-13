@@ -18,20 +18,30 @@ export class GhostView {
   private walked = 0;
   private fx = 1;
   private fy = 0;
+  private label?: Phaser.GameObjects.Text;
 
   constructor(
     scene: Phaser.Scene,
     private ghost: Ghost,
     breed: Breed,
     private skin: string = breed.id,
+    tint: number = TINT,
+    /** Name shown over a friend's ghost. */
+    label?: string,
   ) {
     this.sprite = scene.add
       .image(0, 0, catTextureKey(skin, 'idle'))
       .setOrigin(0.5, CAT_ORIGIN_Y)
       .setScale(CAT_DISPLAY_SCALE * breed.size)
       .setAlpha(ALPHA)
-      .setTintFill(TINT)
+      .setTintFill(tint)
       .setVisible(false);
+    if (label)
+      this.label = scene.add
+        .text(0, 0, label, { fontFamily: 'monospace', fontSize: '11px', color: '#ffffff', stroke: '#1d1a24', strokeThickness: 3 })
+        .setOrigin(0.5, 1)
+        .setResolution(2)
+        .setVisible(false);
   }
 
   /** t = level play time (s). */
@@ -61,9 +71,11 @@ export class GhostView {
       .setPosition(s.x, s.y)
       .setDepth(entityDepth(p.x, p.y, p.z, 0.22, 5.5))
       .setAlpha(p.done ? ALPHA * 0.5 : ALPHA);
+    this.label?.setVisible(true).setPosition(s.x, s.y - 30).setDepth(this.sprite.depth + 1).setAlpha(p.done ? 0.5 : 0.9);
   }
 
   destroy(): void {
+    this.label?.destroy();
     this.sprite.destroy();
   }
 }

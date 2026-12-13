@@ -12,7 +12,9 @@ import { BLOCK_ORIGIN_Y, ensureBlockTexture, flushAtlas, waterRectKey } from '..
 import { DPR, setupView, VIEW } from '../render/hidpi';
 import { audio } from '../systems/AudioSystem';
 import { progressStore } from '../systems/progressStore';
-import { catSkin } from '../systems/settings';
+import { catName, catSkin } from '../systems/settings';
+import { ghostStore } from '../systems/ghostStore';
+import { encodeGhost } from '../core/ghostShare';
 import { addBackButton } from './menuNav';
 import { preloadLevels, progressSummary } from './progressSummary';
 
@@ -176,6 +178,7 @@ export class MapScene extends Phaser.Scene {
     kb.on('keydown-SPACE', () => this.play());
     kb.on('keydown-ESC', back);
     kb.on('keydown-L', () => !this.leaving && this.scene.start('LevelSelect'));
+    kb.on('keydown-C', () => void this.copyRace());
     this.input.gamepad?.on('down', (_p: unknown, b: Phaser.Input.Gamepad.Button) => {
       if (b.index === 14) this.select(this.cursor - 1);
       else if (b.index === 15) this.select(this.cursor + 1);
@@ -224,6 +227,19 @@ export class MapScene extends Phaser.Scene {
     }
     this.tweens.add({ targets: this.marker, x, duration: 260, ease: 'Sine.InOut' });
     this.tweens.add({ targets: this.marker, y: { from: this.marker.y - 18, to: y - 22 }, duration: 260, ease: 'Quad.Out' });
+  }
+
+  /** Copies a link to race against your best run of the selected level. */
+  private async copyRace(): Promise<void> {
+    const key = LEVELS[this.cursor]!;
+    const g = ghostStore.get(key);
+    if (!g) {
+      this.status.setText(t('race.noGhost'));
+      return;
+    }
+    const link = `${window.location.origin}${window.location.pathname}#ghost=${await encodeGhost(key, catName.get(), g)}`;
+    void navigator.clipboard?.writeText(link).catch(() => undefined);
+    this.status.setText(t('race.copied'));
   }
 
   private select(i: number): void {

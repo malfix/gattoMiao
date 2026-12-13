@@ -29,6 +29,7 @@ import { Crumble } from '../entities/Crumble';
 import { GhostView } from '../entities/GhostView';
 import { GhostRecorder } from '../core/ghost';
 import { ghostStore } from '../systems/ghostStore';
+import { rivalGhostStore } from '../systems/rivalGhostStore';
 import { statsStore } from '../systems/statsStore';
 import { Cushion } from '../entities/Cushion';
 import { MovingCushion } from '../entities/MovingCushion';
@@ -114,6 +115,8 @@ export class GameScene extends Phaser.Scene {
   printTotal = 0;
   seagull?: Seagull;
   ghost?: GhostView;
+  /** A friend's ghost from a race link (core/ghostShare.ts), on its level. */
+  rival?: { view: GhostView; name: string; time: number };
   private recorder = new GhostRecorder();
   cushionBoxes: Box3[] = [];
   /** Simulated seconds since the level started (drives wind gusts). */
@@ -170,6 +173,7 @@ export class GameScene extends Phaser.Scene {
     this.printTotal = 0;
     this.seagull = undefined;
     this.ghost = undefined;
+    this.rival = undefined;
     this.recorder = new GhostRecorder();
     this.cushionBoxes = [];
     this.clock = 0;
@@ -203,7 +207,7 @@ export class GameScene extends Phaser.Scene {
     }
     audio.duckMusic(false);
     this.scene.stop('Hud');
-    this.scene.start(dailyDateOf(this.levelKey) ? 'Menu' : 'Gallery');
+    this.scene.start(dailyDateOf(this.levelKey) ? 'Daily' : 'Gallery');
   }
 
   /** Raw JSON of a custom level. */
@@ -242,6 +246,9 @@ export class GameScene extends Phaser.Scene {
     this.cat = makeCat(spawn.x, spawn.y, spawn.z);
     const best = this.isCustom || !showGhost.get() ? null : ghostStore.get(this.levelKey);
     if (best) this.ghost = new GhostView(this, best, catBreed.get(), catSkin());
+    const friend = this.isCustom || this.variant ? null : rivalGhostStore.get();
+    if (friend && friend.level === this.levelKey)
+      this.rival = { view: new GhostView(this, friend.ghost, catBreed.get(), catSkin(), 0xffb066, friend.name || t('race.friend')), name: friend.name || t('race.friend'), time: friend.ghost.time };
     this.catView = new CatView(this, catBreed.get(), level.heights, catSkin());
     this.catView.sync(this.cat, this.world);
     this.catView.onStep = () => audio.footstep(this.stepKind());
@@ -318,7 +325,10 @@ export class GameScene extends Phaser.Scene {
     for (const p of this.platforms) p.render();
     for (const c of this.crumbles) c.render();
     this.seagull?.render();
-    if (this.mode === 'play') this.ghost?.update(this.elapsed);
+    if (this.mode === 'play') {
+      this.ghost?.update(this.elapsed);
+      this.rival?.view.update(this.elapsed);
+    }
     if (this.mode === 'exiting') return; // the exit tween owns the sprite now
     // Blink while invulnerable.
     this.catView!.setAlpha(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0 ? 0.3 : 1);
@@ -484,6 +494,10 @@ export class GameScene extends Phaser.Scene {
     const par = level.par !== null ? t('game.par', { time: formatTime(level.par) }) : '';
     const summary = t('game.summary', { time: formatTime(this.elapsed), par, fish: state.fish, total: fishTotal(level), hits: this.hits });
     this.toast(records.length ? t('game.record', { what: records.join(', '), summary }) : summary);
+    if (this.rival) {
+      const diff = this.elapsed - this.rival.time;
+      this.toast(diff < 0 ? t('race.won', { name: this.rival.name, diff: Math.abs(diff).toFixed(1) }) : t('race.lost', { name: this.rival.name, diff: diff.toFixed(1) }), 'title');
+    }
     if ('newBell' in r && r.newBell) this.toast(t('game.bellSaved', { n: bellCount(progressStore.get(), LEVELS), total: LEVELS.length }), 'title');
     audio.play('checkpoint');
     this.tweens.add({ targets: sprite, scale: 0, alpha: 0, duration: 500, ease: 'Back.In' });

@@ -8,8 +8,9 @@ import { audio } from '../systems/AudioSystem';
 import { progressStore } from '../systems/progressStore';
 import { galleryStore } from '../systems/galleryStore';
 import { printStore } from '../systems/printStore';
-import { dailyKey, dailyStore } from '../systems/dailyStore';
+import { dailyStore } from '../systems/dailyStore';
 import { todayKey } from '../core/daily';
+import { streak } from '../core/dailyRecords';
 import { formatTime } from '../core/progress';
 import { catBreed, catSkin, keyBindings, language, padBindings } from '../systems/settings';
 import { breedName, t } from '../core/i18n';
@@ -78,7 +79,7 @@ export class MenuScene extends Phaser.Scene {
     const done = Object.keys(progressStore.get().levels).filter((k) => (LEVELS as readonly string[]).includes(k)).length;
     this.items = [
       { label: t('menu.newGame'), run: () => this.startGame() },
-      { label: this.dailyLabel(), run: () => this.startDaily() },
+      { label: this.dailyLabel(), run: () => this.go('Daily') },
       { label: t('menu.levels', { done, total: LEVELS.length }), run: () => this.go('Map') },
       { label: t('menu.cat', { breed: breedName(breed) }), run: () => this.go('CatSelect') },
       { label: t('menu.controls'), run: () => this.go('Options') },
@@ -124,7 +125,7 @@ export class MenuScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-O', () => this.go('Options'));
     this.input.keyboard?.on('keydown-L', () => this.go('LevelSelect'));
     this.input.keyboard?.on('keydown-P', () => this.go('Map'));
-    this.input.keyboard?.on('keydown-D', () => this.startDaily());
+    this.input.keyboard?.on('keydown-D', () => this.go('Daily'));
     this.input.keyboard?.on('keydown-B', () => this.go('Album'));
     this.input.keyboard?.on('keydown-G', () => this.go('CatSelect'));
     this.input.keyboard?.on('keydown-E', () => !this.leaving && openEditor());
@@ -164,22 +165,12 @@ export class MenuScene extends Phaser.Scene {
 
   private dailyLabel(): string {
     const best = dailyStore.best(todayKey());
-    return best === null ? t('menu.daily') : t('menu.dailyBest', { time: formatTime(best) });
+    const run = streak(dailyStore.dates(), todayKey());
+    const label = best === null ? t('menu.daily') : t('menu.dailyBest', { time: formatTime(best) });
+    return run > 1 ? `${label}  🔥${run}` : label;
   }
 
-  /** Today's generated challenge (core/daily.ts): a fresh run on it. */
-  private startDaily(): void {
-    if (this.leaving) return;
-    this.leaving = true;
-    audio.unlock();
-    audio.play('select');
-    const key = dailyKey(todayKey());
-    this.registry.set('run', newRun(key));
-    this.cameras.main.fadeOut(250);
-    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('Game', { levelKey: key }));
-  }
-
-  private go(scene: 'LevelSelect' | 'Map' | 'Options' | 'CatSelect' | 'Stats' | 'Settings' | 'Gallery' | 'Album'): void {
+  private go(scene: 'LevelSelect' | 'Map' | 'Options' | 'CatSelect' | 'Stats' | 'Settings' | 'Gallery' | 'Album' | 'Daily'): void {
     if (this.leaving) return;
     this.leaving = true;
     audio.unlock();

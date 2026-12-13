@@ -3,9 +3,12 @@ import { openGame, sim, teleport, waitGrounded } from './helpers';
 
 type W = { __game: any; __gatto: any };
 
-test('the daily challenge starts from the menu (D) on today’s generated level', async ({ page }) => {
+test('the daily challenge screen (D) lists two weeks of challenges and plays today’s', async ({ page }) => {
   await openGame(page, 'Menu', '&menu');
   await page.keyboard.press('d');
+  await page.waitForFunction(() => (window as unknown as W).__game.scene.isActive('Daily'));
+  expect(await page.evaluate(() => (window as unknown as W).__game.scene.getScene('Daily').days.length)).toBe(14);
+  await page.keyboard.press('Enter');
   await page.waitForFunction(() => (window as unknown as W).__game.scene.isActive('Game'));
   const key = await page.evaluate(() => (window as unknown as W).__game.scene.getScene('Game').levelKey as string);
   expect(key).toMatch(/^daily:\d{4}-\d{2}-\d{2}$/);

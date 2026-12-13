@@ -24,18 +24,24 @@ function fromBase64Url(s: string): Uint8Array {
   return out;
 }
 
-export async function encodeLevel(level: unknown): Promise<string> {
-  const json = new TextEncoder().encode(JSON.stringify(level));
-  return PREFIX + toBase64Url(await pipe(json, new CompressionStream('deflate-raw')));
+/** Any JSON value as `prefix` + base64url(deflate(JSON)). */
+export async function encodeData(prefix: string, data: unknown): Promise<string> {
+  const json = new TextEncoder().encode(JSON.stringify(data));
+  return prefix + toBase64Url(await pipe(json, new CompressionStream('deflate-raw')));
 }
 
-/** The level JSON inside a code (not validated: run it through parseLevel). Throws on a bad code. */
-export async function decodeLevel(code: string): Promise<unknown> {
+/** The JSON inside a code made by encodeData with the same prefix. Throws on a bad code. */
+export async function decodeData(prefix: string, code: string): Promise<unknown> {
   const c = code.trim();
-  if (!c.startsWith(PREFIX)) throw new Error('not a gattoMiao level code');
-  const bytes = await pipe(fromBase64Url(c.slice(PREFIX.length)), new DecompressionStream('deflate-raw'));
+  if (!c.startsWith(prefix)) throw new Error('wrong kind of gattoMiao code');
+  const bytes = await pipe(fromBase64Url(c.slice(prefix.length)), new DecompressionStream('deflate-raw'));
   return JSON.parse(new TextDecoder().decode(bytes));
 }
+
+export const encodeLevel = (level: unknown): Promise<string> => encodeData(PREFIX, level);
+
+/** The level JSON inside a code (not validated: run it through parseLevel). Throws on a bad code. */
+export const decodeLevel = (code: string): Promise<unknown> => decodeData(PREFIX, code);
 
 /** The code inside a pasted link or text ("...#lvl=g1.xxx", or the bare code). */
 export function codeFromText(text: string): string | null {

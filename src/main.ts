@@ -18,7 +18,10 @@ import { SettingsScene } from './scenes/SettingsScene';
 import { GalleryScene, importLevelCode } from './scenes/GalleryScene';
 import { MapScene } from './scenes/MapScene';
 import { AlbumScene } from './scenes/AlbumScene';
+import { DailyScene } from './scenes/DailyScene';
 import { codeFromText } from './core/levelCode';
+import { decodeGhost, ghostCodeFromText } from './core/ghostShare';
+import { rivalGhostStore } from './systems/rivalGhostStore';
 import { galleryKey } from './systems/galleryStore';
 
 applyDocumentLanguage();
@@ -34,6 +37,14 @@ const params = new URLSearchParams(window.location.search);
 if (params.has('editor')) {
   // Level editor: a page of its own, no game running.
   void import('./editor/EditorApp').then(({ EditorApp }) => new EditorApp(document.getElementById('game')!));
+} else if (window.location.hash.startsWith('#ghost=')) {
+  // Ghost race link: keep the friend's ghost and go straight to its level.
+  const code = ghostCodeFromText(window.location.hash);
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+  void (code ? decodeGhost(code).catch(() => null) : Promise.resolve(null)).then((g) => {
+    if (g) rivalGhostStore.set(g);
+    startGame(g?.level);
+  });
 } else if (window.location.hash.startsWith('#lvl=')) {
   // Share link: import the level into the gallery, then play it straight away.
   const code = codeFromText(window.location.hash);
@@ -61,7 +72,7 @@ function startGame(playLevel?: string): void {
     },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { gamepad: true },
-    scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, StatsScene, SettingsScene, GalleryScene, MapScene, AlbumScene, GameScene, HudScene, WinScene, GameOverScene],
+    scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, StatsScene, SettingsScene, GalleryScene, MapScene, AlbumScene, DailyScene, GameScene, HudScene, WinScene, GameOverScene],
   });
 
   // Offline play / installable app. Not in debug: tests intercept requests that a worker would bypass.
