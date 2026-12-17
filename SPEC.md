@@ -15,7 +15,8 @@ Platform 3D in vista isometrica. Gatto attraversa livelli all'aperto a più alte
 | Muovi (8 dir, relative allo schermo) | WASD / frecce | stick sx / d-pad |
 | Salto / doppio salto | Spazio | A |
 | Graffio | J | X |
-| Dash | K / Shift | B / RB |
+| Dash | K / Shift | B |
+| Ruota vista ⟲ / ⟳ (90°) | Q / E | LB / RB |
 | Pausa | Esc | Start |
 | Audio on/off | M | — |
 | Opzioni (dal menu) | O | Y |
@@ -92,7 +93,7 @@ Rotazione camera, arrampicata, salto sulla testa dei nemici.
 - **Checkpoint prima dei salti senza ritorno**: morire riporta all'ultimo checkpoint, quindi un checkpoint oltre un salto a senso unico può bloccare il livello.
 - **Rimappatura gamepad**: schermata Opzioni; ogni azione (salto, scatto, graffio, pausa) ha ≥ 1 tasto e un tasto appartiene a una sola azione (assegnarlo a un'altra lo sposta; se un'azione resta senza tasti eredita quelli precedenti). D-pad non assegnabile. Navigazione del menu opzioni con tasti fissi (A/B/d-pad) per poter sempre annullare una mappatura sbagliata. Salvata in `localStorage`; dati non validi → predefiniti.
 - **Progressi salvati** (`localStorage`): solo livelli completati, con miglior numero di pesci e miglior tempo, tenuti separati (un record può migliorare senza l'altro). Livello N sbloccato se N−1 è completato. Il tempo conta solo il gioco attivo (pausa e animazione d'uscita escluse). Nessun salvataggio a metà livello.
-- **Rimappatura tastiera** (schermata Comandi, insieme al gamepad): 8 azioni (4 direzioni, salto, scatto, graffio, pausa) con 2 tasti ciascuna, salvate per codice fisico (`KeyboardEvent.code`, funziona con qualsiasi layout) in `localStorage` (`gattoMiao.keyBindings`). Un tasto già usato altrove viene scambiato; rifiutato se un'azione resterebbe senza tasti. Canc svuota uno slot. M (audio), Tab, Meta, F5/F11/F12 non assegnabili; Esc annulla l'ascolto, quindi resta solo come tasto pausa predefinito. I suggerimenti dei livelli usano segnaposto (`{jump}`, `{move}`…) riempiti con i tasti del giocatore.
+- **Rimappatura tastiera** (schermata Comandi, insieme al gamepad): 10 azioni (4 direzioni, salto, scatto, graffio, ruota vista sx/dx, pausa) con 2 tasti ciascuna, salvate per codice fisico (`KeyboardEvent.code`, funziona con qualsiasi layout) in `localStorage` (`gattoMiao.keyBindings`). Un tasto già usato altrove viene scambiato; rifiutato se un'azione resterebbe senza tasti. Canc svuota uno slot. M (audio), Tab, Meta, F5/F11/F12 non assegnabili; Esc annulla l'ascolto, quindi resta solo come tasto pausa predefinito. I suggerimenti dei livelli usano segnaposto (`{jump}`, `{move}`…) riempiti con i tasti del giocatore.
 - **Menu di pausa**: Riprendi / Ricomincia livello (stesse vite, tempo azzerato) / Esci al menu principale (si perde l'avanzamento del livello). Un gioco nel browser non può chiudere la propria scheda, quindi "uscire" porta al menu.
 - **Navigazione menu** con tasti fissi (frecce/WASD, Invio/Spazio, Esc; d-pad/stick, A/Start, B) indipendenti dalla rimappatura.
 - **Suggerimenti** (`hints`) per livello, mostrati in sequenza all'avvio.
@@ -193,3 +194,9 @@ Rotazione camera, arrampicata, salto sulla testa dei nemici.
   - **Comandi in basso** solo per il dispositivo in uso: una riga di tastiera, oppure del gamepad se collegato, niente sugli schermi touch. Le lettere delle scorciatoie stanno nell'angolo delle schede (non su touch).
   - Navigazione: frecce su/giù tra le righe, ←/→ tra le schede, Invio/A; schede alte 86 px (pulsante principale 62, «Altro» 42), comode al tocco. Entrata a cascata.
   - **«Tocca o premi un tasto per iniziare»** alla prima apertura della sessione (sblocca l'audio; mai con `?debug`). **Versione** in basso a destra (`package.json`, `__APP_VERSION__`) e, una volta dopo un aggiornamento, «✨ Novità» con le voci di `core/changelog.ts` (non per un giocatore nuovo).
+
+## Rotazione della vista
+- Q / E (gamepad LB / RB, touch ⟲ ⟳ sotto la pausa) ruotano la vista di 90° in senso antiorario / orario. Ogni livello parte nella vista con cui è stato disegnato.
+- La rotazione è solo visiva (`core/iso.ts`: il mondo è ruotato nel piano prima della proiezione e traslato nel quadrante positivo, così le celle restano celle); fisica, livelli e ghost restano in coordinate del mondo. I comandi seguono lo schermo (destra = destra), la direzione disegnata di gatto e nemici è proiettata nella vista corrente.
+- Al cambio: breve dissolvenza, il terreno viene ricostruito (le facce visibili dipendono dalla vista), gli oggetti piazzati una volta si spostano tramite `render/relayout.ts` (con i loro tween), la camera tiene il gatto nello stesso punto dello schermo.
+- Binding salvati prima della rotazione: le nuove azioni prendono Q/E e LB/RB; RB viene tolto allo scatto (che lo aveva come secondo tasto), altrimenti si ripiega su tasti liberi ([ ] …, LT/RT).

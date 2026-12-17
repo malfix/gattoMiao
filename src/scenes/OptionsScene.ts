@@ -9,7 +9,8 @@ import { addBackButton, MenuNav } from './menuNav';
 
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
 const LISTEN_TIMEOUT_MS = 6000;
-const ROW_H = 22;
+/** Row pitch, px: 17 actions plus headers and buttons must fit above the status line. */
+const ROW_H = 19;
 const DPAD_LEFT = 14;
 const DPAD_RIGHT = 15;
 
@@ -67,10 +68,10 @@ export class OptionsScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const x = width / 2 - 250;
-    let y = height * 0.13;
+    let y = height * 0.12;
     const header = (label: string, extra = '') => {
-      this.add.text(x, y, label, { ...TEXT, fontSize: '18px', color: '#a89cb8' });
-      if (extra) this.add.text(x + 250, y, extra, { ...TEXT, fontSize: '18px', color: '#a89cb8' });
+      this.add.text(x, y, label, { ...TEXT, fontSize: '16px', color: '#a89cb8' });
+      if (extra) this.add.text(x + 250, y, extra, { ...TEXT, fontSize: '16px', color: '#a89cb8' });
       y += ROW_H;
     };
     this.rowTexts = [];
@@ -82,7 +83,7 @@ export class OptionsScene extends Phaser.Scene {
         this.padInfo = this.add.text(x + 120, y - ROW_H, '', { ...TEXT, fontSize: '14px', color: '#bfe6ff' });
       }
       if (row.kind === 'back') y += 6;
-      this.rowTexts.push(this.add.text(x, y, '', { ...TEXT, fontSize: '19px' }));
+      this.rowTexts.push(this.add.text(x, y, '', { ...TEXT, fontSize: '17px' }));
       y += ROW_H;
     });
 

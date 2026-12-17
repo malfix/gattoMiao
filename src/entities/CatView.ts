@@ -2,8 +2,8 @@ import Phaser from 'phaser';
 import type { Breed } from '../core/breeds';
 import { isDashing, ledgeAhead, type Cat } from '../core/cat';
 import { choosePose, viewFor, type Pose } from '../core/catPose';
-import { entityDepth } from '../core/depth';
-import { worldToScreen } from '../core/iso';
+import { entityDepth, frontDiagonal } from '../core/depth';
+import { cellTopCorner, worldToScreen } from '../core/iso';
 import { isOccluded } from '../core/occlusion';
 import type { CollisionWorld } from '../core/world';
 import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } from '../render/catArt';
@@ -218,7 +218,7 @@ export class CatView {
       if (high) {
         const cx = Math.floor(b.x);
         const cy = Math.floor(b.y);
-        const tp = worldToScreen(cx, cy, ground);
+        const tp = cellTopCorner(cx, cy, ground);
         const pulse = 0.55 + 0.25 * Math.sin(this.time * 14);
         this.guideTile.setPosition(tp.x, tp.y).setDepth(groundDepth - 0.5).setAlpha(pulse);
         // Dotted plumb line from the feet to the shadow.
@@ -233,7 +233,7 @@ export class CatView {
     this.ledgeMark.setVisible(!!ledge);
     this.ledgeSign.setVisible(!!ledge && colorblind.get());
     if (ledge) {
-      const tp = worldToScreen(ledge.cx, ledge.cy, ledge.top);
+      const tp = cellTopCorner(ledge.cx, ledge.cy, ledge.top);
       if (colorblind.get()) this.ledgeSign.setText(ledge.reachable ? '✓' : '✕').setPosition(tp.x, tp.y + 16).setDepth(entityDepth(ledge.cx + 0.5, ledge.cy + 0.5, ledge.top, 0.5, 9));
       this.ledgeMark
         .setPosition(tp.x, tp.y)
@@ -243,8 +243,7 @@ export class CatView {
     }
 
     // --- silhouette when terrain in front covers the cat
-    const front = Math.floor(b.x + b.r - 1e-6) + Math.floor(b.y + b.r - 1e-6);
-    const hidden = isOccluded(this.heights, b.x, b.y, b.z, front);
+    const hidden = isOccluded(this.heights, b.x, b.y, b.z, frontDiagonal(b.x, b.y, b.r));
     this.silhouette.setVisible(hidden);
     if (hidden)
       this.silhouette

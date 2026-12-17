@@ -12,7 +12,7 @@ const ALPHA_IDLE = 0.32;
 const ALPHA_DOWN = 0.7;
 const DEPTH = 1000;
 
-type ButtonId = 'jump' | 'dash' | 'scratch' | 'pause';
+type ButtonId = 'jump' | 'dash' | 'scratch' | 'pause' | 'rotateLeft' | 'rotateRight';
 
 interface Button {
   id: ButtonId;
@@ -25,7 +25,8 @@ interface Button {
 
 /**
  * On-screen controls for touch screens, drawn in the HUD: a floating stick (touch anywhere on
- * the left half, drag) and jump / dash / scratch / pause buttons on the right. Multi-touch.
+ * the left half, drag), jump / dash / scratch buttons on the right, and pause plus the two
+ * view-turn buttons (⟲ ⟳) along the top right. Multi-touch.
  * Hidden until the device looks touch-first or the player touches the screen.
  */
 export class TouchControls {
@@ -56,6 +57,9 @@ export class TouchControls {
     this.addButton('dash', w - 222 * k, h - 64 * k, 46 * k, t('touch.dash'));
     this.addButton('scratch', w - 140 * k, h - 214 * k, 46 * k, t('touch.scratch'));
     this.addButton('pause', w - 40, 70, 26, '❚❚');
+    // Turn the view a quarter, under the pause button (small: used now and then).
+    this.addButton('rotateLeft', w - 100, 132, 24, '⟲');
+    this.addButton('rotateRight', w - 40, 132, 24, '⟳');
 
     scene.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.down(p));
     scene.input.on('pointermove', (p: Phaser.Input.Pointer) => this.move(p));
@@ -69,7 +73,7 @@ export class TouchControls {
   private addButton(id: ButtonId, x: number, y: number, r: number, label: string): void {
     const ring = this.scene.add.circle(0, 0, r, 0x1d1a24, 0.35).setStrokeStyle(3, 0xffffff, 0.8);
     const text = this.scene.add
-      .text(0, 0, label, { fontFamily: 'monospace', fontSize: id === 'pause' ? '18px' : `${Math.round(r * 0.36)}px`, color: '#ffffff' })
+      .text(0, 0, label, { fontFamily: 'monospace', fontSize: id === 'pause' ? '18px' : id === 'rotateLeft' || id === 'rotateRight' ? '24px' : `${Math.round(r * 0.36)}px`, color: '#ffffff' })
       .setOrigin(0.5);
     const gfx = this.scene.add.container(x, y, [ring, text]).setDepth(DEPTH).setAlpha(ALPHA_IDLE);
     this.buttons.push({ id, x, y, r, gfx, pointer: null });
@@ -96,12 +100,28 @@ export class TouchControls {
       this.setVisible(true);
     }
     // Generous hit radius: thumbs are imprecise.
-    const b = this.buttons.find((b) => Phaser.Math.Distance.Between(p.worldX, p.worldY, b.x, b.y) < b.r * 1.5);
+    // Nearest button within its hit radius (the small top-right ones have overlapping radii).
+    let b: Button | undefined;
+    let best = Infinity;
+    for (const btn of this.buttons) {
+      const d = Phaser.Math.Distance.Between(p.worldX, p.worldY, btn.x, btn.y);
+      if (d < btn.r * 1.5 && d / btn.r < best) {
+        best = d / btn.r;
+        b = btn;
+      }
+    }
     if (b?.id === 'pause') {
       this.onPause();
       return;
     }
     if (this.blocked()) return;
+    if (b?.id === 'rotateLeft' || b?.id === 'rotateRight') {
+      touchInput.turns += b.id === 'rotateLeft' ? -1 : 1;
+      b.pointer = p.id;
+      b.gfx.setAlpha(ALPHA_DOWN).setScale(0.92);
+      buzz(8);
+      return;
+    }
     if (b) {
       b.pointer = p.id;
       b.gfx.setAlpha(ALPHA_DOWN).setScale(0.92);

@@ -6,7 +6,7 @@ import { isDashing, makeCat, NO_INPUT, placeCat, updateCat, type Cat, type CatEn
 import { updraftAt, windAt } from '../core/mechanics';
 import { cushionBounce } from '../core/cushion';
 import { entityDepth } from '../core/depth';
-import { heightmapScreenBounds } from '../core/iso';
+import { getViewRotation, heightmapScreenBounds, setViewRotation, vecToView } from '../core/iso';
 import { bodyBox } from '../core/physics';
 import {
   loseLife,
@@ -46,6 +46,7 @@ import { fishTotal, heightAt, LevelError, parseLevel, type Level } from '../leve
 import type { CellPoint } from '../level/schema';
 import { afterimage, ring } from '../render/effects';
 import { TerrainRenderer } from '../render/TerrainRenderer';
+import { relayout } from '../render/relayout';
 import { audio } from '../systems/AudioSystem';
 import { buzz } from '../systems/haptics';
 import { stepKindFor, type StepKind } from '../core/footsteps';
@@ -89,6 +90,9 @@ const WATER_COLOR = '#22657e';
 const CAMERA_LERP = 0.12;
 /** Camera aims this far below the cat (px), so more of what is above shows. */
 const CAMERA_OFFSET_Y = 20;
+/** View turn: quick dip to the water colour, the world is turned while hidden (ms). */
+const TURN_FADE_OUT = 90;
+const TURN_FADE_IN = 160;
 
 export class GameScene extends Phaser.Scene {
   level?: Level;
@@ -138,6 +142,8 @@ export class GameScene extends Phaser.Scene {
   freeze = 0;
   /** Lives lost in this level so far (for the no-hit star). */
   hits = 0;
+  /** A view turn is fading out / in. */
+  private turning = false;
 
   constructor() {
     super('Game');
@@ -183,6 +189,7 @@ export class GameScene extends Phaser.Scene {
     this.lockedHintCooldown = 0;
     this.freeze = 0;
     this.hits = 0;
+    this.turning = false;
     this.state = undefined;
     this.cat = undefined;
   }
@@ -232,6 +239,9 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     const level = this.level;
+    // Every level starts in its authored view; only this scene ever turns it.
+    setViewRotation(0, level.width, level.depth);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setViewRotation(0, 0, 0));
     // Custom levels borrow one of the level themes.
     audio.playMusic(this.isCustom ? LEVELS[(level.name.length + level.width) % LEVELS.length]! : this.baseKey);
     if (this.variant === 'cronometro') this.timeLimit = level.par ?? 60;
@@ -290,6 +300,8 @@ export class GameScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     if (!this.cat || !this.world || !this.controls) return;
     const dt = FROZEN ? 0 : delta / 1000;
+    const turn = this.controls.consumeTurn();
+    if (turn !== 0) this.turnView(turn);
     if (!FROZEN) this.terrain?.update(dt);
     if (!this.manualClock) {
       this.controls.poll();
@@ -312,8 +324,9 @@ export class GameScene extends Phaser.Scene {
     const b = this.cat!.body;
     const LEAD = 0.28; // seconds of travel shown ahead
     const MAX = 90;
-    const tx = Phaser.Math.Clamp((b.vx - b.vy) * 32 * LEAD, -MAX, MAX);
-    const ty = Phaser.Math.Clamp((b.vx + b.vy) * 16 * LEAD, -MAX * 0.6, MAX * 0.6);
+    const v = vecToView(b.vx, b.vy);
+    const tx = Phaser.Math.Clamp((v.x - v.y) * 32 * LEAD, -MAX, MAX);
+    const ty = Phaser.Math.Clamp((v.x + v.y) * 16 * LEAD, -MAX * 0.6, MAX * 0.6);
     const k = 1 - Math.exp(-dt * 3);
     this.lookAhead.x += (tx - this.lookAhead.x) * k;
     this.lookAhead.y += (ty - this.lookAhead.y) * k;
@@ -535,7 +548,68 @@ export class GameScene extends Phaser.Scene {
     this.catView!.sync(this.cat!, this.world!);
   }
 
+  /** Current view rotation, quarter turns clockwise (0 = as the level was authored). */
+  get viewRotation(): number {
+    return getViewRotation();
+  }
+
+  /**
+   * Turns the view by `quarters` quarter turns (clockwise positive), with a quick fade.
+   * Ignored outside normal play and while a turn is already showing.
+   */
+  turnView(quarters: number): void {
+    if (this.turning || this.mode !== 'play' || !this.level || quarters % 4 === 0) return;
+    const cam = this.cameras.main;
+    if (FROZEN || !screenEffects.get()) {
+      this.applyTurn(quarters);
+      return;
+    }
+    this.turning = true;
+    const [r, g, b] = [0x22, 0x65, 0x7e]; // WATER_COLOR
+    cam.fadeOut(TURN_FADE_OUT, r, g, b);
+    cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.turning = false;
+      // Died or finished while fading: those own the camera now.
+      if (this.mode !== 'play') return;
+      this.applyTurn(quarters);
+      cam.fadeIn(TURN_FADE_IN, r, g, b);
+    });
+  }
+
+  /**
+   * Turns the view now: the terrain is rebuilt (which faces show depends on the view), things
+   * placed once move to their new spot, and the camera keeps the cat where it was on screen.
+   */
+  applyTurn(quarters: number): void {
+    const level = this.level;
+    if (!level || !this.cat || !this.world || !this.catView) return;
+    const cam = this.cameras.main;
+    const before = { x: this.catView.sprite.x, y: this.catView.sprite.y };
+    setViewRotation(getViewRotation() + quarters, level.width, level.depth);
+    this.terrain?.destroy();
+    this.terrain = new TerrainRenderer(this, level);
+    relayout(this);
+    // Things that move are re-projected every step or frame; draw them at once, facing right.
+    for (const r of this.roombas) r.redraw();
+    for (const c of this.cushions) if (c instanceof MovingCushion) c.redraw();
+    for (const p of this.platforms) p.render();
+    for (const c of this.crumbles) c.render();
+    this.seagull?.render();
+    this.catView.sync(this.cat, this.world);
+    this.setCameraBounds(level);
+    // Keep the cat at the same place on screen: the world swings around it.
+    cam.setScroll(cam.scrollX + this.catView.sprite.x - before.x, cam.scrollY + this.catView.sprite.y - before.y);
+  }
+
   private setupCamera(level: Level): void {
+    const cam = this.cameras.main;
+    this.setCameraBounds(level);
+    cam.setBackgroundColor(WATER_COLOR);
+    cam.startFollow(this.catView!.sprite, true, CAMERA_LERP, CAMERA_LERP, 0, CAMERA_OFFSET_Y);
+  }
+
+  /** Camera bounds around the level as the current view shows it, and the water under it. */
+  private setCameraBounds(level: Level): void {
     const cam = this.cameras.main;
     const b = heightmapScreenBounds(level.heights);
     // Pad, then grow to at least the viewport (in world units: the camera is zoomed by DPR) so small levels stay centred.
@@ -552,9 +626,7 @@ export class GameScene extends Phaser.Scene {
       h = cam.displayHeight;
     }
     cam.setBounds(x, y, w, h);
-    cam.setBackgroundColor(WATER_COLOR);
     this.terrain?.addWaterBackground(x, y, w, h);
-    cam.startFollow(this.catView!.sprite, true, CAMERA_LERP, CAMERA_LERP, 0, CAMERA_OFFSET_Y);
   }
 
   private showError(message: string): void {

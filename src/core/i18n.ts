@@ -174,6 +174,8 @@ const IT = {
   'action.jump': 'Salto',
   'action.dash': 'Scatto',
   'action.scratch': 'Graffio',
+  'action.rotateLeft': 'Ruota sx',
+  'action.rotateRight': 'Ruota dx',
   'action.pause': 'Pausa',
   // key and button names
   'key.Space': 'Spazio',
@@ -435,6 +437,8 @@ const EN: Record<MsgKey, string> = {
   'action.jump': 'Jump',
   'action.dash': 'Dash',
   'action.scratch': 'Scratch',
+  'action.rotateLeft': 'Turn left',
+  'action.rotateRight': 'Turn right',
   'action.pause': 'Pause',
   'key.Space': 'Space',
   'key.Enter': 'Enter',

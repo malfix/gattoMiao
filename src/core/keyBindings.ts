@@ -6,7 +6,7 @@
 
 import { t } from './i18n';
 
-export const KEY_ACTIONS = ['up', 'down', 'left', 'right', 'jump', 'dash', 'scratch', 'pause'] as const;
+export const KEY_ACTIONS = ['up', 'down', 'left', 'right', 'jump', 'dash', 'scratch', 'rotateLeft', 'rotateRight', 'pause'] as const;
 export type KeyAction = (typeof KEY_ACTIONS)[number];
 export type KeySlots = [string | null, string | null];
 export type KeyBindings = Record<KeyAction, KeySlots>;
@@ -22,8 +22,16 @@ export const DEFAULT_KEY_BINDINGS: Readonly<KeyBindings> = Object.freeze({
   jump: ['Space', null],
   dash: ['KeyK', 'ShiftLeft'],
   scratch: ['KeyJ', null],
+  rotateLeft: ['KeyQ', null],
+  rotateRight: ['KeyE', null],
   pause: ['Escape', null],
 } as KeyBindings);
+
+/**
+ * Keys tried, in order, for an action added after the player saved their bindings when its
+ * default key is already taken (an action must always keep a key).
+ */
+const FALLBACK_KEYS: readonly string[] = ['BracketLeft', 'BracketRight', 'Comma', 'Period', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'KeyZ', 'KeyX', 'KeyC', 'KeyV'];
 
 /**
  * Keys that cannot be bound: M toggles audio, and system keys would fight the browser.
@@ -124,11 +132,22 @@ export function parseKeyBindings(raw: string | null | undefined): KeyBindings {
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) return def;
   const out = cloneKeyBindings(DEFAULT_KEY_BINDINGS);
+  const missing: KeyAction[] = [];
   for (const a of KEY_ACTIONS) {
     const v = (data as Record<string, unknown>)[a];
+    if (!(a in data)) missing.push(a);
     if (!Array.isArray(v) || v.length !== 2) continue;
     const slots = v.map((c) => (typeof c === 'string' && (isBindableKey(c) || (a === 'pause' && c === 'Escape')) ? c : null)) as KeySlots;
     if (slots[0] !== null || slots[1] !== null) out[a] = slots[0] === slots[1] ? [slots[0], null] : slots;
+  }
+  // Actions newer than the saved bindings keep their default keys unless the player already uses
+  // them for something else: then they get the first free fallback key.
+  const stored = new Set(KEY_ACTIONS.filter((a) => !missing.includes(a)).flatMap((a) => out[a]));
+  for (const a of missing) {
+    const slots = out[a].map((c) => (c !== null && stored.has(c) ? null : c)) as KeySlots;
+    if (slots[0] === null && slots[1] === null) slots[0] = FALLBACK_KEYS.find((k) => !stored.has(k)) ?? null;
+    out[a] = slots[0] === null ? [slots[1], null] : slots;
+    for (const c of out[a]) if (c !== null) stored.add(c);
   }
   const all = KEY_ACTIONS.flatMap((a) => out[a]).filter((c) => c !== null);
   return new Set(all).size === all.length ? out : def;

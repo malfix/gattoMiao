@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { TILE_W, TILE_Z } from '../config';
 import { blockDepth, entityDepth } from '../core/depth';
-import { worldToScreen } from '../core/iso';
+import { cellTopCorner, vecFromView, worldToScreen } from '../core/iso';
 import { heightAt, type Level } from '../level/loader';
 import type { Material } from '../level/schema';
 import { cellHash } from './canvasKit';
@@ -11,13 +11,20 @@ import { BLOCK_PAD, BLOCK_TEX_H } from './outdoorArt';
 import { DECO_ANCHOR, DECO_H, DECO_W, WATER_FRAMES, type DecoKind, type Edge } from './waterArt';
 import { aoKey, DECO_VARIANTS, decoKey, EDGES, ensureColumnTexture, flushAtlas, foamKey, rimKey, tex, waterKey, waterRectKey } from './outdoorTextures';
 
-/** Neighbour cell across each edge of a tile top (see EDGES). */
+/** Neighbour across each screen edge of a tile top (see EDGES), as a view-space offset. */
 const NEIGHBOUR: Record<Edge, [number, number]> = {
   br: [0, -1],
   fr: [1, 0],
   fl: [0, 1],
   bl: [-1, 0],
 };
+
+/** World offset of the neighbour across screen edge `e` under the current view rotation. */
+function neighbour(e: Edge): [number, number] {
+  const [dx, dy] = NEIGHBOUR[e];
+  const w = vecFromView(dx, dy);
+  return [w.x, w.y];
+}
 
 /** Height of the water surface, tiles: it laps over the foot of the columns. */
 export const WATER_Z = 0.2;
@@ -70,11 +77,16 @@ export class TerrainRenderer {
         const variant = cellHash(cx, cy) % VARIANTS;
         // Cubes covered by the column above and both front neighbours are never seen; they are
         // always the lowest ones, so the visible part is the range zmin..h-1, drawn as one image.
-        const frontMin = Math.min(heightAt(level, cx + 1, cy), heightAt(level, cx, cy + 1));
+        // Front neighbours are across the front-right and front-left edges (they turn with the view).
+        const [rx, ry] = neighbour('fr');
+        const [lx, ly] = neighbour('fl');
+        const frontR = heightAt(level, cx + rx, cy + ry);
+        const frontL = heightAt(level, cx + lx, cy + ly);
+        const frontMin = Math.min(frontR, frontL);
         const zmin = Math.min(h - 1, frontMin);
         // The bottom block gets a wet, algae-streaked foot on the faces that stand in water.
-        const wet = { L: heightAt(level, cx, cy + 1) === 0, R: heightAt(level, cx + 1, cy) === 0 };
-        const p = worldToScreen(cx, cy, h);
+        const wet = { L: frontL === 0, R: frontR === 0 };
+        const p = cellTopCorner(cx, cy, h);
         const img = scene.add
           .image(p.x, p.y, ...ensureColumnTexture(scene, material, variant, zmin, h, wet, maxH))
           .setOrigin(0.5, BLOCK_PAD / (BLOCK_TEX_H + (h - 1 - zmin) * TILE_Z))
@@ -102,6 +114,18 @@ export class TerrainRenderer {
     this.background.tilePositionY = (y - oy) * DPR;
   }
 
+  /** Removes everything this renderer added (to rebuild it after the view turns). */
+  destroy(): void {
+    for (const img of [...this.blocks, ...this.overlays, ...this.decorations]) img.destroy();
+    for (const t of this.water) {
+      t.img.destroy();
+      for (const f of t.foam) f.img.destroy();
+    }
+    this.background?.destroy();
+    this.blocks.length = this.overlays.length = this.decorations.length = this.water.length = 0;
+    this.background = undefined;
+  }
+
   /** Advances the water animation. */
   update(dt: number): void {
     this.waterTime += dt;
@@ -119,13 +143,13 @@ export class TerrainRenderer {
     const { level, scene } = this;
     let shallow = false;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (heightAt(level, cx + dx, cy + dy) > 0) shallow = true;
-    const p = worldToScreen(cx, cy, WATER_Z);
+    const p = cellTopCorner(cx, cy, WATER_Z);
     // Above the columns behind (they stand in the water), below anything in this cell.
     const depth = blockDepth(cx, cy, 0) + 1;
     const img = scene.add.image(p.x, p.y, ...tex(scene, waterKey(0, shallow))).setOrigin(0.5, 0).setDepth(depth);
     const foam: WaterTile['foam'] = [];
     for (const edge of EDGES) {
-      const [dx, dy] = NEIGHBOUR[edge];
+      const [dx, dy] = neighbour(edge);
       if (heightAt(level, cx + dx, cy + dy) > 0)
         foam.push({ edge, img: scene.add.image(p.x, p.y, ...tex(scene, foamKey(edge, 0))).setOrigin(0.5, 0).setDepth(depth + 0.1) });
     }
@@ -162,11 +186,11 @@ export class TerrainRenderer {
   }
 
   private addEdgeOverlays(cx: number, cy: number, h: number): void {
-    const p = worldToScreen(cx, cy, h);
+    const p = cellTopCorner(cx, cy, h);
     // Just above the column's top cube, below any entity standing on it (entity bias ≥ 1).
     const depth = blockDepth(cx, cy, h - 1) + 0.5;
     for (const e of EDGES) {
-      const [dx, dy] = NEIGHBOUR[e];
+      const [dx, dy] = neighbour(e);
       const n = heightAt(this.level, cx + dx, cy + dy);
       const key = n < h ? rimKey(e) : n > h ? aoKey(e) : null;
       if (key) this.overlays.push(this.scene.add.image(p.x, p.y, ...tex(this.scene, key)).setOrigin(0.5, 0).setDepth(depth));

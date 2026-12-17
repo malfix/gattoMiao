@@ -1,5 +1,7 @@
 /** Which drawing of the cat to show, chosen from its physical state. Pure: no Phaser. */
 
+import { vecToView } from './iso';
+
 export type PoseName = 'idle' | 'blink' | 'run' | 'jump' | 'fall' | 'dash' | 'scratch' | 'sit' | 'sleep' | 'climb';
 
 /** Frames per pose; every frame is a separate generated texture. */
@@ -84,8 +86,10 @@ const OCTANTS: ViewChoice[] = [
  * so the 8 movement directions of the controls map one-to-one onto the drawings.
  */
 export function viewFor(facingX: number, facingY: number): ViewChoice {
-  const sx = facingX - facingY;
-  const sy = (facingX + facingY) / 2;
+  // The view may be rotated: project the facing as it shows on screen.
+  const f = vecToView(facingX, facingY);
+  const sx = f.x - f.y;
+  const sy = (f.x + f.y) / 2;
   if (Math.abs(sx) < 1e-9 && Math.abs(sy) < 1e-9) return OCTANTS[0]!;
   const a = Math.atan2(sy, sx);
   const i = ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;

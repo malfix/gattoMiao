@@ -5,7 +5,7 @@
 
 import { t } from './i18n';
 
-export const PAD_ACTIONS = ['jump', 'dash', 'scratch', 'pause'] as const;
+export const PAD_ACTIONS = ['jump', 'dash', 'scratch', 'rotateLeft', 'rotateRight', 'pause'] as const;
 export type PadAction = (typeof PAD_ACTIONS)[number];
 export type PadBindings = Record<PadAction, number[]>;
 
@@ -35,17 +35,18 @@ const MAX_BUTTON = 31;
 
 export const DEFAULT_PAD_BINDINGS: Readonly<PadBindings> = Object.freeze({
   jump: [0],
-  dash: [1, 5],
+  dash: [1],
   scratch: [2],
+  rotateLeft: [4],
+  rotateRight: [5],
   pause: [9],
 });
 
-export const cloneBindings = (b: Readonly<PadBindings>): PadBindings => ({
-  jump: [...b.jump],
-  dash: [...b.dash],
-  scratch: [...b.scratch],
-  pause: [...b.pause],
-});
+/** Buttons tried for an action added after the bindings were saved, when its defaults are taken. */
+const FALLBACK_BUTTONS: Partial<Record<PadAction, number[]>> = { rotateLeft: [6], rotateRight: [7] };
+
+export const cloneBindings = (b: Readonly<PadBindings>): PadBindings =>
+  Object.fromEntries(PAD_ACTIONS.map((a) => [a, [...b[a]]])) as PadBindings;
 
 const DPAD = { 12: 'pad.up', 13: 'pad.down', 14: 'pad.left', 15: 'pad.right' } as const;
 
@@ -88,14 +89,35 @@ export function parseBindings(raw: string | null | undefined): PadBindings {
   }
   if (!data || typeof data !== 'object') return out;
   const used = new Set<number>();
+  const missing: PadAction[] = [];
   for (const action of PAD_ACTIONS) {
     const v = (data as Record<string, unknown>)[action];
+    if (!(action in data)) missing.push(action);
     if (!Array.isArray(v)) continue;
     const buttons = [...new Set(v.filter((x): x is number => typeof x === 'number' && isBindable(x)))];
     if (buttons.length > 0 && buttons.every((x) => !used.has(x))) {
       out[action] = buttons;
       buttons.forEach((x) => used.add(x));
     }
+  }
+  // Actions newer than the saved bindings take their default buttons from an action that has
+  // others to spare (dash used to own RB as a second button), or a free fallback button.
+  for (const action of missing) {
+    const mine: number[] = [];
+    for (const x of DEFAULT_PAD_BINDINGS[action]) {
+      const owner = PAD_ACTIONS.find((a) => a !== action && !missing.includes(a) && out[a].includes(x));
+      if (!owner) mine.push(x);
+      else if (out[owner].length > 1) {
+        out[owner] = out[owner].filter((y) => y !== x);
+        mine.push(x);
+      }
+    }
+    if (mine.length === 0) {
+      const taken = new Set(PAD_ACTIONS.filter((a) => a !== action).flatMap((a) => out[a]));
+      const free = (FALLBACK_BUTTONS[action] ?? []).find((x) => !taken.has(x));
+      if (free !== undefined) mine.push(free);
+    }
+    if (mine.length > 0) out[action] = mine;
   }
   // Defaults restored above may collide with stored buttons: start over if so.
   const all = PAD_ACTIONS.flatMap((a) => out[a]);

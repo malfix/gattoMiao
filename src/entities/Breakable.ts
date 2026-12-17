@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { box } from '../core/aabb';
 import { entityDepth } from '../core/depth';
-import { worldToScreen } from '../core/iso';
+import { cellTopCorner, worldToScreen } from '../core/iso';
+import { pin } from '../render/relayout';
 import { makeSolid, type CollisionWorld, type Solid } from '../core/world';
 import type { BreakableDef } from '../level/schema';
 import { tex } from '../render/outdoorTextures';
@@ -32,12 +33,13 @@ export class Breakable {
     this.z = def.z ?? surfaceZ;
     this.solid = world.addSolid(makeSolid(box(def.x + m, def.y + m, this.z, def.x + 1 - m, def.y + 1 - m, this.z + CRATE_SIZE)));
     // The unit-cube texture scaled down projects exactly onto the smaller box (projection is linear).
-    const top = worldToScreen(def.x + m, def.y + m, this.z + CRATE_SIZE);
+    const top = cellTopCorner(def.x, def.y, this.z + CRATE_SIZE, CRATE_SIZE);
     this.sprite = scene.add
       .image(top.x, top.y, ...tex(scene, TEX.crate))
       .setOrigin(0.5, 0)
       .setScale(CRATE_SIZE)
       .setDepth(entityDepth(this.x, this.y, this.z, CRATE_SIZE / 2, 4));
+    pin(scene, this.sprite, this.x, this.y, this.z, { depth: () => entityDepth(this.x, this.y, this.z, CRATE_SIZE / 2, 4) });
   }
 
   break(): void {

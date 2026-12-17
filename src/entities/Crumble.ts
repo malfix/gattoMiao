@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 import { box, intersects, type Box3 } from '../core/aabb';
-import { DEPTH_DIAGONAL, DEPTH_Z } from '../core/depth';
-import { worldToScreen } from '../core/iso';
+import { cellDiagonal, DEPTH_DIAGONAL, DEPTH_Z } from '../core/depth';
+import { cellTopCorner } from '../core/iso';
 import { makeCrumble, stepCrumble, type CrumbleState } from '../core/mechanics';
 import { makeSolid, type CollisionWorld, type Solid } from '../core/world';
 import { tex } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
+import { pin } from '../render/relayout';
 
 const THICKNESS = 0.25;
 
@@ -25,11 +26,19 @@ export class Crumble {
     readonly z: number,
   ) {
     this.solid = world.addSolid(makeSolid(box(cx, cy, z - THICKNESS, cx + 1, cy + 1, z)));
-    this.home = worldToScreen(cx, cy, z);
+    this.home = cellTopCorner(cx, cy, z);
+    const depth = () => cellDiagonal(cx, cy) * DEPTH_DIAGONAL + (z - THICKNESS) * DEPTH_Z + 2;
     this.sprite = scene.add
       .image(this.home.x, this.home.y, ...tex(scene, TEX.crumble))
       .setOrigin(0.5, 0)
-      .setDepth((cx + cy) * DEPTH_DIAGONAL + (z - THICKNESS) * DEPTH_Z + 2);
+      .setDepth(depth());
+    pin(scene, this.sprite, cx + 0.5, cy + 0.5, z, {
+      depth,
+      moved: (dx, dy) => {
+        this.home.x += dx;
+        this.home.y += dy;
+      },
+    });
   }
 
   /** Returns 'fell' or 'back' when the planks drop or reappear. */

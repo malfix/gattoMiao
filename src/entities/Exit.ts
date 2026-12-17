@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { box, type Box3 } from '../core/aabb';
 import { entityDepth } from '../core/depth';
 import { worldToScreen } from '../core/iso';
+import { pin } from '../render/relayout';
 import { tex } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
 
@@ -23,6 +24,7 @@ export class Exit {
       .image(p.x, p.y + 8, ...tex(scene, open ? TEX.kennelOpen : TEX.kennelLocked))
       .setOrigin(0.5, 1)
       .setDepth(entityDepth(x, y, z, 0.45, 2));
+    pin(scene, this.sprite, x, y, z, { depth: () => entityDepth(x, y, z, 0.45, 2) });
   }
 
   open(): void {

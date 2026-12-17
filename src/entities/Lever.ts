@@ -1,14 +1,15 @@
 import Phaser from 'phaser';
 import { TILE_Z } from '../config';
 import { box, intersects, type Box3 } from '../core/aabb';
-import { blockDepth, DEPTH_DIAGONAL, DEPTH_Z, entityDepth } from '../core/depth';
-import { worldToScreen } from '../core/iso';
+import { blockDepth, cellDiagonal, DEPTH_DIAGONAL, DEPTH_Z, entityDepth } from '../core/depth';
+import { cellTopCorner, worldToScreen } from '../core/iso';
 import { makeSolid, type CollisionWorld, type Solid } from '../core/world';
 import type { SwitchDef } from '../level/schema';
 import { GATE_BLOCKS } from '../render/propArt';
 import { tex } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
 import { goodColor } from '../render/palette';
+import { pin } from '../render/relayout';
 
 const BRIDGE_THICKNESS = 0.25;
 const GATE_INSET = 0.04;
@@ -49,11 +50,12 @@ export class Lever {
   ) {
     const c = worldToScreen(def.x + 0.5, def.y + 0.5, z);
     if (plateTime !== null) {
-      const top = worldToScreen(def.x, def.y, z);
+      const top = cellTopCorner(def.x, def.y, z);
       this.sprite = scene.add
         .image(top.x, top.y, ...tex(scene, TEX.plate))
         .setOrigin(0.5, 0)
         .setDepth(entityDepth(def.x + 0.5, def.y + 0.5, z, 0.5, 1));
+      pin(scene, this.sprite, def.x + 0.5, def.y + 0.5, z, { depth: () => entityDepth(def.x + 0.5, def.y + 0.5, z, 0.5, 1) });
       // Standing on it (feet on the cell top) presses it.
       this.hitbox = box(def.x + 0.15, def.y + 0.15, z, def.x + 0.85, def.y + 0.85, z + 0.15);
     } else {
@@ -61,30 +63,37 @@ export class Lever {
         .image(c.x, c.y, ...tex(scene, TEX.leverOff))
         .setOrigin(LEVER_ORIGIN.x, LEVER_ORIGIN.y)
         .setDepth(entityDepth(def.x + 0.5, def.y + 0.5, z, 0.3, 3));
+      pin(scene, this.sprite, def.x + 0.5, def.y + 0.5, z, { depth: () => entityDepth(def.x + 0.5, def.y + 0.5, z, 0.3, 3) });
       this.hitbox = box(def.x + 0.2, def.y + 0.2, z, def.x + 0.8, def.y + 0.8, z + 0.7);
     }
 
     const bz = def.z ?? z;
     for (const [x, y] of def.bridge) {
-      const p = worldToScreen(x, y, bz);
+      const p = cellTopCorner(x, y, bz);
+      const depth = () => cellDiagonal(x, y) * DEPTH_DIAGONAL + (bz - BRIDGE_THICKNESS) * DEPTH_Z + 2;
       const sprite = scene.add
         .image(p.x, p.y + bz * TILE_Z, ...tex(scene, TEX.slab))
         .setOrigin(0.5, 0)
         .setAlpha(0)
         .setVisible(false)
-        .setDepth((x + y) * DEPTH_DIAGONAL + (bz - BRIDGE_THICKNESS) * DEPTH_Z + 2);
-      this.bridges.push({ solid: makeSolid(box(x, y, bz - BRIDGE_THICKNESS, x + 1, y + 1, bz)), sprite, y: p.y });
+        .setDepth(depth());
+      const bridge: Bridge = { solid: makeSolid(box(x, y, bz - BRIDGE_THICKNESS, x + 1, y + 1, bz)), sprite, y: p.y };
+      pin(scene, sprite, x + 0.5, y + 0.5, bz, { depth, moved: (_dx, dy) => (bridge.y += dy) });
+      this.bridges.push(bridge);
     }
     for (const [x, y] of def.gate) {
       const h = world.heightAt(x, y);
-      const top = worldToScreen(x, y, h + GATE_BLOCKS);
+      const top = cellTopCorner(x, y, h + GATE_BLOCKS);
       const texH = 32 + GATE_BLOCKS * TILE_Z + GATE_TEX_PAD;
+      const depth = () => blockDepth(x, y, h + GATE_BLOCKS - 1) + 0.5;
       const sprite = scene.add
         .image(top.x, top.y, ...tex(scene, TEX.gate))
         .setOrigin(0.5, GATE_TEX_PAD / texH)
-        .setDepth(blockDepth(x, y, h + GATE_BLOCKS - 1) + 0.5);
+        .setDepth(depth());
       const solid = world.addSolid(makeSolid(box(x + GATE_INSET, y + GATE_INSET, h, x + 1 - GATE_INSET, y + 1 - GATE_INSET, h + GATE_BLOCKS)));
-      this.gates.push({ solid, sprite, y: top.y });
+      const gate: Gate = { solid, sprite, y: top.y };
+      pin(scene, sprite, x + 0.5, y + 0.5, h + GATE_BLOCKS, { depth, moved: (_dx, dy) => (gate.y += dy) });
+      this.gates.push(gate);
     }
   }
 

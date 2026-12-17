@@ -4,7 +4,7 @@ import { entityDepth } from '../core/depth';
 import { hitBrain, isHarmless, isVulnerable, makeBrain, stepBrain, type EnemyBrain, type EnemySense } from '../core/enemyAI';
 import { viewFor, type PoseName } from '../core/catPose';
 import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } from '../render/catArt';
-import { worldToScreen } from '../core/iso';
+import { vecToView, worldToScreen } from '../core/iso';
 import type { CollisionWorld } from '../core/world';
 import type { EnemyDef, EnemyType } from '../level/schema';
 import { ENEMY_FRAMES, HOG_BALL_FRAME } from '../render/enemyArt';
@@ -97,9 +97,6 @@ export class Roomba {
       this.fx = (this.x - prevX) / moved;
       this.fy = (this.y - prevY) / moved;
     }
-    // Only the hedgehog is drawn in profile; crab and frog face the camera.
-    const sdx = this.x - prevX - (this.y - prevY);
-    if (this.type === 'riccio' && Math.abs(sdx) > 1e-6) this.sprite.setFlipX(sdx < 0);
     if (prevMode !== 'spotted' && this.brain.mode === 'spotted') this.exclaim();
     this.animate(moved > 1e-6);
   }
@@ -132,6 +129,13 @@ export class Roomba {
       hop = Math.sin(Math.min(1, (0.35 - b.timer) / 0.2) * Math.PI) * 5;
     } else if (moving) frame = Math.floor(this.walked / STRIDE) % ENEMY_FRAMES[this.type];
     this.sprite.setTexture(...tex(this.scene, enemyKey(this.type, frame)));
+    // Only the hedgehog is drawn in profile (facing right); crab and frog face the camera.
+    // Its last walking direction is projected through the current view every frame, so it
+    // keeps facing the right way when the view turns, even standing still.
+    if (this.type === 'riccio') {
+      const v = vecToView(this.fx, this.fy);
+      if (Math.abs(v.x - v.y) > 1e-6) this.sprite.setFlipX(v.x - v.y < 0);
+    }
     const s = worldToScreen(this.x, this.y, this.z);
     this.sprite.setPosition(s.x + jitter, s.y - b.lift * TILE_Z - Math.max(0, hop));
   }
@@ -144,6 +148,13 @@ export class Roomba {
     this.sprite.setTexture(catTextureKey(RIVAL_SKIN, pose, pose === 'idle' || pose === 'run' ? frame : 0, view)).setFlipX(flip);
     const s = worldToScreen(this.x, this.y, this.z);
     this.sprite.setPosition(s.x, s.y + 2);
+  }
+
+  /** Re-projects the sprite where it is now, facing the right way (after the view turns). */
+  redraw(): void {
+    if (this.dead) return;
+    this.place();
+    this.animate(false);
   }
 
   private place(): void {

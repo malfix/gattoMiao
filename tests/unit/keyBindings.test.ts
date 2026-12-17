@@ -91,4 +91,20 @@ describe('key bindings', () => {
     const b = ok(rebindKey(def(), 'jump', 0, 'KeyZ'));
     expect(fillKeyHints('{jump}: salta, {scratch}: graffia, {nope}', b)).toBe('Z: salta, J: graffia, {nope}');
   });
+
+  it('gives the view-turn actions Q / E when migrating bindings saved before them', () => {
+    const old = { up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], jump: ['Space', null], dash: ['KeyK', 'ShiftLeft'], scratch: ['KeyJ', null], pause: ['Escape', null] };
+    const b = parseKeyBindings(JSON.stringify(old));
+    expect(b.rotateLeft).toEqual(['KeyQ', null]);
+    expect(b.rotateRight).toEqual(['KeyE', null]);
+    expect(b.dash).toEqual(['KeyK', 'ShiftLeft']);
+  });
+
+  it('keeps a custom key on Q and gives the turn action a free fallback key', () => {
+    const old = { up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], jump: ['Space', null], dash: ['KeyQ', 'ShiftLeft'], scratch: ['KeyJ', null], pause: ['Escape', null] };
+    const b = parseKeyBindings(JSON.stringify(old));
+    expect(b.dash).toEqual(['KeyQ', 'ShiftLeft']);
+    expect(b.rotateLeft).toEqual(['BracketLeft', null]);
+    expect(b.rotateRight).toEqual(['KeyE', null]);
+  });
 });

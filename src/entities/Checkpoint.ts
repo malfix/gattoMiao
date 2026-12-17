@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { box, type Box3 } from '../core/aabb';
 import { entityDepth } from '../core/depth';
 import { worldToScreen } from '../core/iso';
+import { pin } from '../render/relayout';
 import { tex } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
 
@@ -21,6 +22,7 @@ export class Checkpoint {
     this.hitbox = box(x - 0.4, y - 0.4, z, x + 0.4, y + 0.4, z + 0.8);
     const p = worldToScreen(x, y, z);
     this.sprite = scene.add.image(p.x, p.y + 4, ...tex(scene, TEX.bowl)).setOrigin(0.5, 1).setDepth(entityDepth(x, y, z, 0.3, 3));
+    pin(scene, this.sprite, x, y, z, { depth: () => entityDepth(x, y, z, 0.3, 3) });
   }
 
   activate(): void {

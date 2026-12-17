@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { box } from '../core/aabb';
 import { DEPTH_DIAGONAL, DEPTH_Z } from '../core/depth';
-import { worldToScreen } from '../core/iso';
+import { cellTopCorner, toView } from '../core/iso';
 import { makePatrol, stepPatrol, type Patrol } from '../core/patrol';
 import { makeSolid, type CollisionWorld, type Solid } from '../core/world';
 import type { PlatformDef } from '../level/schema';
@@ -50,10 +50,11 @@ export class MovingPlatform {
     this.pieces.forEach((img, k) => {
       const i = k % w;
       const j = Math.floor(k / w);
-      const top = worldToScreen(b.minX + i, b.minY + j, b.maxZ);
-      // Sorted by the piece's min corner: anything standing on it has its front corner in
+      const top = cellTopCorner(b.minX + i, b.minY + j, b.maxZ);
+      // Sorted by the piece's min (view) corner: anything standing on it has its front corner in
       // the same or a later diagonal, so riders always draw on top of the platform.
-      const diag = Math.floor(b.minX + i + 1e-6) + Math.floor(b.minY + j + 1e-6);
+      const v = toView(b.minX + i + 0.5, b.minY + j + 0.5);
+      const diag = Math.floor(v.x - 0.5 + 1e-6) + Math.floor(v.y - 0.5 + 1e-6);
       img.setPosition(top.x, top.y).setDepth(diag * DEPTH_DIAGONAL + b.minZ * DEPTH_Z + 2);
     });
   }

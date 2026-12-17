@@ -61,8 +61,9 @@ npm run test:visual  # confronto screenshot dei livelli (solo in locale, macOS)
 |---|---|---|
 | Muovi | WASD / frecce | stick sinistro / d-pad |
 | Salta (di nuovo in aria = doppio salto; tieni premuto per saltare più in alto) | Spazio | A |
-| Scatto | K / Shift | B / RB |
+| Scatto | K / Shift | B |
 | Graffio | J | X |
+| Ruota la vista di 90° (⟲ / ⟳; touch: pulsanti sotto ❚❚) | Q / E | LB / RB |
 | Pausa | Esc | Start (Menu) |
 | Audio on/off (effetti e musica) | M | — |
 | Continua / scheda scelta (dal menu) | Invio, frecce | A, d-pad |

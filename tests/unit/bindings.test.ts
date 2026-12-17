@@ -20,8 +20,10 @@ const expectValid = (b: PadBindings) => {
 describe('pad bindings', () => {
   it('defaults match the documented Xbox layout', () => {
     expect(describeAction(DEFAULT_PAD_BINDINGS, 'jump')).toBe('A');
-    expect(describeAction(DEFAULT_PAD_BINDINGS, 'dash')).toBe('B / RB');
+    expect(describeAction(DEFAULT_PAD_BINDINGS, 'dash')).toBe('B');
     expect(describeAction(DEFAULT_PAD_BINDINGS, 'scratch')).toBe('X');
+    expect(describeAction(DEFAULT_PAD_BINDINGS, 'rotateLeft')).toBe('LB');
+    expect(describeAction(DEFAULT_PAD_BINDINGS, 'rotateRight')).toBe('RB');
     expect(describeAction(DEFAULT_PAD_BINDINGS, 'pause')).toBe('Menu');
     expectValid({ ...DEFAULT_PAD_BINDINGS });
   });
@@ -30,7 +32,8 @@ describe('pad bindings', () => {
     const b = rebind(DEFAULT_PAD_BINDINGS, 'scratch', 3);
     expect(b.scratch).toEqual([3]);
     expect(b.jump).toEqual([0]);
-    expect(b.dash).toEqual([1, 5]);
+    expect(b.dash).toEqual([1]);
+    expect(b.rotateRight).toEqual([5]);
     expectValid(b);
   });
 
@@ -40,8 +43,9 @@ describe('pad bindings', () => {
   });
 
   it('steals a button from another action that still has others', () => {
-    const b = rebind(DEFAULT_PAD_BINDINGS, 'jump', 5); // RB was a dash button
-    expect(b.jump).toEqual([5]);
+    const start = { ...DEFAULT_PAD_BINDINGS, dash: [1, 3] };
+    const b = rebind(start, 'jump', 3); // Y was a second dash button
+    expect(b.jump).toEqual([3]);
     expect(b.dash).toEqual([1]);
     expectValid(b);
   });
@@ -85,6 +89,24 @@ describe('pad bindings', () => {
 
   it('keeps valid actions from partial data', () => {
     expect(parseBindings('{"scratch":[3]}').scratch).toEqual([3]);
+  });
+
+  it('gives the view-turn actions LB / RB when migrating bindings saved before them', () => {
+    // Old defaults: dash had RB as a second button, no turn actions yet.
+    const b = parseBindings('{"jump":[0],"dash":[1,5],"scratch":[2],"pause":[9]}');
+    expect(b.dash).toEqual([1]);
+    expect(b.rotateLeft).toEqual([4]);
+    expect(b.rotateRight).toEqual([5]);
+    expectValid(b);
+  });
+
+  it('keeps old custom bindings and falls back to the triggers when LB / RB are taken', () => {
+    const b = parseBindings('{"jump":[4],"dash":[5],"scratch":[2],"pause":[9]}');
+    expect(b.jump).toEqual([4]);
+    expect(b.dash).toEqual([5]);
+    expect(b.rotateLeft).toEqual([6]);
+    expect(b.rotateRight).toEqual([7]);
+    expectValid(b);
   });
 
   it('rejects stored data whose buttons collide', () => {

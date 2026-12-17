@@ -11,6 +11,8 @@ export const touchInput = {
   moveY: 0,
   jumpHeld: false,
   latched: { jump: false, dash: false, scratch: false },
+  /** View turns asked for by the ⟲ / ⟳ buttons, clockwise positive (read by InputSystem.consumeTurn). */
+  turns: 0,
 
   /** Clears held state (e.g. when the game is paused or a scene restarts). */
   release(): void {

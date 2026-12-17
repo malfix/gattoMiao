@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { bossHurts, bossVulnerable, hitBoss, makeBoss, stepBoss, stoneHits, type Boss, type BossSense } from '../core/boss';
 import { entityDepth } from '../core/depth';
-import { worldToScreen } from '../core/iso';
+import { cellTopCorner, worldToScreen } from '../core/iso';
 import { GULL_ORIGIN_Y, gullKey, tex } from '../render/outdoorTextures';
 import { ENEMY_RES } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
@@ -108,7 +108,7 @@ export class Seagull {
     const aiming = b.phase === 'aim' || b.phase === 'dive';
     this.target.setVisible(aiming);
     if (aiming) {
-      const tp = worldToScreen(Math.floor(b.tx), Math.floor(b.ty), b.floorZ);
+      const tp = cellTopCorner(Math.floor(b.tx), Math.floor(b.ty), b.floorZ);
       this.target.setPosition(tp.x, tp.y).setAlpha(b.phase === 'dive' ? 0.6 : 0.3 + 0.2 * Math.sin(this.time * 18)).setDepth(this.markDepth ?? entityDepth(b.tx, b.ty, b.floorZ, 0.5, 0.5));
     }
     // Stones: falling sprite + a shrinking mark where it will land.

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { blockDepth } from '../core/depth';
-import { worldToScreen } from '../core/iso';
+import { cellTopCorner } from '../core/iso';
+import { pin } from '../render/relayout';
 import { TIDE_FLOODS, tideLevel } from '../core/mechanics';
 import type { Level } from '../level/loader';
 import type { TideDef } from '../level/schema';
@@ -21,8 +22,10 @@ export class Tide {
     for (let y = 0; y < lv.depth; y++)
       for (let x = 0; x < lv.width; x++) {
         if (lv.heights[y]![x] !== TIDE_FLOODS) continue;
-        const p = worldToScreen(x, y, TIDE_FLOODS + 0.12);
-        this.tiles.push(scene.add.image(p.x, p.y, ...tex(scene, waterKey(0, true))).setOrigin(0.5, 0).setDepth(blockDepth(x, y, TIDE_FLOODS - 1) + 0.7).setAlpha(0));
+        const p = cellTopCorner(x, y, TIDE_FLOODS + 0.12);
+        const depth = () => blockDepth(x, y, TIDE_FLOODS - 1) + 0.7;
+        const img = scene.add.image(p.x, p.y, ...tex(scene, waterKey(0, true))).setOrigin(0.5, 0).setDepth(depth()).setAlpha(0);
+        this.tiles.push(pin(scene, img, x + 0.5, y + 0.5, TIDE_FLOODS, { depth }));
       }
   }
 

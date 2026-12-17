@@ -21,6 +21,9 @@ export class InputSystem {
   private held = new Set<string>();
   private latched: Record<Action, boolean> = { jump: false, dash: false, scratch: false };
   private prevPad: Record<Action, boolean> = { jump: false, dash: false, scratch: false };
+  private prevPadTurn = { rotateLeft: false, rotateRight: false };
+  /** View turns asked for since the last consumeTurn(): -1 per ⟲, +1 per ⟳. */
+  private turns = 0;
 
   constructor(private scene: Phaser.Scene) {
     const onDown = (e: KeyboardEvent) => {
@@ -30,6 +33,9 @@ export class InputSystem {
       if (action !== 'pause') e.preventDefault();
       this.held.add(e.code);
       if (!e.repeat && (EDGE_ACTIONS as readonly string[]).includes(action)) this.latched[action as Action] = true;
+      // Turns pressed in the pause menu are dropped, not replayed on resume.
+      if (!e.repeat && action === 'rotateLeft' && scene.sys.isActive()) this.turns--;
+      if (!e.repeat && action === 'rotateRight' && scene.sys.isActive()) this.turns++;
     };
     const onUp = (e: KeyboardEvent) => this.held.delete(e.code);
     const onBlur = () => this.held.clear();
@@ -65,6 +71,21 @@ export class InputSystem {
       if (now[k] && !this.prevPad[k]) this.latched[k] = true;
     }
     this.prevPad = now;
+    const turn = { rotateLeft: padBindings.isDown(pad, 'rotateLeft'), rotateRight: padBindings.isDown(pad, 'rotateRight') };
+    if (turn.rotateLeft && !this.prevPadTurn.rotateLeft) this.turns--;
+    if (turn.rotateRight && !this.prevPadTurn.rotateRight) this.turns++;
+    this.prevPadTurn = turn;
+  }
+
+  /**
+   * Quarter turns of the view asked for since the last call (keys, gamepad shoulders, touch
+   * buttons), clockwise positive. Read once per rendered frame, not per physics step.
+   */
+  consumeTurn(): number {
+    const n = this.turns + touchInput.turns;
+    this.turns = 0;
+    touchInput.turns = 0;
+    return n;
   }
 
   /** Current input for one physics step; consumes latched presses. */

@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { box, type Box3 } from '../core/aabb';
 import { entityDepth } from '../core/depth';
-import { worldToScreen } from '../core/iso';
+import { cellTopCorner } from '../core/iso';
+import { pin } from '../render/relayout';
 import type { HazardType, Material } from '../level/schema';
 import { isGrassy } from '../render/outdoorArt';
 import { HAZARD_ORIGIN_Y, tex } from '../render/outdoorTextures';
@@ -28,9 +29,10 @@ export class Hazard {
     material: Material,
   ) {
     this.hitbox = box(cx + INSET, cy + INSET, z, cx + 1 - INSET, cy + 1 - INSET, z + HEIGHT[type]);
-    const top = worldToScreen(cx, cy, z);
-    const depth = entityDepth(cx + 0.5, cy + 0.5, z, 0.5, type === 'water' ? 0 : 3);
+    const top = cellTopCorner(cx, cy, z);
+    const depthOf = () => entityDepth(cx + 0.5, cy + 0.5, z, 0.5, type === 'water' ? 0 : 3);
     const key = type === 'water' ? TEX.mud : isGrassy(material) ? TEX.brambles : TEX.thistles;
-    this.sprite = scene.add.image(top.x, top.y, ...tex(scene, key)).setOrigin(0.5, HAZARD_ORIGIN_Y).setDepth(depth);
+    this.sprite = scene.add.image(top.x, top.y, ...tex(scene, key)).setOrigin(0.5, HAZARD_ORIGIN_Y).setDepth(depthOf());
+    pin(scene, this.sprite, cx + 0.5, cy + 0.5, z, { depth: depthOf });
   }
 }

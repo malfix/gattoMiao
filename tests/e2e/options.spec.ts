@@ -40,9 +40,9 @@ const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getIt
 
 const A = 0;
 const Y = 3;
-/** Rows of the controls screen: 8 keyboard actions + reset, then the gamepad section. */
-const FIRST_PAD_ROW = 9;
-const RESET_PAD_ROW = 13;
+/** Rows of the controls screen: 10 keyboard actions + reset, then 6 gamepad actions + reset. */
+const FIRST_PAD_ROW = 11;
+const RESET_PAD_ROW = 17;
 
 /** Moves the options cursor down `n` rows (pausing between presses: Phaser drops repeats within a frame). */
 async function down(page: Page, n: number): Promise<void> {
@@ -99,7 +99,7 @@ test('reset restores the default buttons', async ({ page }) => {
   await page.keyboard.press('Enter');
   // Phaser handles key events on its next frame: wait instead of reading right away.
   await page.waitForFunction(() => localStorage.getItem('gattoMiao.padBindings')?.includes('"jump":[0]'));
-  expect(await stored(page)).toEqual({ jump: [0], dash: [1, 5], scratch: [2], pause: [9] });
+  expect(await stored(page)).toEqual({ jump: [0], dash: [1], scratch: [2], rotateLeft: [4], rotateRight: [5], pause: [9] });
 });
 
 test('without a gamepad the options screen explains why it cannot remap', async ({ page }) => {

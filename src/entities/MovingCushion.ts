@@ -34,6 +34,11 @@ export class MovingCushion {
     this.place(stepPatrol(this.patrol, dt));
   }
 
+  /** Re-projects the sprite where it is now (after the view turns). */
+  redraw(): void {
+    this.place(patrolPosition(this.patrol));
+  }
+
   private place(p: { x: number; y: number }): void {
     this.box = box(p.x - HALF, p.y - HALF, this.z - 0.2, p.x + HALF, p.y + HALF, this.z);
     const c = worldToScreen(p.x, p.y, this.z);

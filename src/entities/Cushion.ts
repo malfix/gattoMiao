@@ -3,6 +3,7 @@ import { TILE_H } from '../config';
 import { box, type Box3 } from '../core/aabb';
 import { entityDepth } from '../core/depth';
 import { worldToScreen } from '../core/iso';
+import { pin } from '../render/relayout';
 import { tex } from '../render/outdoorTextures';
 import { CUSHION_PX, TEX } from '../render/placeholders';
 
@@ -29,6 +30,7 @@ export class Cushion {
       .image(c.x, c.y - LIFT, ...tex(scene, TEX.cushion))
       .setOrigin(0.5, TILE_H / 2 / (TILE_H + CUSHION_PX))
       .setDepth(entityDepth(cx + 0.5, cy + 0.5, z, 0.5, 2));
+    pin(scene, this.sprite, cx + 0.5, cy + 0.5, z, { depth: () => entityDepth(cx + 0.5, cy + 0.5, z, 0.5, 2) });
   }
 
   /** Squash-and-stretch when bounced on. */
