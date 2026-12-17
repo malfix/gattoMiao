@@ -116,6 +116,8 @@ function level(key: string, initial: number) {
 export const showGhost = flag('gattoMiao.ghost', true);
 /** Assist mode: lives are never lost, more forgiving jump timing. */
 export const assistMode = flag('gattoMiao.assist', false);
+/** Anonymous play statistics (systems/analytics.ts); the player can turn them off. */
+export const analyticsEnabled = flag('gattoMiao.analytics', true);
 /** Camera shake and red flash on hits (off for players sensitive to them). */
 export const screenEffects = flag('gattoMiao.screenFx', true);
 /** Larger in-game text (HUD, hints, messages). */

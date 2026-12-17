@@ -6,6 +6,7 @@ import { renderMusic } from './systems/AudioSystem';
 import { applyDocumentLanguage } from './systems/documentLanguage';
 import './systems/settings'; // applies the saved / browser language before any scene runs
 import { BootScene } from './scenes/BootScene';
+import { trackLaunch } from './systems/analytics';
 import { GameOverScene, WinScene } from './scenes/EndScenes';
 import { GameScene } from './scenes/GameScene';
 import { HudScene } from './scenes/HudScene';
@@ -74,6 +75,9 @@ function startGame(playLevel?: string): void {
     input: { gamepad: true },
     scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, StatsScene, SettingsScene, GalleryScene, MapScene, AlbumScene, DailyScene, GameScene, HudScene, WinScene, GameOverScene],
   });
+
+  // Anonymous play statistics (off without a GoatCounter code, in debug, under DNT; see systems/analytics.ts).
+  if (!playLevel) trackLaunch();
 
   // Offline play / installable app. Not in debug: tests intercept requests that a worker would bypass.
   if (import.meta.env.PROD && 'serviceWorker' in navigator && !new URLSearchParams(window.location.search).has('debug')) {

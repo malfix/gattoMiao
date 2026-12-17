@@ -22,13 +22,25 @@ Il gatto si **aggrappa ai bordi** mancati di poco; in aria un rombo sul bordo da
 
 ### Impostazioni e accessibilità
 
-Menu → **Impostazioni** (I): volume della musica e degli effetti (0-10), **modalità assistita** (vite infinite e salti più permissivi), scosse e lampi dello schermo on/off, testo grande in gioco, fantasma del record on/off. Tutto salvato nel browser. **Esporta / Importa salvataggio** sposta la partita su un altro dispositivo con un codice da copiare e incollare.
+Menu → **Impostazioni** (I): volume della musica e degli effetti (0-10), **modalità assistita** (vite infinite e salti più permissivi), scosse e lampi dello schermo on/off, testo grande in gioco, fantasma del record on/off, statistiche anonime on/off. Tutto salvato nel browser. **Esporta / Importa salvataggio** sposta la partita su un altro dispositivo con un codice da copiare e incollare.
 
 ### Campanellini, fantasma, statistiche
 
 - Ogni livello nasconde un **campanellino d'oro**: conta solo se finisci il livello dopo averlo preso. I campanellini sbloccano 4 razze extra (2, 4, 6 e 8 campanellini) e si vedono in Seleziona livello (🔔).
 - **Fantasma**: nei livelli già finiti una sagoma azzurra ripercorre la tua corsa più veloce (salvata nel browser, `gattoMiao.ghost.<livello>`).
 - **Statistiche** (menu, T): completamento, stelle, campanellini, tempo di gioco, pesci, nemici, salti, vite perse… (`gattoMiao.stats`).
+
+## Statistiche e privacy
+
+Per sapere quanti giocano, il gioco conta in modo anonimo gli avvii e i livelli giocati con
+[GoatCounter](https://www.goatcounter.com) (pannello: `gattomiao.goatcounter.com`). Non carica script esterni
+e non usa cookie: chiama direttamente l'endpoint `/count` con il percorso (es. `level/level3/clear`),
+la dimensione dello schermo e, all'avvio, la versione e se gira come app installata. GoatCounter
+distingue i visitatori con un hash di IP e browser che cambia ogni giorno, senza conservare dati personali.
+
+Non parte niente se il giocatore spegne *Impostazioni → Statistiche anonime*, con Do Not Track attivo,
+in locale, con `?debug` o nei test automatici. Il codice del sito è `GOATCOUNTER_CODE` in `src/config.ts`
+(vuoto = statistiche spente); la logica sta in `src/systems/analytics.ts`.
 
 ## Editor di livelli
 

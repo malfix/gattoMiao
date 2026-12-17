@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { t } from '../core/i18n';
 import { setupView, VIEW } from '../render/hidpi';
 import { audio } from '../systems/AudioSystem';
-import { assistMode, bigButtons, bigText, colorblind, lowQuality, musicVolume, screenEffects, sfxVolume, showGhost, vibration } from '../systems/settings';
+import { analyticsEnabled, assistMode, bigButtons, bigText, colorblind, lowQuality, musicVolume, screenEffects, sfxVolume, showGhost, vibration } from '../systems/settings';
 import { addBackButton, MenuNav } from './menuNav';
 import { decodeSave, encodeSave, saveEntries } from '../core/saveCode';
 
@@ -19,6 +19,9 @@ interface Item {
 const bar = (n: number) => `◀ ${'■'.repeat(n)}${'□'.repeat(10 - n)} ▶ ${String(n).padStart(2)}`;
 
 /** Audio volumes and accessibility options. Opened from the main menu. */
+/** Vertical distance between two settings rows, design px. */
+const ROW_PITCH = 26;
+
 export class SettingsScene extends Phaser.Scene {
   items: Item[] = [];
   private texts: Phaser.GameObjects.Text[] = [];
@@ -63,6 +66,7 @@ export class SettingsScene extends Phaser.Scene {
           window.location.reload();
         },
       },
+      { label: t('settings.analytics'), help: t('settings.analyticsHelp'), value: () => yesNo(analyticsEnabled.get()), change: flip(analyticsEnabled) },
       { label: t('settings.export'), help: t('settings.exportHelp'), value: () => '▶', change: (d) => d === 0 && void this.exportSave() },
       { label: t('settings.import'), help: t('settings.importHelp'), value: () => '▶', change: (d) => d === 0 && void this.importSave() },
     ];
@@ -71,7 +75,7 @@ export class SettingsScene extends Phaser.Scene {
       .text(width / 2, height * 0.1, t('settings.title'), { ...TEXT, fontSize: '44px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 })
       .setOrigin(0.5);
     this.texts = this.items.map((_, i) => {
-      const y = height * 0.16 + i * 28;
+      const y = height * 0.16 + i * ROW_PITCH;
       const row = this.add
         .text(width / 2 - 330, y, '', { ...TEXT, fontSize: '20px' })
         .setInteractive({ useHandCursor: true })
@@ -79,9 +83,10 @@ export class SettingsScene extends Phaser.Scene {
         .on('pointerdown', () => this.change(i, this.items[i]!.value() === '▶' ? 0 : 1));
       return row;
     });
+    // Under the last row, growing downwards (long help texts take two or three lines).
     this.helpText = this.add
-      .text(width / 2, height * 0.84, '', { ...TEXT, fontSize: '16px', color: '#cfc4dc', align: 'center', wordWrap: { width: width - 160 } })
-      .setOrigin(0.5);
+      .text(width / 2, height * 0.16 + this.items.length * ROW_PITCH + 6, '', { ...TEXT, fontSize: '16px', color: '#cfc4dc', align: 'center', wordWrap: { width: width - 160 } })
+      .setOrigin(0.5, 0);
     this.add.text(width / 2, height * 0.94, t('settings.help'), { ...TEXT, fontSize: '14px', color: '#a89cb8' }).setOrigin(0.5);
 
     const back = () => {

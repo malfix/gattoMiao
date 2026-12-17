@@ -1,3 +1,9 @@
+/**
+ * GoatCounter site code for anonymous play statistics (systems/analytics.ts): the part before
+ * ".goatcounter.com". Empty = statistics off.
+ */
+export const GOATCOUNTER_CODE = 'gattomiao';
+
 export const GAME_WIDTH = 960;
 export const GAME_HEIGHT = 540;
 

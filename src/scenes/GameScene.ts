@@ -50,6 +50,7 @@ import { TerrainRenderer } from '../render/TerrainRenderer';
 import { relayout } from '../render/relayout';
 import { audio } from '../systems/AudioSystem';
 import { buzz } from '../systems/haptics';
+import { trackLevel } from '../systems/analytics';
 import { stepKindFor, type StepKind } from '../core/footsteps';
 import { applyMood, iris } from '../render/transitions';
 import { InputSystem } from '../systems/InputSystem';
@@ -230,6 +231,19 @@ export class GameScene extends Phaser.Scene {
     return JSON.parse(localStorage.getItem(PLAYTEST_KEY) ?? 'null');
   }
 
+  /** Level name for the play statistics: daily and gallery levels are grouped, the editor's play-test is left out. */
+  private get statsLevel(): string | null {
+    if (this.levelKey === CUSTOM_LEVEL) return null;
+    if (dailyDateOf(this.levelKey) !== null) return 'daily';
+    if (galleryIdOf(this.levelKey) !== null) return 'gallery';
+    return this.levelKey;
+  }
+
+  private track(what: 'start' | 'clear' | 'gameover'): void {
+    const level = this.statsLevel;
+    if (level) trackLevel(what, level);
+  }
+
   create(): void {
     setupView(this);
     if (!this.registry.has('run')) this.registry.set('run', newRun(this.levelKey));
@@ -255,6 +269,7 @@ export class GameScene extends Phaser.Scene {
 
     const spawn = this.cellTop(level.spawn);
     this.state = newLevelState(level.exit.requires, spawn, !!level.boss);
+    this.track('start');
     buildEntities(this, level);
 
     this.cat = makeCat(spawn.x, spawn.y, spawn.z);
@@ -491,6 +506,7 @@ export class GameScene extends Phaser.Scene {
     if (!assistMode.get() && loseLife(this.run) === 'game-over') {
       this.mode = 'dead';
       statsStore.add('gameOvers');
+      this.track('gameover');
       statsStore.flush();
       this.cameras.main.fadeOut(400, 0, 0, 0);
       this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
@@ -510,6 +526,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   completeLevel(): void {
+    this.track('clear');
     this.mode = 'exiting';
     this.catView!.hideExtras();
     const sprite = this.catView!.sprite;

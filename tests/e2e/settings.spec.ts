@@ -42,7 +42,7 @@ test('a save exported here and imported in a fresh browser brings the game along
     code = d.defaultValue();
     await d.dismiss();
   });
-  await press(page, 'ArrowDown', 10); // → Export save
+  await press(page, 'ArrowDown', 11); // → Export save
   await page.keyboard.press('Enter');
   await expect.poll(() => code).toMatch(/^gmsave1\./);
 
@@ -52,7 +52,7 @@ test('a save exported here and imported in a fresh browser brings the game along
   await other.keyboard.press('i');
   await other.waitForFunction(() => (window as unknown as W).__game.scene.isActive('Settings'));
   other.on('dialog', (d) => (d.type() === 'prompt' ? d.accept(code) : d.accept()));
-  await press(other, 'ArrowDown', 11); // → Import save
+  await press(other, 'ArrowDown', 12); // → Import save
   await Promise.all([other.waitForEvent('load'), other.keyboard.press('Enter')]); // the import reloads the page
   await other.waitForFunction(() => (window as unknown as W).__game?.scene.isActive('Menu'));
   expect(await other.evaluate(() => localStorage.getItem('gattoMiao.catName'))).toBe('Briciola');
