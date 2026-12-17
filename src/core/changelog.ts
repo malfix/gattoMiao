@@ -7,6 +7,19 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.6.0',
+    it: [
+      'Ruota la vista di 90° con Q/E, LB/RB o i tasti ⟲ ⟳ (lo scatto resta sul tasto B)',
+      'Gabbiano e corvo ridisegnati: volano davvero, si tuffano in picchiata e perdono piume',
+      'Se cadi in acqua il gatto prova a stare a galla schizzando ovunque, poi va a fondo',
+    ],
+    en: [
+      'Turn the view 90° with Q/E, LB/RB or the ⟲ ⟳ buttons (dash stays on B)',
+      'Seagull and crow redrawn: they really fly, dive at you and lose feathers',
+      'Falling into the water, the cat struggles to stay afloat, splashing everywhere, then sinks',
+    ],
+  },
+  {
     version: '0.5.0',
     it: [
       'Menu nuovo: continua da dove eri, schede, progressi in alto',
