@@ -275,10 +275,13 @@ export class MenuScene extends Phaser.Scene {
     let line = '';
     if (pad) {
       const b = padBindings.get();
-      line = t('menu.pad', { jump: describeAction(b, 'jump'), dash: describeAction(b, 'dash'), scratch: describeAction(b, 'scratch'), pause: describeAction(b, 'pause') });
+      const turn = [describeAction(b, 'rotateLeft'), describeAction(b, 'rotateRight')].filter(Boolean).join('/');
+      line = t('menu.pad', { jump: describeAction(b, 'jump'), dash: describeAction(b, 'dash'), scratch: describeAction(b, 'scratch'), turn, pause: describeAction(b, 'pause') });
     } else if (!touchInput.active && !isTouchDevice()) {
       const k = keyBindings.get();
-      line = t('menu.keysHint', { move: describeMove(k), jump: describeKeys(k, 'jump'), dash: describeKeys(k, 'dash'), scratch: describeKeys(k, 'scratch'), pause: describeKeys(k, 'pause') });
+      // Turning the view, left/right: "Q/E".
+      const turn = [describeKeys(k, 'rotateLeft'), describeKeys(k, 'rotateRight')].filter(Boolean).join('/');
+      line = t('menu.keysHint', { move: describeMove(k), jump: describeKeys(k, 'jump'), dash: describeKeys(k, 'dash'), scratch: describeKeys(k, 'scratch'), turn, pause: describeKeys(k, 'pause') });
     }
     if (line) this.add.text(COL_X, 494, line, { ...UI, fontSize: '12px', color: '#e8e0f0', backgroundColor: '#1d1a24aa', padding: { x: 8, y: 4 } }).setOrigin(0.5).setDepth(20);
   }
