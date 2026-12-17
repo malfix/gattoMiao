@@ -1,5 +1,6 @@
 import { KILL_Z, LEVELS, STEP } from '../../config';
 import { PRINTS_PER_LEVEL } from '../../core/prints';
+import { touchesWater } from '../../core/drown';
 import { printStore } from '../../systems/printStore';
 import { TIDE_DANGER, TIDE_FLOODS } from '../../core/mechanics';
 import { intersects } from '../../core/aabb';
@@ -96,5 +97,7 @@ export function touchContacts(s: GameScene, bossHurt: boolean): void {
     if (bossHurt || s.roombas.some((r) => r.harmful && intersects(catBox, r.hitbox))) s.hurt();
     else if (s.hazards.some((h) => intersects(catBox, h.hitbox))) s.hurt();
 
-    if (cat.body.z < KILL_Z) s.hurt(true);
+    const cell = s.world!.heightAt(Math.floor(b.x), Math.floor(b.y));
+    if (!b.grounded && touchesWater(b.z, b.vz, cell, s.world!.surfaceBelow(b.x, b.y, b.z + 0.05))) s.startDrowning();
+    else if (cat.body.z < KILL_Z) s.hurt(true);
 }

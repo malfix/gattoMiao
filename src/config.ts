@@ -16,8 +16,10 @@ export const MAX_STEPS_PER_FRAME = 8;
 
 export const GRAVITY = 30;
 export const MAX_FALL_SPEED = 18;
-/** Falling below this z costs a life. */
+/** Falling below this z costs a life (outside the water, e.g. off the map edge). */
 export const KILL_Z = -4;
+/** Height of the water surface: open water is drawn at this z, and a falling cat stops here. */
+export const WATER_Z = 0.2;
 
 export const CAT = {
   radius: 0.22,

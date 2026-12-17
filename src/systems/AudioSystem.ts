@@ -29,7 +29,10 @@ export type Sfx =
   | 'screech'
   | 'tick'
   | 'tide'
-  | 'purr';
+  | 'purr'
+  | 'splash'
+  | 'paddle'
+  | 'bubble';
 
 const MASTER_VOLUME = 0.25;
 const MUSIC_VOLUME = 0.55;
@@ -344,6 +347,13 @@ class AudioSystem {
         return this.tone('sine', 90, 140, 1.2, 0.2);
       case 'gust':
         return this.noise(0.9, 0.18, 500);
+      case 'splash': // falling into the water
+        this.noise(0.45, 0.55, 500);
+        return this.tone('sine', 260, 70, 0.3, 0.35);
+      case 'paddle': // a frantic paw slapping the water
+        return this.noise(0.07, 0.16 + Math.random() * 0.08, 1400 + Math.random() * 800);
+      case 'bubble': // air escaping while sinking
+        return this.tone('sine', 320 + Math.random() * 200, 900 + Math.random() * 300, 0.07, 0.18);
       case 'tink': // scratch bouncing off spines
         this.tone('square', 1800, 1500, 0.05, 0.25);
         return this.tone('sine', 2400, 2200, 0.09, 0.2, 0.03);

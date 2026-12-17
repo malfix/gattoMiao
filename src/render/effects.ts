@@ -82,3 +82,64 @@ export function sparkle(scene: Phaser.Scene, sx: number, sy: number, depth: numb
     });
   }
 }
+
+const SPRAY = 0xe6f8ff;
+
+/**
+ * Water thrown up from a world point on the surface: droplets fly out in arcs and fall back.
+ * `strength` 0..1: a paddle flick → the big splash of a fall.
+ */
+export function splash(scene: Phaser.Scene, x: number, y: number, z: number, depth: number, strength = 1): void {
+  const n = Math.round(3 + strength * 11);
+  const p = worldToScreen(x, y, z);
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    // Spread on the ground plane (iso: half as much vertically), height of the arc on screen.
+    const reach = (8 + Math.random() * 22) * (0.4 + strength * 0.8);
+    const dx = Math.cos(a) * reach;
+    const dy = Math.sin(a) * reach * 0.5;
+    const h = (10 + Math.random() * 24) * (0.4 + strength * 0.8);
+    const drop = scene.add
+      .image(p.x, p.y, TEX.puff)
+      .setTint(SPRAY)
+      .setDepth(depth + (dy > 0 ? 0.5 : -0.5))
+      .setScale(0.26 + Math.random() * 0.24 * (0.5 + strength))
+      .setAlpha(1);
+    const k = { t: 0 };
+    scene.tweens.add({
+      targets: k,
+      t: 1,
+      duration: 380 + Math.random() * 260,
+      onUpdate: () => drop.setPosition(p.x + dx * k.t, p.y + dy * k.t - h * 4 * k.t * (1 - k.t)).setAlpha(1 - k.t * k.t * k.t),
+      onComplete: () => drop.destroy(),
+    });
+  }
+  // White crown of foam at the impact.
+  if (strength > 0.5)
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const f = scene.add.image(p.x, p.y, TEX.puff).setTint(0xffffff).setDepth(depth + 0.4).setScale(0.5).setAlpha(0.9);
+      scene.tweens.add({ targets: f, x: p.x + Math.cos(a) * 14, y: p.y + Math.sin(a) * 6 - 10, scale: 1.1, alpha: 0, duration: 340, ease: 'Quad.Out', onComplete: () => f.destroy() });
+    }
+}
+
+/** A ring spreading on the water surface. */
+export function ripple(scene: Phaser.Scene, x: number, y: number, z: number, depth: number, size = 1): void {
+  const p = worldToScreen(x, y, z);
+  const r = scene.add.image(p.x, p.y, TEX.ring).setTint(0xffffff).setDepth(depth).setScale(0.25 * size).setAlpha(0.7);
+  scene.tweens.add({ targets: r, scale: 1.3 * size, alpha: 0, duration: 650 + 250 * size, ease: 'Sine.Out', onComplete: () => r.destroy() });
+}
+
+/** Air bubbles rising and popping at the surface. */
+export function bubbles(scene: Phaser.Scene, x: number, y: number, z: number, depth: number, count = 3): void {
+  const p = worldToScreen(x, y, z);
+  for (let i = 0; i < count; i++) {
+    const b = scene.add
+      .image(p.x + (Math.random() - 0.5) * 18, p.y + Math.random() * 4, TEX.puff)
+      .setTint(0xdff4ff)
+      .setDepth(depth + 0.5)
+      .setScale(0.15 + Math.random() * 0.12)
+      .setAlpha(0.85);
+    scene.tweens.add({ targets: b, y: b.y - 6 - Math.random() * 10, scale: b.scale * 1.5, alpha: 0, duration: 380 + Math.random() * 300, delay: Math.random() * 200, ease: 'Sine.Out', onComplete: () => b.destroy() });
+  }
+}

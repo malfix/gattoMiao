@@ -24,7 +24,8 @@ import {
   drawStone,
 } from './propArt';
 import { drawBrambles, drawMud, drawThistles, HAZARD_PAD } from './hazardArt';
-import { drawEnemy, drawSeagull, ENEMY_FEET_Y, ENEMY_FRAMES, ENEMY_H, ENEMY_W, GULL_FEET_Y, GULL_FRAMES, GULL_H, GULL_W } from './enemyArt';
+import { drawEnemy, ENEMY_FEET_Y, ENEMY_FRAMES, ENEMY_H, ENEMY_W } from './enemyArt';
+import { CROW_PALETTE, drawGull, GULL_BODY, GULL_FEET_Y, GULL_FRAMES, GULL_H, GULL_PALETTE, GULL_W } from './gullArt';
 
 /**
  * Outdoor textures live as frames of a few large canvas "atlas" pages rather than one texture
@@ -180,8 +181,11 @@ export const OUT = {
   paw: 'paw',
 } as const;
 
-export const gullKey = (frame: number) => `gull-${frame}`;
+/** Boss bird frame (see gullArt for the frame indices); the crow of world 2 has its own palette. */
+export const gullKey = (frame: number, crow = false) => `${crow ? 'crow' : 'gull'}-${frame}`;
+/** Origins: feet (standing frames) and body centre (flying frames, which rotate around it). */
 export const GULL_ORIGIN_Y = GULL_FEET_Y / GULL_H;
+export const GULL_BODY_ORIGIN: readonly [number, number] = [GULL_BODY[0] / GULL_W, GULL_BODY[1] / GULL_H];
 
 /** Enemy sprites are drawn at 2× and shown at half scale. */
 export const ENEMY_RES = 2;
@@ -327,10 +331,11 @@ export function generateOutdoorTextures(scene: Phaser.Scene): void {
       add(enemyKey(type, f), sprite.width, sprite.height, (c) => c.drawImage(sprite, 0, 0));
     }
 
-  for (let f = 0; f < GULL_FRAMES; f++) {
-    const sprite = penSprite(GULL_W, GULL_H, ENEMY_RES, (p) => drawSeagull(p, f), 6, 44);
-    add(gullKey(f), sprite.width, sprite.height, (c) => c.drawImage(sprite, 0, 0));
-  }
+  for (const crow of [false, true])
+    for (let f = 0; f < GULL_FRAMES; f++) {
+      const sprite = penSprite(GULL_W, GULL_H, ENEMY_RES, (p) => drawGull(p, f, crow ? CROW_PALETTE : GULL_PALETTE), 8, 60);
+      add(gullKey(f, crow), sprite.width, sprite.height, (c) => c.drawImage(sprite, 0, 0));
+    }
 
   DECO_KINDS.forEach((kind, k) => {
     for (let v = 0; v < DECO_VARIANTS; v++) add(decoKey(kind, v), DECO_W, DECO_H, (c) => drawDeco(c, kind, 31 + v * 10 + k));

@@ -74,8 +74,8 @@ test('a checkpoint becomes the respawn point and a fall costs a life', async ({ 
   await sim(page, 0.15);
   expect((await snap(page)).checkpointId).toBe(0);
 
-  await teleport(page, 9.6, 8.5, 1.2); // over the void
-  await sim(page, 1.2);
+  await teleport(page, 9.6, 8.5, 1.2); // over the water
+  await sim(page, 4.5); // falls in, struggles, sinks
   const cat = await waitGrounded(page);
   const s = await snap(page);
   expect(s.lives).toBe(6);

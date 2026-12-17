@@ -44,7 +44,8 @@ test('falling into the void respawns at the start', async ({ page }) => {
   await openGame(page);
   // Above the void column x=9..10.
   await teleport(page, 9.5, 8.5, 1);
-  await sim(page, 1.2);
+  // Falls into the water, struggles afloat, sinks (core/drown.ts DROWN_TIME ≈ 3.25 s).
+  await sim(page, 4.5);
   const s = await waitGrounded(page);
   expect(s.x).toBeCloseTo(1.5);
   expect(s.y).toBeCloseTo(10.5);

@@ -128,10 +128,25 @@ export class Pen {
     return this.outline ? O : 0;
   }
 
-  ellipse(x: number, y: number, w: number, h: number, color: number, alpha = 1): this {
+  ellipse(x: number, y: number, w: number, h: number, color: number, alpha = 1, rot = 0): this {
     const R = this.res;
     const o = this.o;
-    ell(this.c, x * R, y * R, (w / 2 + o) * R, (h / 2 + o) * R, css(this.col(color), 1, alpha));
+    ell(this.c, x * R, y * R, (w / 2 + o) * R, (h / 2 + o) * R, css(this.col(color), 1, alpha), rot);
+    return this;
+  }
+
+  /** Filled polygon; in outline mode it is grown by the outline thickness (round joins). */
+  poly(pts: readonly Pt[], color: number, alpha = 1): this {
+    const c = this.c;
+    const R = this.res;
+    const fill = css(this.col(color), 1, alpha);
+    poly(c, pts.map(([x, y]) => [x * R, y * R] as Pt), fill);
+    if (this.outline) {
+      c.lineJoin = 'round';
+      c.strokeStyle = fill;
+      c.lineWidth = 2 * O * R;
+      c.stroke();
+    }
     return this;
   }
 

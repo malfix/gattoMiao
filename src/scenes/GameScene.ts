@@ -25,6 +25,7 @@ import { PawPrint } from '../entities/PawPrint';
 import { printSpots } from '../core/prints';
 import { printStore } from '../systems/printStore';
 import { Seagull } from '../entities/Seagull';
+import { Drowning } from './game/drown';
 import { Crumble } from '../entities/Crumble';
 import { GhostView } from '../entities/GhostView';
 import { GhostRecorder } from '../core/ghost';
@@ -82,7 +83,8 @@ export const GAME_EVENTS = {
   toast: 'toast',
 } as const;
 
-type Mode = 'play' | 'exiting' | 'dead';
+/** drowning: fell into the water, struggling then sinking (scenes/game/drown.ts); the life is lost at the end. */
+type Mode = 'play' | 'exiting' | 'dead' | 'drowning';
 
 const CAMERA_PADDING = 96;
 /** Deep water, behind the repeating water background (visible only during camera shake). */
@@ -127,6 +129,7 @@ export class GameScene extends Phaser.Scene {
   clock = 0;
   exit?: Exit;
   mode: Mode = 'play';
+  private drowning?: Drowning;
   /** Seconds of invulnerability left. */
   invuln = 0;
   /** Play time in this level, seconds (pause and the exit animation excluded). */
@@ -178,6 +181,7 @@ export class GameScene extends Phaser.Scene {
     this.prints = [];
     this.printTotal = 0;
     this.seagull = undefined;
+    this.drowning = undefined;
     this.ghost = undefined;
     this.rival = undefined;
     this.recorder = new GhostRecorder();
@@ -343,9 +347,12 @@ export class GameScene extends Phaser.Scene {
       this.rival?.view.update(this.elapsed);
     }
     if (this.mode === 'exiting') return; // the exit tween owns the sprite now
-    // Blink while invulnerable.
-    this.catView!.setAlpha(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0 ? 0.3 : 1);
-    this.catView!.sync(this.cat!, this.world!, Math.min(dt, 0.1));
+    if (this.mode === 'drowning' && this.drowning) this.catView!.swim(this.cat!, this.drowning.frame, this.drowning.time, Math.min(dt, 0.1));
+    else {
+      // Blink while invulnerable.
+      this.catView!.setAlpha(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0 ? 0.3 : 1);
+      this.catView!.sync(this.cat!, this.world!, Math.min(dt, 0.1));
+    }
     this.night?.follow(this.catView!.sprite.x, this.catView!.sprite.y, dt);
   }
 
@@ -385,7 +392,9 @@ export class GameScene extends Phaser.Scene {
       const before = this.tide.level;
       if (this.tide.update(this.clock) > 0 && before === 0) audio.play('tide');
     }
-    const ev = updateCat(cat, input, STEP, this.world!, this.catEnv());
+    const drowning = this.mode === 'drowning';
+    // In the water the cat is held at the surface by the drowning, not by physics.
+    const ev = drowning ? null : updateCat(cat, input, STEP, this.world!, this.catEnv());
     const standBox = bodyBox(cat.body);
     for (const c of this.crumbles) {
       const e = c.update(STEP, cat.body.grounded && cat.body.ground === c.solid, standBox);
@@ -393,7 +402,7 @@ export class GameScene extends Phaser.Scene {
     }
     for (const r of this.roombas) r.update(STEP, cat.body.x, cat.body.y, cat.body.z);
     let bossHurt = false;
-    if (this.seagull && this.mode === 'play') {
+    if (this.seagull && (this.mode === 'play' || drowning)) {
       const w = this.world!;
       const r = this.seagull.update(STEP, cat.body, { catX: cat.body.x, catY: cat.body.y, groundAt: (x, y) => w.surfaceBelow(x, y, 99) ?? 0 });
       bossHurt = r.hurt;
@@ -403,8 +412,12 @@ export class GameScene extends Phaser.Scene {
         this.shake(220, 0.006);
       }
     }
+    if (drowning) {
+      if (this.drowning!.step(STEP)) this.endDrowning();
+      return;
+    }
     const view = this.catView!;
-    if (this.mode !== 'play') return;
+    if (this.mode !== 'play' || !ev) return;
     this.elapsed += STEP;
     this.recorder.sample(this.elapsed, cat.body.x, cat.body.y, cat.body.z);
     if (this.timeLimit !== null && this.elapsed >= this.timeLimit) return this.timeUp();
@@ -452,6 +465,19 @@ export class GameScene extends Phaser.Scene {
   /** Camera shake, unless screen effects are turned off in the settings. */
   shake(ms: number, intensity: number): void {
     if (screenEffects.get()) this.cameras.main.shake(ms, intensity);
+  }
+
+  /** The cat fell into open water: it struggles afloat, then sinks (and only then loses the life). */
+  startDrowning(): void {
+    if (this.mode !== 'play') return;
+    this.mode = 'drowning';
+    this.drowning = new Drowning(this);
+  }
+
+  private endDrowning(): void {
+    this.drowning = undefined;
+    this.mode = 'play';
+    this.hurt(true);
   }
 
   /** Costs a life and respawns at the checkpoint, or ends the run. Falls ignore invulnerability. */
@@ -543,6 +569,11 @@ export class GameScene extends Phaser.Scene {
 
   /** Debug/test helper. */
   teleport(x: number, y: number, z: number): void {
+    // Out of the water too: a teleport is a fresh start (tests, level authoring).
+    if (this.mode === 'drowning') {
+      this.drowning = undefined;
+      this.mode = 'play';
+    }
     placeCat(this.cat!, x, y, z);
     this.catView!.reset();
     this.catView!.sync(this.cat!, this.world!);

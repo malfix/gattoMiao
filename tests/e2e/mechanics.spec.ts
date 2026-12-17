@@ -16,10 +16,11 @@ test('crumbling planks hold the cat briefly, drop it into the water, then come b
   await sim(page, 0.3);
   expect((await catState(page)).z).toBeCloseTo(1, 1); // still standing
   await sim(page, 1.2);
-  expect(await lives(page)).toBe(6); // fell in
   const phase = () => page.evaluate(() => (window as unknown as W).__gatto.scene.crumbles[3].state.phase as string);
+  expect(await page.evaluate(() => (window as unknown as W).__gatto.scene.mode as string)).toBe('drowning'); // fell in
   expect(await phase()).toBe('gone');
   await sim(page, 3.2);
+  expect(await lives(page)).toBe(6); // sank
   expect(await phase()).toBe('solid');
 });
 

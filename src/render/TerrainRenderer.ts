@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { TILE_W, TILE_Z } from '../config';
+import { TILE_W, TILE_Z, WATER_Z } from '../config';
 import { blockDepth, entityDepth } from '../core/depth';
 import { cellTopCorner, vecFromView, worldToScreen } from '../core/iso';
 import { heightAt, type Level } from '../level/loader';
@@ -26,8 +26,6 @@ function neighbour(e: Edge): [number, number] {
   return [w.x, w.y];
 }
 
-/** Height of the water surface, tiles: it laps over the foot of the columns. */
-export const WATER_Z = 0.2;
 /** Cells of water drawn as tiles around the map (beyond them, the repeating background). */
 const WATER_MARGIN = 2;
 /** Water animation speed, frames per second. */

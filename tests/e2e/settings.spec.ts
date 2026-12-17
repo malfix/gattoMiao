@@ -22,7 +22,7 @@ test('settings change volumes and options, and assist mode keeps the lives', asy
   await waitGrounded(page);
   // Into the water: back to the start, no life lost.
   await teleport(page, 10.5, 5.5, 3);
-  await sim(page, 2);
+  await sim(page, 5); // falls in, struggles, sinks
   expect(await lives(page)).toBe(7);
   expect(await page.evaluate(() => (window as unknown as W).__gatto.scene.hits)).toBeGreaterThan(0);
 });

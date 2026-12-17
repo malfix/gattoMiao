@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import { catState, hold, lives, openGame, teleport, useFixtureLevel, waitGrounded, sim } from './helpers';
 
+type W = { __gatto: { scene: any } };
+
 const FIXTURE = fileURLToPath(new URL('./fixtures/hazards.json', import.meta.url));
 
 test.beforeEach(async ({ page }) => {
@@ -19,9 +21,23 @@ test('spikes cost a life and respawn the cat at the start', async ({ page }) => 
   expect(c.y).toBeCloseTo(0.5);
 });
 
-test('water costs a life', async ({ page }) => {
+test('the mud trap costs a life at once', async ({ page }) => {
   await teleport(page, 8.5, 5.5, 1.2);
   await sim(page, 0.3);
+  expect(await lives(page)).toBe(6);
+});
+
+test('open water: the cat stays afloat struggling, then sinks and loses a life', async ({ page }) => {
+  await teleport(page, 5.5, 5.5, 1.2);
+  await sim(page, 1.2);
+  const afloat = await page.evaluate(() => {
+    const s = (window as unknown as W).__gatto.scene;
+    return { mode: s.mode as string, z: s.cat.body.z as number };
+  });
+  expect(afloat.mode).toBe('drowning');
+  expect(afloat.z).toBeCloseTo(0.2); // held at the surface
+  expect(await lives(page)).toBe(7); // not yet
+  await sim(page, 2.6);
   expect(await lives(page)).toBe(6);
 });
 

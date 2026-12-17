@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AIM_TIME, BOSS_HP, bossHurts, bossVulnerable, circleTime, DIVE_TIME, FLY_HEIGHT, hitBoss, makeBoss, STONE_FALL, stepBoss, stoneHits, type Boss } from '../../src/core/boss';
+import { AIM_TIME, BOSS_HP, bossHurts, bossVulnerable, circleTime, DIVE_TIME, FLY_HEIGHT, hitBoss, makeBoss, SOAR, STONE_FALL, stepBoss, stoneHits, type Boss } from '../../src/core/boss';
 
 const DT = 1 / 120;
 const sense = { catX: 6, catY: 7, groundAt: () => 1 };
@@ -19,7 +19,7 @@ describe('seagull boss', () => {
     const b = makeBoss(6, 6, 3, 1);
     const { landed } = run(b, circleTime(BOSS_HP) - 0.1);
     expect(b.phase).toBe('circle');
-    expect(b.z).toBeCloseTo(1 + FLY_HEIGHT);
+    expect(Math.abs(b.z - (1 + FLY_HEIGHT))).toBeLessThanOrEqual(SOAR + 1e-9);
     expect(bossHurts(b, b.x, b.y, 1)).toBe(false);
     expect(landed.length).toBeGreaterThan(0);
     expect(landed[0]).toMatchObject({ x: 6, y: 7, groundZ: 1 });
@@ -65,6 +65,38 @@ describe('seagull boss', () => {
     b.stones.push({ x: 1, y: 1, groundZ: 1, t: STONE_FALL });
     expect(run(b, STONE_FALL - 0.05).landed.some((s) => s.x === 1)).toBe(false);
     expect(run(b, 0.1).landed.some((s) => s.x === 1)).toBe(true);
+  });
+});
+
+describe('seagull flight', () => {
+  it('moves continuously: no jumps between steps, phases included', () => {
+    const b = makeBoss(6, 6, 3, 1);
+    let prev = [b.x, b.y, b.z];
+    let maxStep = 0;
+    for (let i = 0; i < 120 * 20; i++) {
+      stepBoss(b, DT, sense);
+      if (b.phase === 'dazed') hitBoss(b);
+      const cur = [b.x, b.y, b.z];
+      maxStep = Math.max(maxStep, Math.hypot(cur[0]! - prev[0]!, cur[1]! - prev[1]!, cur[2]! - prev[2]!));
+      prev = cur;
+    }
+    // The dive is the fastest move: a few tiles in half a second, well under 0.2 per 1/120 s step.
+    expect(maxStep).toBeLessThan(0.2);
+  });
+
+  it('winds up (climbs) while aiming, then drops slowly before plunging', () => {
+    const b = makeBoss(6, 6, 3, 1);
+    run(b, circleTime(BOSS_HP) + 0.01);
+    const z0 = b.z;
+    run(b, AIM_TIME - 0.02);
+    expect(b.phase).toBe('aim');
+    expect(b.z).toBeGreaterThan(z0 + 0.5);
+    run(b, 0.03);
+    expect(b.phase).toBe('dive');
+    const top = b.z;
+    run(b, DIVE_TIME / 2);
+    // Halfway through the dive it has lost well under half its height.
+    expect(top - b.z).toBeLessThan((top - 1) / 2);
   });
 });
 

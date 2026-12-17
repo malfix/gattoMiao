@@ -4,6 +4,10 @@
  * ground: that is the moment to scratch it. Three hits; each makes it faster.
  *
  * Phases: circle → aim → dive → dazed → rise → circle ... → down (defeated).
+ *
+ * The flight is shaped to read as a bird rather than a point on a circle: the orbit breathes in
+ * and out and the speed surges, it soars up and down on the wind, brakes and climbs to wind up
+ * before the dive, drops into the dive slowly then fast, and takes off steeply.
  */
 export type BossPhase = 'circle' | 'aim' | 'dive' | 'dazed' | 'rise' | 'down';
 
@@ -47,6 +51,11 @@ export interface Boss {
   afterRise: 'circle' | 'aim';
   /** Pace multiplier (the crow of world 2 is faster): circling, stones, dazed time. */
   pace: number;
+  /** Seconds since the current circle phase started (drives the soaring). */
+  clock: number;
+  /** Length of the current aim and the height it started from. */
+  aimTime: number;
+  az: number;
 }
 
 export const BOSS_HP = 3;
@@ -61,6 +70,15 @@ export const RISE_TIME = 0.7;
 export const CHAIN_AIM_TIME = 0.55;
 /** Hit radius of the boss body (touching it hurts, except while dazed). */
 export const BOSS_RADIUS = 0.45;
+/** Soaring: height swing (world units) and its angular speed while circling. */
+export const SOAR = 0.35;
+const SOAR_RATE = 1.4;
+/** How much the orbit breathes in and out, and how much the speed surges. */
+const ORBIT_SWING = 0.12;
+const SPEED_SWING = 0.3;
+/** Height gained while aiming (the wind-up before the dive), and the time spent braking. */
+export const WINDUP = 0.8;
+const BRAKE_TIME = 0.35;
 
 /** Circle time and dazed time shrink, stones come faster, as hp drops. */
 export const circleTime = (hp: number) => 2.2 + hp * 0.5;
@@ -68,7 +86,7 @@ export const dazedTime = (hp: number) => 1.6 + hp * 0.25;
 export const stoneEvery = (hp: number) => 0.7 + hp * 0.25;
 
 export function makeBoss(cx: number, cy: number, radius: number, floorZ: number, pace = 1): Boss {
-  return {
+  const b: Boss = {
     phase: 'circle',
     timer: circleTime(BOSS_HP),
     hp: BOSS_HP,
@@ -90,7 +108,23 @@ export function makeBoss(cx: number, cy: number, radius: number, floorZ: number,
     chain: 0,
     afterRise: 'circle',
     pace,
+    clock: 0,
+    aimTime: AIM_TIME,
+    az: floorZ + FLY_HEIGHT,
   };
+  placeOnOrbit(b);
+  return b;
+}
+
+/** Orbit radius at an angle: it breathes in and out (three lobes). */
+const orbitR = (b: Boss, angle: number) => b.radius * (1 + ORBIT_SWING * Math.sin(3 * angle + 1));
+/** Angular speed while circling: faster as hp drops, surging along the orbit. */
+const orbitW = (b: Boss) => CIRCLE_SPEED * (1 + (BOSS_HP - b.hp) * 0.25) * (1 + SPEED_SWING * Math.sin(2 * b.angle));
+
+function placeOnOrbit(b: Boss): void {
+  const r = orbitR(b, b.angle);
+  b.x = b.cx + Math.cos(b.angle) * r;
+  b.y = b.cy + Math.sin(b.angle) * r;
 }
 
 export interface BossSense {
@@ -121,10 +155,11 @@ export function stepBoss(b: Boss, dt: number, s: BossSense): BossEvents {
 
   switch (b.phase) {
     case 'circle': {
-      b.angle += CIRCLE_SPEED * (1 + (BOSS_HP - b.hp) * 0.25) * dt;
-      b.x = b.cx + Math.cos(b.angle) * b.radius;
-      b.y = b.cy + Math.sin(b.angle) * b.radius;
-      b.z = b.floorZ + FLY_HEIGHT;
+      b.clock += dt;
+      b.angle += orbitW(b) * dt;
+      placeOnOrbit(b);
+      // Starts level (sin 0) so the hand-over from the rise is seamless.
+      b.z = b.floorZ + FLY_HEIGHT + SOAR * Math.sin(b.clock * SOAR_RATE);
       b.stoneTimer -= dt;
       if (b.stoneTimer <= 0) {
         b.stoneTimer = stoneEvery(b.hp);
@@ -138,10 +173,14 @@ export function stepBoss(b: Boss, dt: number, s: BossSense): BossEvents {
       }
       break;
     }
-    case 'aim':
-      // Hovers while the target mark follows the cat; locks at the end.
+    case 'aim': {
+      // Brakes along the orbit and climbs (wind-up) while the target mark follows the cat; locks at the end.
       b.tx = s.catX;
       b.ty = s.catY;
+      const e = b.aimTime - b.timer;
+      b.angle += orbitW(b) * dt * Math.max(0, 1 - e / BRAKE_TIME);
+      placeOnOrbit(b);
+      b.z = b.az + WINDUP * ease(Math.min(1, e / b.aimTime));
       b.timer -= dt;
       if (b.timer <= 0) {
         b.phase = 'dive';
@@ -151,13 +190,16 @@ export function stepBoss(b: Boss, dt: number, s: BossSense): BossEvents {
         b.sz = b.z;
       }
       break;
+    }
     case 'dive': {
       b.timer -= dt;
-      const k = ease(1 - Math.max(0, b.timer) / DIVE_TIME);
+      const t = 1 - Math.max(0, b.timer) / DIVE_TIME;
+      const k = ease(t);
       b.x = b.sx + (b.tx - b.sx) * k;
       b.y = b.sy + (b.ty - b.sy) * k;
       const ground = s.groundAt(b.tx, b.ty);
-      b.z = b.sz + (ground - b.sz) * k;
+      // Tips over slowly, then drops fast: the height falls with t², the ground track eases.
+      b.z = b.sz + (ground - b.sz) * t * t;
       if (b.timer <= 0) {
         b.z = ground;
         ev.slammed = true;
@@ -178,19 +220,22 @@ export function stepBoss(b: Boss, dt: number, s: BossSense): BossEvents {
       break;
     case 'rise': {
       b.timer -= dt;
-      const k = ease(1 - Math.max(0, b.timer) / RISE_TIME);
-      // Back up onto the circle, at the angle nearest to where it stands.
-      const ex = b.cx + Math.cos(b.angle) * b.radius;
-      const ey = b.cy + Math.sin(b.angle) * b.radius;
+      const t = 1 - Math.max(0, b.timer) / RISE_TIME;
+      const k = ease(t);
+      // Back up onto the orbit, at the angle nearest to where it stands; climbs steeply first.
+      const r = orbitR(b, b.angle);
+      const ex = b.cx + Math.cos(b.angle) * r;
+      const ey = b.cy + Math.sin(b.angle) * r;
       b.x = b.sx + (ex - b.sx) * k;
       b.y = b.sy + (ey - b.sy) * k;
-      b.z = b.sz + (b.floorZ + FLY_HEIGHT - b.sz) * k;
+      b.z = b.sz + (b.floorZ + FLY_HEIGHT - b.sz) * (1 - (1 - t) * (1 - t));
       if (b.timer <= 0) {
         if (b.afterRise === 'aim') startAim(b, ev, CHAIN_AIM_TIME);
         else {
           b.phase = 'circle';
           b.timer = circleTime(b.hp);
           b.stoneTimer = stoneEvery(b.hp);
+          b.clock = 0;
         }
       }
       break;
@@ -206,6 +251,8 @@ export function stepBoss(b: Boss, dt: number, s: BossSense): BossEvents {
 function startAim(b: Boss, ev: BossEvents, time = AIM_TIME): void {
   b.phase = 'aim';
   b.timer = time;
+  b.aimTime = time;
+  b.az = b.z;
   ev.aimed = true;
 }
 

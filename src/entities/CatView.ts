@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import type { Breed } from '../core/breeds';
 import { isDashing, ledgeAhead, type Cat } from '../core/cat';
-import { choosePose, viewFor, type Pose } from '../core/catPose';
+import { choosePose, viewFor, type CatViewName, type Pose } from '../core/catPose';
+import type { DrownFrame } from '../core/drown';
+import { WATER_Z, TILE_Z } from '../config';
 import { entityDepth, frontDiagonal } from '../core/depth';
 import { cellTopCorner, worldToScreen } from '../core/iso';
 import { isOccluded } from '../core/occlusion';
@@ -124,10 +126,53 @@ export class CatView {
 
   /** Called on respawn/teleport: no landing effects for the snap. */
   reset(): void {
+    this.sprite.setCrop().setAngle(0).setVisible(true);
+    this.silhouette.setCrop().setAngle(0);
     this.idleTime = 0;
     this.wasGrounded = true;
     this.airVz = 0;
     this.squash = 0;
+  }
+
+  /**
+   * In the water (see core/drown.ts): only the part above the surface shows. Splash: the falling
+   * pose; struggle: paddling fast, turning this way and that, rocking; sink: going under.
+   */
+  swim(cat: Cat, f: DrownFrame, t: number, dt = 0): void {
+    this.time += dt;
+    this.hideExtras();
+    const b = cat.body;
+    let pose: Pose = { name: 'fall', frame: 0 };
+    let view: CatViewName = 'front';
+    let flip = false;
+    let angle = 0;
+    let jx = 0;
+    if (f.phase === 'struggle') {
+      pose = { name: 'run', frame: Math.floor(t * 16) % 4 };
+      // Flailing: turns every few tenths of a second.
+      const turn = Math.floor(t * 3.2) % 4;
+      view = turn === 1 || turn === 3 ? 'side' : 'front34';
+      flip = turn >= 2;
+      angle = Math.sin(t * 11) * 12 + Math.sin(t * 23) * 4;
+      jx = Math.sin(t * 7) * 2;
+    } else if (f.phase === 'splash') view = 'front34';
+    else angle = Math.sin(t * 6) * 6 * (1 - f.k);
+    const key = catTextureKey(this.skin, pose.name, pose.frame, view);
+    const water = worldToScreen(b.x, b.y, WATER_Z);
+    const feetY = water.y + f.depth * TILE_Z + 2;
+    this.sprite
+      .setTexture(key)
+      .setFlipX(flip)
+      .setPosition(water.x + jx, feetY)
+      .setAngle(angle)
+      .setScale(this.baseScale)
+      .setDepth(entityDepth(b.x, b.y, WATER_Z, b.r) + 0.5)
+      .setAlpha(1);
+    // Crop at the waterline (crop is in texture px; the origin is at the feet).
+    const fh = this.sprite.frame.height;
+    const top = feetY - CAT_ORIGIN_Y * fh * this.baseScale;
+    const visible = Phaser.Math.Clamp((water.y + 3 - top) / this.baseScale, 0, fh);
+    this.sprite.setCrop(0, 0, this.sprite.frame.width, visible).setVisible(visible > 0);
   }
 
   sync(cat: Cat, world: CollisionWorld, dt = 0): void {
