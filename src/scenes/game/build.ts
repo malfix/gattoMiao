@@ -15,6 +15,9 @@ import { MovingPlatform } from '../../entities/MovingPlatform';
 import { Roomba } from '../../entities/Roomba';
 import { Seagull } from '../../entities/Seagull';
 import { Wind } from '../../entities/Wind';
+import { LightBridge } from '../../entities/LightBridge';
+import { BOX_TAPE, CardBox } from '../../entities/CardBox';
+import { makeBoxPairs } from '../../core/boxes';
 import { heightAt, type Level } from '../../level/loader';
 import type { GameScene } from '../GameScene';
 
@@ -22,7 +25,7 @@ import type { GameScene } from '../GameScene';
 export function buildEntities(s: GameScene, level: Level): void {
   const world = s.world!;
   const state = s.state!;
-    if (level.boss) s.seagull = new Seagull(s, level.boss.x + 0.5, level.boss.y + 0.5, level.boss.radius, heightAt(level, level.boss.x, level.boss.y), level.boss.kind === 'corvo');
+    if (level.boss) s.seagull = new Seagull(s, level.boss.x + 0.5, level.boss.y + 0.5, level.boss.radius, heightAt(level, level.boss.x, level.boss.y), level.boss.kind);
 
     for (const f of level.fish) {
       const c = s.cellTop(f);
@@ -50,6 +53,12 @@ export function buildEntities(s: GameScene, level: Level): void {
   }
   if (level.tide) s.tide = new Tide(s, level, level.tide);
   for (const r of level.ropes) new Rope(s, world, r);
+  for (const d of level.lightBridges) s.lightBridges.push(new LightBridge(s, world, d));
+  s.boxPairs = makeBoxPairs(level.boxes, (x, y) => heightAt(level, x, y));
+  level.boxes.forEach((d, i) => {
+    const tape = BOX_TAPE[i % BOX_TAPE.length]!;
+    s.cardBoxes.push([new CardBox(s, d.a[0], d.a[1], heightAt(level, d.a[0], d.a[1]), tape), new CardBox(s, d.b[0], d.b[1], heightAt(level, d.b[0], d.b[1]), tape)]);
+  });
     if (level.bell && !s.variant) {
       const c = s.cellTop(level.bell);
       s.bell = new Bell(s, c.x, c.y, level.bell.z ?? c.z);

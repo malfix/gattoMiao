@@ -66,6 +66,20 @@ export const CROW_PALETTE: GullPalette = {
   mirror: 0x5a5870,
 };
 
+/** The owl of world 4: tawny, with big orange eyes. */
+export const OWL_PALETTE: GullPalette = {
+  body: 0xd2ac78,
+  mantle: 0x8a6038,
+  wing: 0x9c7046,
+  farWing: 0x6e4a2a,
+  tips: 0x3a2614,
+  beak: 0x5a4a3a,
+  spot: 0x5a4a3a,
+  legs: 0xd8b880,
+  eye: 0xff9a1a,
+  mirror: 0xead2a2,
+};
+
 const DARK = 0x1d1a18;
 const lerp = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 const add = (a: Pt, dx: number, dy: number): Pt => [a[0] + dx, a[1] + dy];

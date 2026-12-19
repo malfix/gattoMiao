@@ -33,6 +33,8 @@ export const RUMBLE = {
   land: { strong: 0.45, weak: 0.15, ms: 90 },
   /** Bounce on a mushroom. */
   bounce: { strong: 0.15, weak: 0.35, ms: 80 },
+  /** Through a cardboard box. */
+  box: { strong: 0.12, weak: 0.3, ms: 80 },
   /** Old planks giving way. */
   crumble: { strong: 0.3, weak: 0.15, ms: 120 },
   /** Fish picked up: a subtle tick (many per level). */

@@ -83,6 +83,22 @@ export interface RopeDef {
   z: number;
 }
 
+/**
+ * Bridge of lantern light: solid on `cells` (top at z) only while the view is turned to `view`
+ * (quarter turns clockwise from the authored view, 0..3). In other views only its outline shows.
+ */
+export interface LightBridgeDef {
+  cells: [number, number][];
+  z: number;
+  view: number;
+}
+
+/** Two cardboard boxes: stepping into one (on the ground) brings the cat out of the other. */
+export interface BoxPairDef {
+  a: [number, number];
+  b: [number, number];
+}
+
 /** A bouncy mushroom that travels along a path of cells (flat ground, like enemies). */
 export interface MovingCushionDef {
   path: [number, number][];
@@ -104,8 +120,12 @@ export interface TideDef {
 }
 
 /** Light of the level: a colour wash over the whole scene (none = plain daylight). */
-export const MOODS = ['alba', 'tramonto', 'nuvole', 'gelo', 'autunno', 'sera'] as const;
+export const MOODS = ['alba', 'tramonto', 'nuvole', 'gelo', 'autunno', 'sera', 'lanterne'] as const;
 export type Mood = (typeof MOODS)[number];
+
+/** Boss bird: the seagull (world 1), the crow (worlds 2 and 3), the owl (world 4). */
+export const BOSS_KINDS = ['gabbiano', 'corvo', 'gufo'] as const;
+export type BossKind = (typeof BOSS_KINDS)[number];
 
 /** Level file as authored (public/levels/*.json). Array fields are optional there. */
 export interface LevelData {
@@ -125,13 +145,15 @@ export interface LevelData {
   /** Bouncy cushions on top of a cell: landing on one throws the cat up (higher with jump held). */
   cushions?: CellPoint[];
   /** Seagull boss circling over the arena centred on this cell (radius in tiles, default 3). The exit opens only once it is beaten. */
-  boss?: CellPoint & { radius?: number; kind?: 'gabbiano' | 'corvo' };
+  boss?: CellPoint & { radius?: number; kind?: BossKind };
   /** Secret golden bell (one per level, optional): collected bells unlock extra cat breeds. */
   bell?: EntityPoint;
   crumbles?: CrumbleDef[];
   switches?: SwitchDef[];
   movingCushions?: MovingCushionDef[];
   ropes?: RopeDef[];
+  lightBridges?: LightBridgeDef[];
+  boxes?: BoxPairDef[];
   plates?: PlateDef[];
   tide?: TideDef;
   winds?: WindDef[];

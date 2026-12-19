@@ -3,6 +3,7 @@ import { bossHurts, bossVulnerable, hitBoss, makeBoss, stepBoss, stoneHits, type
 import { entityDepth } from '../core/depth';
 import { cellTopCorner, worldToScreen } from '../core/iso';
 import { GULL_BODY_ORIGIN, GULL_ORIGIN_Y, gullKey, tex } from '../render/outdoorTextures';
+import type { BossKind } from '../level/schema';
 import { ENEMY_RES } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
 import { badColor } from '../render/palette';
@@ -77,13 +78,13 @@ export class Seagull {
     cy: number,
     radius: number,
     floorZ: number,
-    /** The crow (world 2): dark and a quarter faster. */
-    readonly crow = false,
+    /** Gull (world 1), crow (worlds 2-3: a quarter faster), owl (world 4: 30% faster). */
+    readonly kind: BossKind = 'gabbiano',
   ) {
-    this.boss = makeBoss(cx, cy, radius, floorZ, crow ? 1.25 : 1);
+    this.boss = makeBoss(cx, cy, radius, floorZ, kind === 'gufo' ? 1.3 : kind === 'corvo' ? 1.25 : 1);
     this.shadow = scene.add.image(0, 0, TEX.shadow).setAlpha(0.3);
     this.target = scene.add.image(0, 0, TEX.guide).setOrigin(0.5, 0).setTintFill(badColor()).setVisible(false);
-    this.sprite = scene.add.image(0, 0, ...tex(scene, gullKey(GULL_GLIDE, crow))).setScale(SCALE);
+    this.sprite = scene.add.image(0, 0, ...tex(scene, gullKey(GULL_GLIDE, kind))).setScale(SCALE);
     this.stars = [0, 1, 2].map(() => scene.add.image(0, 0, starTexture(scene)).setVisible(false));
   }
 
@@ -197,7 +198,7 @@ export class Seagull {
       alpha = Math.max(0, 1 - k / 0.9);
     }
     this.sprite
-      .setTexture(...tex(this.scene, gullKey(frame, this.crow)))
+      .setTexture(...tex(this.scene, gullKey(frame, this.kind)))
       .setOrigin(standing ? 0.5 : GULL_BODY_ORIGIN[0], standing ? GULL_ORIGIN_Y : GULL_BODY_ORIGIN[1])
       .setFlipX(this.facing < 0)
       .setPosition(x, y)
@@ -271,7 +272,7 @@ export class Seagull {
     const b = this.boss;
     const p = worldToScreen(b.x, b.y, b.z);
     const cy = p.y - 16;
-    const color = this.crow ? 0x3a3846 : 0xf4f4f0;
+    const color = this.kind === 'corvo' ? 0x3a3846 : this.kind === 'gufo' ? 0xb08858 : 0xf4f4f0;
     for (let i = 0; i < n; i++) {
       const f = this.scene.add.image(p.x, cy, ...tex(this.scene, TEX.leaf)).setTintFill(color).setScale(1.2).setAngle(Math.random() * 360).setDepth(this.sprite.depth + 1);
       const dx = (Math.random() - 0.5) * 2 * spread;

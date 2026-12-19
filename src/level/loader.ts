@@ -20,6 +20,10 @@ import {
   type PlateDef,
   type TideDef,
   type RopeDef,
+  type LightBridgeDef,
+  type BoxPairDef,
+  type BossKind,
+  BOSS_KINDS,
 } from './schema';
 
 export class LevelError extends Error {
@@ -51,12 +55,14 @@ export interface Level {
   platforms: PlatformDef[];
   cushions: CellPoint[];
   bell: EntityPoint | null;
-  boss: { x: number; y: number; radius: number; kind: 'gabbiano' | 'corvo' } | null;
+  boss: { x: number; y: number; radius: number; kind: BossKind } | null;
   crumbles: CrumbleDef[];
   switches: SwitchDef[];
   winds: WindDef[];
   movingCushions: MovingCushionDef[];
   ropes: RopeDef[];
+  lightBridges: LightBridgeDef[];
+  boxes: BoxPairDef[];
   plates: PlateDef[];
   tide: TideDef | null;
   hints: string[];
@@ -273,8 +279,9 @@ export function parseLevel(raw: unknown): Level {
       const r = raw.boss.radius ?? 3;
       if (!isNum(r) || r <= 0) fail('boss.radius: must be a number > 0');
       const kind = raw.boss.kind ?? 'gabbiano';
-      if (kind !== 'gabbiano' && kind !== 'corvo') fail('boss.kind: must be "gabbiano" or "corvo"');
-      boss = { ...p, radius: isNum(r) && r > 0 ? r : 3, kind: kind === 'corvo' ? 'corvo' : 'gabbiano' };
+      const known = (BOSS_KINDS as readonly unknown[]).includes(kind);
+      if (!known) fail(`boss.kind: must be one of ${BOSS_KINDS.join(', ')}`);
+      boss = { ...p, radius: isNum(r) && r > 0 ? r : 3, kind: known ? (kind as BossKind) : 'gabbiano' };
     }
   }
 
@@ -356,6 +363,28 @@ export function parseLevel(raw: unknown): Level {
     return [{ from, to, z: isNum(v.z) ? v.z : 1 }];
   });
 
+  const lightBridges: LightBridgeDef[] = list('lightBridges').flatMap((v, i) => {
+    const where = `lightBridges[${i}]`;
+    if (!isObj(v)) return void fail(`${where}: must be an object`), [];
+    const cs = cells(v.cells, `${where}.cells`);
+    if (!cs.length) fail(`${where}.cells: needs at least one [x, y]`);
+    if (!isNum(v.z) || v.z <= 0) fail(`${where}.z: must be a height > 0`);
+    if (!isInt(v.view) || v.view < 0 || v.view > 3) fail(`${where}.view: must be 0, 1, 2 or 3 (quarter turns clockwise)`);
+    const z = isNum(v.z) ? v.z : 1;
+    for (const [x, y] of cs) if (h(x, y) >= z) fail(`${where}.cells: (${x},${y}) terrain reaches the bridge (height ${h(x, y)} >= z ${z})`);
+    return [{ cells: cs, z, view: isInt(v.view) ? ((v.view % 4) + 4) % 4 : 0 }];
+  });
+
+  const boxes: BoxPairDef[] = list('boxes').flatMap((v, i) => {
+    const where = `boxes[${i}]`;
+    if (!isObj(v)) return void fail(`${where}: must be an object`), [];
+    const [a, b] = [cells([v.a], `${where}.a`)[0], cells([v.b], `${where}.b`)[0]];
+    if (!a || !b) return [];
+    for (const [x, y] of [a, b]) if (h(x, y) === 0) fail(`${where}: (${x},${y}) is over void (height 0)`);
+    if (a[0] === b[0] && a[1] === b[1]) fail(`${where}: a and b must be different cells`);
+    return [{ a, b }];
+  });
+
   const plates: PlateDef[] = list('plates').flatMap((v, i) => {
     const where = `plates[${i}]`;
     const p = cell(v, where, { solid: true });
@@ -399,7 +428,7 @@ export function parseLevel(raw: unknown): Level {
   if (exit.requires > total) fail(`exit.requires: needs ${exit.requires} fish but the level only has ${total}`);
 
   if (problems.length) throw new LevelError(name, problems);
-  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, bell, boss, crumbles, switches, winds, movingCushions, ropes, plates, tide, hints, par, mood };
+  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, bell, boss, crumbles, switches, winds, movingCushions, ropes, lightBridges, boxes, plates, tide, hints, par, mood };
 }
 
 export type { LevelData };

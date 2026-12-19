@@ -32,7 +32,9 @@ export type Sfx =
   | 'purr'
   | 'splash'
   | 'paddle'
-  | 'bubble';
+  | 'bubble'
+  | 'shimmer'
+  | 'box';
 
 const MASTER_VOLUME = 0.25;
 const MUSIC_VOLUME = 0.55;
@@ -357,6 +359,12 @@ class AudioSystem {
       case 'tink': // scratch bouncing off spines
         this.tone('square', 1800, 1500, 0.05, 0.25);
         return this.tone('sine', 2400, 2200, 0.09, 0.2, 0.03);
+      case 'shimmer': // light bridges lighting up: a soft rising chime
+        [784, 1175, 1568].forEach((f, i) => this.tone('sine', f, f * 1.01, 0.3, 0.22, i * 0.06));
+        return;
+      case 'box': // into a cardboard box and out of the other: a rustle and a pop
+        this.noise(0.12, 0.35, 700);
+        return this.tone('sine', 300, 700, 0.1, 0.35, 0.12);
     }
   }
 }

@@ -48,6 +48,7 @@ const MOOD_COLOR: Record<Mood, number> = {
   gelo: 0xd4e6ff,
   autunno: 0xffdcb0,
   sera: 0xd8ccff,
+  lanterne: 0xbcc4f4,
 };
 
 /** Colour wash for a level's light: one screen-sized quad, multiply blend, above the world. */

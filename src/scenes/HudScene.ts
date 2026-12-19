@@ -205,7 +205,7 @@ export class HudScene extends Phaser.Scene {
     this.pawText.setVisible(game.printTotal > 0).setText(`🐾${printStore.count(game.levelKey)}/${game.printTotal}`);
     const sg = game.seagull;
     this.bossText.setVisible(!!sg && !sg.defeated);
-    if (sg) this.bossText.setText(`${sg.crow ? t('game.crow') : t('game.boss')} ${'♥'.repeat(sg.boss.hp)}${'♡'.repeat(3 - sg.boss.hp)}`);
+    if (sg) this.bossText.setText(`${sg.kind === 'corvo' ? t('game.crow') : sg.kind === 'gufo' ? t('game.owl') : t('game.boss')} ${'♥'.repeat(sg.boss.hp)}${'♡'.repeat(3 - sg.boss.hp)}`);
     const bell = !!game.bell?.collected;
     if (bell && !this.bellIcon.visible) {
       this.bellIcon.setVisible(true).setScale(2);

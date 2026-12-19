@@ -45,7 +45,7 @@ import { MovingPlatform } from '../entities/MovingPlatform';
 import { Roomba } from '../entities/Roomba';
 import { fishTotal, heightAt, LevelError, parseLevel, type Level } from '../level/loader';
 import type { CellPoint } from '../level/schema';
-import { afterimage, ring } from '../render/effects';
+import { afterimage, dust, ring } from '../render/effects';
 import { TerrainRenderer } from '../render/TerrainRenderer';
 import { relayout } from '../render/relayout';
 import { audio } from '../systems/AudioSystem';
@@ -72,6 +72,9 @@ import { galleryIdOf, galleryStore } from '../systems/galleryStore';
 import { dailyDateOf, dailyStore } from '../systems/dailyStore';
 import { dailyNameEn, generateDaily } from '../core/daily';
 import { getLang, levelHints, levelName, t } from '../core/i18n';
+import { LightBridge } from '../entities/LightBridge';
+import { CardBox } from '../entities/CardBox';
+import { stepBoxes, type BoxPairState } from '../core/boxes';
 import { bellCount, formatTime, levelStars, starString } from '../core/progress';
 
 interface GameSceneData {
@@ -115,6 +118,10 @@ export class GameScene extends Phaser.Scene {
   cushions: (Cushion | MovingCushion)[] = [];
   tide?: Tide;
   crumbles: Crumble[] = [];
+  lightBridges: LightBridge[] = [];
+  boxPairs: BoxPairState[] = [];
+  /** The two boxes of each pair, drawn. */
+  cardBoxes: [CardBox, CardBox][] = [];
   levers: Lever[] = [];
   winds: Wind[] = [];
   bell?: Bell;
@@ -177,6 +184,9 @@ export class GameScene extends Phaser.Scene {
     this.cushions = [];
     this.tide = undefined;
     this.crumbles = [];
+    this.lightBridges = [];
+    this.boxPairs = [];
+    this.cardBoxes = [];
     this.levers = [];
     this.winds = [];
     this.bell = undefined;
@@ -410,6 +420,14 @@ export class GameScene extends Phaser.Scene {
       if (this.tide.update(this.clock) > 0 && before === 0) audio.play('tide');
     }
     const drowning = this.mode === 'drowning';
+    // Light bridges follow the view before the cat moves (turning away drops it).
+    if (this.lightBridges.length) {
+      const view = getViewRotation();
+      const catBox = bodyBox(cat.body);
+      let lit = false;
+      for (const b of this.lightBridges) if (b.update(STEP, view, catBox) === 'on') lit = true;
+      if (lit && this.stepCount > 1) audio.play('shimmer');
+    }
     // In the water the cat is held at the surface by the drowning, not by physics.
     const ev = drowning ? null : updateCat(cat, input, STEP, this.world!, this.catEnv());
     const standBox = bodyBox(cat.body);
@@ -452,12 +470,38 @@ export class GameScene extends Phaser.Scene {
       ring(this, cat.body.x, cat.body.y, cat.body.z, entityDepth(cat.body.x, cat.body.y, cat.body.z, cat.body.r, 6));
     }
     catFeedback(this, ev);
+    if (this.boxPairs.length) this.throughBoxes();
 
     scratchHits(this, ev);
     if (isDashing(cat) && this.stepCount % 3 === 0) afterimage(this, view.sprite);
 
     touchContacts(this, bossHurt);
     if (this.stepCount % 60 === 0) checkTips(this);
+  }
+
+  /** Cardboard boxes: in one, out of the other (core/boxes.ts decides when). */
+  private throughBoxes(): void {
+    const cat = this.cat!;
+    const b = cat.body;
+    const trip = stepBoxes(this.boxPairs, b);
+    if (!trip) return;
+    const [inBox, outBox] = this.cardBoxes[trip.pair]!;
+    const entered = Math.abs(inBox.x + 0.5 - trip.from.x) < 0.01 && Math.abs(inBox.y + 0.5 - trip.from.y) < 0.01 ? inBox : outBox;
+    const exited = entered === inBox ? outBox : inBox;
+    const depthAt = (p: { x: number; y: number; z: number }) => entityDepth(p.x, p.y, p.z, 0.4, 6);
+    dust(this, trip.from.x, trip.from.y, trip.from.z, depthAt(trip.from), 0.6);
+    const fx = cat.facingX;
+    const fy = cat.facingY;
+    placeCat(cat, trip.to.x, trip.to.y, trip.to.z);
+    cat.facingX = fx;
+    cat.facingY = fy;
+    this.catView!.reset();
+    this.catView!.sync(cat, this.world!);
+    dust(this, trip.to.x, trip.to.y, trip.to.z, depthAt(trip.to), 0.6);
+    entered.bump();
+    exited.bump();
+    audio.play('box');
+    rumble('box');
   }
 
   /** Cronometro: out of time. The level starts over (lives are kept). */

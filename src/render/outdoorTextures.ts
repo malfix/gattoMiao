@@ -25,7 +25,8 @@ import {
 } from './propArt';
 import { drawBrambles, drawMud, drawThistles, HAZARD_PAD } from './hazardArt';
 import { drawEnemy, ENEMY_FEET_Y, ENEMY_FRAMES, ENEMY_H, ENEMY_W } from './enemyArt';
-import { CROW_PALETTE, drawGull, GULL_BODY, GULL_FEET_Y, GULL_FRAMES, GULL_H, GULL_PALETTE, GULL_W } from './gullArt';
+import { CROW_PALETTE, drawGull, GULL_BODY, GULL_FEET_Y, GULL_FRAMES, GULL_H, GULL_PALETTE, GULL_W, OWL_PALETTE, type GullPalette } from './gullArt';
+import { BOSS_KINDS, type BossKind } from '../level/schema';
 
 /**
  * Outdoor textures live as frames of a few large canvas "atlas" pages rather than one texture
@@ -181,8 +182,9 @@ export const OUT = {
   paw: 'paw',
 } as const;
 
-/** Boss bird frame (see gullArt for the frame indices); the crow of world 2 has its own palette. */
-export const gullKey = (frame: number, crow = false) => `${crow ? 'crow' : 'gull'}-${frame}`;
+/** Boss bird frame (see gullArt for the frame indices); each kind of bird has its own palette. */
+export const gullKey = (frame: number, kind: BossKind = 'gabbiano') => `${kind === 'gabbiano' ? 'gull' : kind === 'corvo' ? 'crow' : 'owl'}-${frame}`;
+const BOSS_PALETTES: Record<BossKind, GullPalette> = { gabbiano: GULL_PALETTE, corvo: CROW_PALETTE, gufo: OWL_PALETTE };
 /** Origins: feet (standing frames) and body centre (flying frames, which rotate around it). */
 export const GULL_ORIGIN_Y = GULL_FEET_Y / GULL_H;
 export const GULL_BODY_ORIGIN: readonly [number, number] = [GULL_BODY[0] / GULL_W, GULL_BODY[1] / GULL_H];
@@ -331,10 +333,10 @@ export function generateOutdoorTextures(scene: Phaser.Scene): void {
       add(enemyKey(type, f), sprite.width, sprite.height, (c) => c.drawImage(sprite, 0, 0));
     }
 
-  for (const crow of [false, true])
+  for (const kind of BOSS_KINDS)
     for (let f = 0; f < GULL_FRAMES; f++) {
-      const sprite = penSprite(GULL_W, GULL_H, ENEMY_RES, (p) => drawGull(p, f, crow ? CROW_PALETTE : GULL_PALETTE), 8, 60);
-      add(gullKey(f, crow), sprite.width, sprite.height, (c) => c.drawImage(sprite, 0, 0));
+      const sprite = penSprite(GULL_W, GULL_H, ENEMY_RES, (p) => drawGull(p, f, BOSS_PALETTES[kind]), 8, 60);
+      add(gullKey(f, kind), sprite.width, sprite.height, (c) => c.drawImage(sprite, 0, 0));
     }
 
   DECO_KINDS.forEach((kind, k) => {

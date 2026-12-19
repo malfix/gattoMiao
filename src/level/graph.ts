@@ -71,6 +71,7 @@ interface World {
   pulled: ReadonlySet<number>;
   h(x: number, y: number): number;
   mud: Set<string>;
+  views: Map<string, number>;
 }
 
 function makeWorld(level: Level, pulled: ReadonlySet<number> = new Set()): World {
@@ -80,7 +81,7 @@ function makeWorld(level: Level, pulled: ReadonlySet<number> = new Set()): World
   });
   const mud = new Set<string>();
   for (let y = 0; y < level.depth; y++) for (let x = 0; x < level.width; x++) if (level.materials[y]![x] === 'fango') mud.add(`${x},${y}`);
-  return { level, pulled, h: (x, y) => heightAt(level, x, y) + (raise.get(`${x},${y}`) ?? 0), mud };
+  return { level, pulled, h: (x, y) => heightAt(level, x, y) + (raise.get(`${x},${y}`) ?? 0), mud, views: bridgeViews(level) };
 }
 
 /**
@@ -108,16 +109,41 @@ function surfaces(w: World): Map<string, number[]> {
   });
   for (const c of level.crumbles) add(c.x, c.y, c.z ?? heightAt(level, c.x, c.y));
   for (const r of level.ropes) for (const [x, y] of ropeCells(r)) if (heightAt(level, x, y) < r.z) add(x, y, r.z);
+  for (const b of level.lightBridges) for (const [x, y] of b.cells) add(x, y, b.z);
   allSwitches(level).forEach((sw, i) => {
     if (w.pulled.has(i)) for (const [x, y] of sw.bridge) add(x, y, sw.z ?? heightAt(level, sw.x, sw.y));
   });
   return out;
 }
 
-export type Move = { x: number; y: number; h: number; k: number; kind: 'walk' | 'jump' | 'bounce' };
+export type Move = { x: number; y: number; h: number; k: number; kind: 'walk' | 'jump' | 'bounce' | 'box' };
+
+/**
+ * View each light-bridge surface ("x,y,h") needs. Bridges of different views are never solid
+ * together, so no move goes straight from one to the other (turning in mid-air is not a rule).
+ */
+export function bridgeViews(level: Level): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const b of level.lightBridges) for (const [x, y] of b.cells) out.set(key(x, y, b.z), b.view);
+  return out;
+}
 
 /** Every surface reachable in one move from (x, y, h), under the jump design rules. */
 function moves(w: World, surf: Map<string, number[]>, cushion: Set<string>, x: number, y: number, h: number): Move[] {
+  const out = rawMoves(w, surf, cushion, x, y, h);
+  const from = w.views.get(key(x, y, h));
+  // Cardboard boxes: standing in one (on the ground) comes out of the other.
+  for (const bx of w.level.boxes)
+    for (const [p, q] of [[bx.a, bx.b], [bx.b, bx.a]] as const)
+      if (p[0] === x && p[1] === y && heightAt(w.level, x, y) === h) out.push({ x: q[0], y: q[1], h: heightAt(w.level, q[0], q[1]), k: 1, kind: 'box' });
+  if (from === undefined) return out;
+  return out.filter((m) => {
+    const to = w.views.get(key(m.x, m.y, m.h));
+    return to === undefined || to === from;
+  });
+}
+
+function rawMoves(w: World, surf: Map<string, number[]>, cushion: Set<string>, x: number, y: number, h: number): Move[] {
   const level = w.level;
   const at = (cx: number, cy: number) => surf.get(`${cx},${cy}`) ?? [];
   const out: Move[] = [];
@@ -228,11 +254,15 @@ const BOUNCE_TIME = 1.3; // cushion bounce + double jump
 const SCRATCH_TIME = 0.35; // open a crate
 const LEVER_TIME = 2; // detour to a lever and back, on average
 const BOSS_TIME = 20; // a good boss fight: three dive-and-scratch rounds
+const BOX_TIME = 0.6; // into a cardboard box and out of the other
+const TURN_TIME = 0.6; // turning the view to light a bridge
 
 /** Seconds to make one move; platform-only surfaces add the average wait for the ride. */
-function moveCost(level: Level, from: number, m: Move): number {
+function moveCost(level: Level, from: number, m: Move, onBridge = false, toBridge = false): number {
   if (m.kind === 'bounce') return BOUNCE_TIME;
+  if (m.kind === 'box') return BOX_TIME;
   let t = m.k / RUN_SPEED;
+  if (toBridge && !onBridge) t += TURN_TIME;
   if (m.kind === 'jump') t += JUMP_EXTRA + (m.k > 3 || m.h - from >= 2 ? BIG_JUMP_EXTRA : 0);
   if (heightAt(level, m.x, m.y) !== m.h) {
     // Landing on a moving platform: wait about half its cycle (travel + 1 s dwell each end).
@@ -257,7 +287,7 @@ function timesFrom(w: World, surf: Map<string, number[]>, cushion: Set<string>, 
     const [d, x, y, h] = open.shift()!;
     if (d > (dist.get(key(x, y, h)) ?? Infinity)) continue;
     for (const m of moves(w, surf, cushion, x, y, h)) {
-      const nd = d + moveCost(level, h, m);
+      const nd = d + moveCost(level, h, m, w.views.has(key(x, y, h)), w.views.has(key(m.x, m.y, m.h)));
       const kk = key(m.x, m.y, m.h);
       if (nd < (dist.get(kk) ?? Infinity)) {
         dist.set(kk, nd);
@@ -370,6 +400,7 @@ function cellHardness(level: Level, x: number, y: number, h: number): number {
   if (heightAt(level, x, y) === h && m === 'fango') hard = Math.max(hard, 0.2);
   if (heightAt(level, x, y) === h && m === 'tegole') hard = Math.max(hard, 0.2);
   if (heightAt(level, x, y) !== h && level.platforms.some((p) => p.z === h)) hard = Math.max(hard, 0.3);
+  if (level.lightBridges.some((b) => b.z === h && b.cells.some(([bx, by]) => bx === x && by === y))) hard = Math.max(hard, 0.35);
   return hard;
 }
 

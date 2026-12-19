@@ -11,8 +11,10 @@ export const PLAYTEST_KEY = 'gattoMiao.customLevel';
 /** Level key the game uses for a play-tested level. */
 export const CUSTOM_LEVEL = 'custom';
 
-export type Level = Required<Omit<LevelData, 'tiles' | 'par' | 'bell' | 'mood' | 'boss' | 'movingCushions' | 'plates' | 'tide' | 'ropes'>> & {
+export type Level = Required<Omit<LevelData, 'tiles' | 'par' | 'bell' | 'mood' | 'boss' | 'movingCushions' | 'plates' | 'tide' | 'ropes' | 'lightBridges' | 'boxes'>> & {
   ropes?: LevelData['ropes'];
+  lightBridges?: LevelData['lightBridges'];
+  boxes?: LevelData['boxes'];
   movingCushions?: LevelData['movingCushions'];
   plates?: LevelData['plates'];
   tide?: LevelData['tide'];
@@ -20,7 +22,7 @@ export type Level = Required<Omit<LevelData, 'tiles' | 'par' | 'bell' | 'mood' |
   par?: number;
   bell?: EntityPoint;
   mood?: Mood;
-  boss?: CellPoint & { radius?: number };
+  boss?: LevelData['boss'];
 };
 
 export function newLevel(w = 12, d = 10): Level {
@@ -77,6 +79,8 @@ export function normalize(raw: LevelData): Level {
     ...(raw.plates ? { plates: structuredClone(raw.plates) } : {}),
     ...(raw.tide ? { tide: { ...raw.tide } } : {}),
     ...(raw.ropes ? { ropes: structuredClone(raw.ropes) } : {}),
+    ...(raw.lightBridges ? { lightBridges: structuredClone(raw.lightBridges) } : {}),
+    ...(raw.boxes ? { boxes: structuredClone(raw.boxes) } : {}),
   };
 }
 
@@ -97,6 +101,8 @@ export function toJSON(l: Level): LevelData {
   if (l.plates?.length) out.plates = l.plates;
   if (l.tide) out.tide = l.tide;
   if (l.ropes?.length) out.ropes = l.ropes;
+  if (l.lightBridges?.length) out.lightBridges = l.lightBridges;
+  if (l.boxes?.length) out.boxes = l.boxes;
   if (l.hints.length) out.hints = l.hints;
   return out as unknown as LevelData;
 }
