@@ -160,8 +160,11 @@ export const catName = {
 /** Low quality (render/quality.ts): applied at startup, so changing it reloads the page. */
 export const lowQuality = flag('gattoMiao.lowQuality', false);
 
-/** Vibration on phones (jump, hits). */
-export const vibration = flag('gattoMiao.vibration', true);
+/**
+ * Vibration strength 0..10 (0 = off, 6 = as designed): gamepad rumble and phone buzz.
+ * Replaces the old on/off flag 'gattoMiao.vibration' (off → 0, on → 6).
+ */
+export const vibrationLevel = level('gattoMiao.vibrationLevel', storage.get('gattoMiao.vibration') === '0' ? 0 : 6);
 /** Large on-screen touch buttons (×1.25). */
 export const bigButtons = flag('gattoMiao.bigButtons', false);
 

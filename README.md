@@ -22,7 +22,7 @@ Il gatto si **aggrappa ai bordi** mancati di poco; in aria un rombo sul bordo da
 
 ### Impostazioni e accessibilità
 
-Menu → **Impostazioni** (I): volume della musica e degli effetti (0-10), **modalità assistita** (vite infinite e salti più permissivi), scosse e lampi dello schermo on/off, testo grande in gioco, fantasma del record on/off, statistiche anonime on/off. Tutto salvato nel browser. **Esporta / Importa salvataggio** sposta la partita su un altro dispositivo con un codice da copiare e incollare.
+Menu → **Impostazioni** (I): volume della musica e degli effetti (0-10), **modalità assistita** (vite infinite e salti più permissivi), scosse e lampi dello schermo on/off, **vibrazione** 0-10 (gamepad e telefono, con un esempio a ogni cambio), testo grande in gioco, fantasma del record on/off, statistiche anonime on/off. Tutto salvato nel browser. **Esporta / Importa salvataggio** sposta la partita su un altro dispositivo con un codice da copiare e incollare.
 
 ### Campanellini, fantasma, statistiche
 

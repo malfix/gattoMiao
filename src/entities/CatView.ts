@@ -50,6 +50,8 @@ export class CatView {
   private climbT = 0;
   /** Called on each footfall of the run cycle (footstep sounds). */
   onStep?: () => void;
+  /** Called on a hard landing with its strength 0..1 (force feedback). */
+  onLand?: (k: number) => void;
   private zzz?: Phaser.GameObjects.Text;
   private runDistance = 0;
   private pose: Pose = { name: 'idle', frame: 0 };
@@ -189,6 +191,7 @@ export class CatView {
         this.squash = LAND_SQUASH_TIME;
         this.squashStrength = k;
         dust(this.scene, b.x, b.y, b.z, entityDepth(b.x, b.y, b.z, b.r, 6), k);
+        this.onLand?.(k);
       }
       this.airVz = 0;
     }

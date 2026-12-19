@@ -2,8 +2,9 @@ import Phaser from 'phaser';
 import { t } from '../core/i18n';
 import { setupView, VIEW } from '../render/hidpi';
 import { audio } from '../systems/AudioSystem';
-import { analyticsEnabled, assistMode, bigButtons, bigText, colorblind, lowQuality, musicVolume, screenEffects, sfxVolume, showGhost, vibration } from '../systems/settings';
+import { analyticsEnabled, assistMode, bigButtons, bigText, colorblind, lowQuality, musicVolume, screenEffects, sfxVolume, showGhost, vibrationLevel } from '../systems/settings';
 import { addBackButton, MenuNav } from './menuNav';
+import { previewRumble } from '../systems/haptics';
 import { decodeSave, encodeSave, saveEntries } from '../core/saveCode';
 
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
@@ -55,7 +56,7 @@ export class SettingsScene extends Phaser.Scene {
       { label: t('settings.colorblind'), help: t('settings.colorblindHelp'), value: () => yesNo(colorblind.get()), change: flip(colorblind) },
       { label: t('settings.bigText'), help: t('settings.bigTextHelp'), value: () => yesNo(bigText.get()), change: flip(bigText) },
       { label: t('settings.ghost'), help: t('settings.ghostHelp'), value: () => yesNo(showGhost.get()), change: flip(showGhost) },
-      { label: t('settings.vibration'), help: t('settings.vibrationHelp'), value: () => yesNo(vibration.get()), change: flip(vibration) },
+      { label: t('settings.vibration'), help: t('settings.vibrationHelp'), value: () => bar(vibrationLevel.get()), change: volume(vibrationLevel, previewRumble) },
       { label: t('settings.bigButtons'), help: t('settings.bigButtonsHelp'), value: () => yesNo(bigButtons.get()), change: flip(bigButtons) },
       {
         label: t('settings.lowQuality'),

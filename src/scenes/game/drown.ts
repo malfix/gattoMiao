@@ -3,7 +3,7 @@ import { entityDepth } from '../../core/depth';
 import { drownAt, type DrownFrame } from '../../core/drown';
 import { bubbles, ripple, splash } from '../../render/effects';
 import { audio } from '../../systems/AudioSystem';
-import { buzz } from '../../systems/haptics';
+import { rumble } from '../../systems/haptics';
 import type { GameScene } from '../GameScene';
 
 /**
@@ -23,7 +23,7 @@ export class Drowning {
     b.vy = 0;
     b.vz = 0;
     audio.play('splash');
-    buzz([30]);
+    rumble('splash');
     const d = this.depth();
     splash(s, b.x, b.y, WATER_Z, d, 1);
     ripple(s, b.x, b.y, WATER_Z, d - 1, 1.4);

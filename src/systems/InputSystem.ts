@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { CatInput } from '../core/cat';
 import { actionOfKey, type KeyAction } from '../core/keyBindings';
 import { keyBindings, padBindings } from './settings';
+import { notePadUse } from './haptics';
 import { touchInput } from './touchInput';
 
 const DEADZONE = 0.25;
@@ -62,6 +63,7 @@ export class InputSystem {
   poll(): void {
     const pad = this.pad();
     if (!pad) return;
+    if (pad.buttons.some((b) => b.pressed) || Math.hypot(pad.leftStick.x, pad.leftStick.y) > 0.3) notePadUse(pad.index);
     const now: Record<Action, boolean> = {
       jump: padBindings.isDown(pad, 'jump'),
       dash: padBindings.isDown(pad, 'dash'),

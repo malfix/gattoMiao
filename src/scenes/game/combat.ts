@@ -7,7 +7,7 @@ import { Fish } from '../../entities/Fish';
 import { scratchFx, sparkle } from '../../render/effects';
 import { audio } from '../../systems/AudioSystem';
 import { statsStore } from '../../systems/statsStore';
-import { buzz } from '../../systems/haptics';
+import { rumble } from '../../systems/haptics';
 import type { GameScene } from '../GameScene';
 
 /** Hit-stop after scratching an enemy, seconds: the world freezes briefly to sell the impact. */
@@ -26,7 +26,7 @@ export function scratchHits(s: GameScene, ev: CatEvents): void {
         const bz = sg.boss;
         if (intersects(hb, box(bz.x - 0.5, bz.y - 0.5, bz.z, bz.x + 0.5, bz.y + 0.5, bz.z + 0.9)) && sg.hit()) {
           audio.play('zap');
-          buzz(50);
+          rumble(sg.defeated ? 'bossDown' : 'bossHit');
           s.freeze = HITSTOP_KILL * 2;
           s.shake(160, 0.007);
           if (sg.defeated) {
@@ -42,6 +42,7 @@ export function scratchHits(s: GameScene, ev: CatEvents): void {
       for (const lv of s.levers)
         if (lv.plateTime === null && !lv.pulled && intersects(hb, lv.hitbox) && lv.pull()) {
           audio.play('lever');
+          rumble('lever');
           s.shake(250, 0.003);
           s.toast(t('game.lever'));
         }
@@ -51,6 +52,7 @@ export function scratchHits(s: GameScene, ev: CatEvents): void {
         br.break();
         audio.play('break');
         statsStore.add('crates');
+        rumble('crate');
         s.shake(90, 0.003);
         if (br.def.contains === 'fish') s.fish.push(new Fish(s, br.x, br.y, br.z, true));
       }
@@ -68,11 +70,13 @@ export function scratchHits(s: GameScene, ev: CatEvents): void {
           if (!r.hit()) {
             // A rival cat only gets stunned by the first scratch.
             audio.play('hurt');
+            rumble('enemyHit', 0.6);
             s.freeze = HITSTOP_KILL;
             continue;
           }
           audio.play('zap');
           statsStore.add('enemies');
+          rumble('enemyHit');
           s.freeze = HITSTOP_KILL;
           s.shake(120, 0.005);
           const rp = r.sprite.getCenter();

@@ -5,6 +5,7 @@ import { audio } from '../../systems/AudioSystem';
 import { statsStore } from '../../systems/statsStore';
 import type { GameScene } from '../GameScene';
 import { showTip } from './tips';
+import { rumble } from '../../systems/haptics';
 
 /** Sounds, dust and rings for what the cat did this step. */
 export function catFeedback(s: GameScene, ev: CatEvents): void {
@@ -13,11 +14,16 @@ export function catFeedback(s: GameScene, ev: CatEvents): void {
       audio.play(ev.jumped === 1 ? 'jump' : 'doubleJump');
       statsStore.add('jumps');
     }
-    if (ev.dashed) audio.play('dash');
+    if (ev.jumped === 2) rumble('doubleJump');
+    if (ev.dashed) {
+      audio.play('dash');
+      rumble('dash');
+    }
     if (ev.grabbed) {
     showTip(s, 'grab');
     s.catView!.grab();
       audio.play('grab');
+      rumble('grab');
       dust(s, cat.body.x, cat.body.y, cat.body.z, entityDepth(cat.body.x, cat.body.y, cat.body.z, cat.body.r, 6), 0.3);
     }
     const b = cat.body;

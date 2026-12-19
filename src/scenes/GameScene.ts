@@ -49,7 +49,8 @@ import { afterimage, ring } from '../render/effects';
 import { TerrainRenderer } from '../render/TerrainRenderer';
 import { relayout } from '../render/relayout';
 import { audio } from '../systems/AudioSystem';
-import { buzz } from '../systems/haptics';
+import { rumble } from '../systems/haptics';
+import { landingAmount } from '../core/rumble';
 import { trackLevel } from '../systems/analytics';
 import { stepKindFor, type StepKind } from '../core/footsteps';
 import { applyMood, iris } from '../render/transitions';
@@ -281,6 +282,7 @@ export class GameScene extends Phaser.Scene {
     this.catView = new CatView(this, catBreed.get(), level.heights, catSkin());
     this.catView.sync(this.cat, this.world);
     this.catView.onStep = () => audio.footstep(this.stepKind());
+    this.catView.onLand = (k) => rumble('land', landingAmount(k));
     this.controls = new InputSystem(this);
 
     this.setupCamera(level);
@@ -413,7 +415,10 @@ export class GameScene extends Phaser.Scene {
     const standBox = bodyBox(cat.body);
     for (const c of this.crumbles) {
       const e = c.update(STEP, cat.body.grounded && cat.body.ground === c.solid, standBox);
-      if (e === 'fell') audio.play('crack');
+      if (e === 'fell') {
+        audio.play('crack');
+        rumble('crumble');
+      }
     }
     for (const r of this.roombas) r.update(STEP, cat.body.x, cat.body.y, cat.body.z);
     let bossHurt = false;
@@ -424,6 +429,7 @@ export class GameScene extends Phaser.Scene {
       if (r.aimed) audio.play('screech');
       if (r.slammed) {
         audio.play('break');
+        rumble('bossSlam');
         this.shake(220, 0.006);
       }
     }
@@ -442,6 +448,7 @@ export class GameScene extends Phaser.Scene {
     if (bounced >= 0) {
       this.cushions[bounced]!.squish();
       audio.play('boing');
+      rumble('bounce');
       ring(this, cat.body.x, cat.body.y, cat.body.z, entityDepth(cat.body.x, cat.body.y, cat.body.z, cat.body.r, 6));
     }
     catFeedback(this, ev);
@@ -499,7 +506,7 @@ export class GameScene extends Phaser.Scene {
   hurt(fell = false): void {
     if (this.mode !== 'play' || (!fell && this.invuln > 0)) return;
     audio.play('hurt');
-    buzz([40, 30, 60]);
+    rumble('hurt');
     this.hits++;
     statsStore.add('livesLost');
     // Assist mode: the hit still sends the cat back to the checkpoint, but costs no life.
@@ -527,6 +534,7 @@ export class GameScene extends Phaser.Scene {
 
   completeLevel(): void {
     this.track('clear');
+    rumble('clear');
     this.mode = 'exiting';
     this.catView!.hideExtras();
     const sprite = this.catView!.sprite;

@@ -12,6 +12,7 @@ import { activateCheckpoint, collectFish, tryExit } from '../../core/rules';
 import { sparkle } from '../../render/effects';
 import { audio } from '../../systems/AudioSystem';
 import { statsStore } from '../../systems/statsStore';
+import { rumble } from '../../systems/haptics';
 import type { GameScene } from '../GameScene';
 
 /** Seconds between two "you need more fish" messages at a closed exit. */
@@ -49,10 +50,12 @@ export function touchContacts(s: GameScene, bossHurt: boolean): void {
       f.collect();
       audio.play('pickup');
       statsStore.add('fish');
+      rumble('fish');
       sparkle(s, f.sprite.x, f.sprite.y, f.sprite.depth + 1, 0x9fe8ff);
       if (collectFish(state)) {
         audio.play('open');
         s.exit!.open();
+        rumble('exitOpen');
         s.toast(t('game.exitOpen'));
       }
     }
@@ -61,6 +64,7 @@ export function touchContacts(s: GameScene, bossHurt: boolean): void {
     if (pr.collected || !intersects(catBox, pr.hitbox)) continue;
     pr.collect();
     printStore.add(s.levelKey, pr.index);
+    rumble('bell');
     audio.play('checkpoint');
     sparkle(s, pr.sprite.x, pr.sprite.y, pr.sprite.depth + 1, 0xffcf4a, 12, 30);
     s.toast(t('game.paw', { n: printStore.count(), total: LEVELS.length * PRINTS_PER_LEVEL }));
@@ -69,6 +73,7 @@ export function touchContacts(s: GameScene, bossHurt: boolean): void {
   if (s.bell && !s.bell.collected && intersects(catBox, s.bell.hitbox)) {
       s.bell.collect();
       audio.play('bell');
+      rumble('bell');
       sparkle(s, s.bell.sprite.x, s.bell.sprite.y, s.bell.sprite.depth + 1, 0xffd24a, 16, 40);
       s.toast(t('game.bell'));
     }
@@ -79,6 +84,7 @@ export function touchContacts(s: GameScene, bossHurt: boolean): void {
         for (const other of s.checkpoints) if (other !== cp) other.deactivate();
         cp.activate();
         audio.play('checkpoint');
+        rumble('checkpoint');
         const cpp = worldToScreen(cp.x, cp.y, cp.z);
         sparkle(s, cpp.x, cpp.y - 6, fxDepth + 1, 0x9ff59f, 14, 36);
         s.toast(t('game.checkpoint'));
