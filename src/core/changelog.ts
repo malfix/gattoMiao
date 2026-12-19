@@ -7,6 +7,21 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.7.0',
+    it: [
+      'Mondo 4: il giardino delle lanterne, 9 livelli nuovi e il gufo',
+      'Passerelle di luce: si accendono solo ruotando la vista dal lato giusto',
+      'Scatole di cartone: entri in una, sbuchi dall’altra',
+      'Vibrazione del gamepad su colpi, cadute, boss e raccolte; intensità 0-10 nelle Impostazioni',
+    ],
+    en: [
+      'World 4: the lantern garden, 9 new levels and the owl',
+      'Light bridges: they light up only when you turn the view to the right side',
+      'Cardboard boxes: step into one, pop out of the other',
+      'Gamepad rumble on hits, falls, the boss and pickups; strength 0-10 in Settings',
+    ],
+  },
+  {
     version: '0.6.0',
     it: [
       'Ruota la vista di 90° con Q/E, LB/RB o i tasti ⟲ ⟳ (lo scatto resta sul tasto B)',
