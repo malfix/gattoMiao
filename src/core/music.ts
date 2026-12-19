@@ -73,6 +73,16 @@ export const THEMES: Record<string, Theme> = {
   level25: { id: 'level25', root: 57, scale: MINOR, chords: [0, 3, 5, 6], bpm: 106, drums: 'soft', seed: 211 },
   level26: { id: 'level26', root: 56, scale: MINOR, chords: [0, 5, 6, 4], bpm: 112, drums: 'soft', seed: 223 },
   level27: { id: 'level27', root: 54, scale: MINOR, chords: [0, 6, 4, 5], bpm: 146, drums: 'full', seed: 227 },
+  // World 4, the lantern garden: pentatonic-flavoured dorian and minor, gentler drums.
+  level28: { id: 'level28', root: 62, scale: DORIAN, chords: [0, 3, 4, 3], bpm: 104, drums: 'soft', seed: 229 },
+  level29: { id: 'level29', root: 64, scale: MAJOR, chords: [0, 5, 3, 4], bpm: 112, drums: 'soft', seed: 233 },
+  level30: { id: 'level30', root: 59, scale: MINOR, chords: [0, 5, 6, 4], bpm: 108, drums: 'soft', seed: 239 },
+  level31: { id: 'level31', root: 61, scale: DORIAN, chords: [0, 6, 3, 4], bpm: 118, drums: 'full', seed: 241 },
+  level32: { id: 'level32', root: 66, scale: MAJOR, chords: [0, 3, 5, 4], bpm: 120, drums: 'full', seed: 251 },
+  level33: { id: 'level33', root: 57, scale: MINOR, chords: [0, 3, 6, 5], bpm: 100, drums: 'soft', seed: 257 },
+  level34: { id: 'level34', root: 63, scale: DORIAN, chords: [0, 4, 0, 6], bpm: 124, drums: 'full', seed: 263 },
+  level35: { id: 'level35', root: 60, scale: MINOR, chords: [0, 6, 5, 4], bpm: 114, drums: 'soft', seed: 269 },
+  level36: { id: 'level36', root: 53, scale: MINOR, chords: [0, 6, 3, 5], bpm: 148, drums: 'full', seed: 271 },
   level9: { id: 'level9', root: 57, scale: MINOR, chords: [0, 6, 4, 5], bpm: 138, drums: 'full', seed: 127 },
   level8: { id: 'level8', root: 59, scale: MINOR, chords: [0, 5, 3, 6], bpm: 100, drums: 'soft', seed: 113 },
 };

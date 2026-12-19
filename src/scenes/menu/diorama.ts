@@ -13,6 +13,7 @@ const WORLDS: { top: Material; high: Material; body: BlockKind; deco: DecoKind[]
   { top: 'prato', high: 'roccia', body: 'body:terra', deco: ['ciuffo', 'fiori', 'canne'] },
   { top: 'foglie', high: 'muschio', body: 'body:terra', deco: ['felce', 'ciuffo', 'sassi'] },
   { top: 'tegole', high: 'lastre', body: 'body:roccia', deco: ['sassi', 'canne', 'sassi'] },
+  { top: 'muschio', high: 'lastre', body: 'body:roccia', deco: ['felce', 'sassi', 'ninfee'] },
 ];
 
 /** Island cells: [x, y, height]; drawn back to front. */

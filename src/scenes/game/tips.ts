@@ -12,7 +12,7 @@ const NEAR = 2.5;
 /** No tips during the level's own opening hints. */
 const QUIET_START = 5;
 
-export type TipId = 'crumble' | 'lever' | 'wind' | 'ice' | 'mud' | 'cushion' | 'raft' | 'riccio' | 'granchio' | 'rana' | 'boss' | 'grab';
+export type TipId = 'crumble' | 'lever' | 'wind' | 'ice' | 'mud' | 'cushion' | 'raft' | 'riccio' | 'granchio' | 'rana' | 'boss' | 'grab' | 'lightBridge' | 'box';
 
 let seen: Set<string> | null = null;
 const seenTips = () => (seen ??= new Set<string>(JSON.parse(storage.get(KEY) ?? '[]') as string[]));
@@ -40,6 +40,8 @@ function sources(s: GameScene): [TipId, () => [number, number][]][] {
     ['granchio', () => s.roombas.filter((r) => r.type === 'granchio' && !r.dead).map((r) => [r.x, r.y])],
     ['rana', () => s.roombas.filter((r) => r.type === 'rana' && !r.dead).map((r) => [r.x, r.y])],
     ['boss', () => (s.seagull ? [[s.seagull.boss.cx, s.seagull.boss.cy]] : [])],
+    ['lightBridge', () => s.lightBridges.flatMap((b) => b.def.cells.map(([x, y]) => [x + 0.5, y + 0.5] as [number, number]))],
+    ['box', () => s.cardBoxes.flatMap(([a, b]) => [[a.x + 0.5, a.y + 0.5], [b.x + 0.5, b.y + 0.5]] as [number, number][])],
     ['ice', () => materialCells(level.materials, 'ghiaccio')],
     ['mud', () => materialCells(level.materials, 'fango')],
   ];

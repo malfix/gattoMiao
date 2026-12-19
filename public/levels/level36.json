@@ -1,0 +1,119 @@
+{
+  "name": "Il gufo delle lanterne",
+  "mood": "lanterne",
+  "par": 70,
+  "heights": [
+    [0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0],
+    [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+    [0, 0, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 0, 0],
+    [0, 0, 3, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 0, 0],
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+    [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+    [0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0],
+    [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  "tiles": [
+    [null, null, null, null, null, null, null, "muschio", "muschio", "muschio", "muschio", null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, "muschio", "muschio", "muschio", "muschio", null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null],
+    [null, null, null, "ciottoli", "ciottoli", null, null, null, "fiorito", null, null, null, null, "ciottoli", "ciottoli", null, null, null],
+    [null, null, "lastre", "lastre", null, null, "fiorito", null, null, null, null, "ghiaia", null, "fiorito", "lastre", "lastre", null, null],
+    [null, null, "lastre", "lastre", "fiorito", null, null, "ghiaia", null, null, null, "fiorito", null, null, "lastre", "lastre", null, null],
+    [null, null, "ciottoli", "ghiaia", null, null, null, null, null, "fiorito", null, null, null, null, "ghiaia", "ciottoli", null, null],
+    [null, null, "ciottoli", null, null, null, null, "fiorito", null, null, "ghiaia", null, null, null, "fiorito", "ciottoli", null, null],
+    [null, null, "ciottoli", null, null, "fiorito", "ghiaia", null, null, null, null, null, "fiorito", null, null, "ciottoli", null, null],
+    [null, null, "ciottoli", "fiorito", null, null, null, null, null, null, "fiorito", null, null, "ghiaia", null, "ciottoli", null, null],
+    [null, null, null, "ciottoli", "ciottoli", null, null, null, "fiorito", "ghiaia", null, null, null, "ciottoli", "ciottoli", null, null, null],
+    [null, null, null, null, null, "ciottoli", "ciottoli", null, null, null, null, "ciottoli", "ciottoli", null, null, null, null, null],
+    [null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null]
+  ],
+  "bell": {
+    "x": 15,
+    "y": 11
+  },
+  "spawn": {
+    "x": 8,
+    "y": 18
+  },
+  "exit": {
+    "x": 9,
+    "y": 0,
+    "requires": 4
+  },
+  "boss": {
+    "x": 8,
+    "y": 14,
+    "radius": 3.5,
+    "kind": "gufo"
+  },
+  "fish": [
+    {
+      "x": 2,
+      "y": 12
+    },
+    {
+      "x": 15,
+      "y": 13
+    },
+    {
+      "x": 8,
+      "y": 10
+    },
+    {
+      "x": 4,
+      "y": 16
+    },
+    {
+      "x": 12,
+      "y": 16
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 8,
+      "y": 17
+    }
+  ],
+  "lightBridges": [
+    {
+      "cells": [
+        [8, 2],
+        [8, 3],
+        [8, 4],
+        [8, 5],
+        [8, 6],
+        [8, 7],
+        [8, 8],
+        [9, 2],
+        [9, 3],
+        [9, 4],
+        [9, 5],
+        [9, 6],
+        [9, 7],
+        [9, 8]
+      ],
+      "z": 1,
+      "view": 2
+    }
+  ],
+  "hints": ["Il gufo! Battilo, poi accendi la passerella verso la cuccia"]
+}

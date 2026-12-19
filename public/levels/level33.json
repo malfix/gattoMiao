@@ -1,0 +1,120 @@
+{
+  "name": "Il giardino dei gatti",
+  "mood": "lanterne",
+  "par": 30,
+  "heights": [
+    [1, 1, 1, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2],
+    [1, 1, 1, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2]
+  ],
+  "tiles": [
+    ["ciottoli", "ciottoli", "ciottoli", "muschio", "muschio", null, null, null, null, null, null, null, null, "muschio", "muschio", "muschio", "muschio", "muschio"],
+    ["ciottoli", null, null, "muschio", "muschio", null, null, null, null, null, null, null, null, "muschio", "muschio", "muschio", "muschio", "muschio"],
+    ["ciottoli", null, null, "fiorito", "ciottoli", null, null, null, null, null, null, null, null, "muschio", "muschio", "muschio", "muschio", "muschio"],
+    ["ciottoli", "fiorito", null, null, "ciottoli", null, null, null, null, null, null, null, null, "muschio", "muschio", "muschio", "muschio", "muschio"],
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, "muschio", "muschio", "muschio", "muschio", "muschio"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", null, null, null, "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", null, null, null, "ciottoli", null, null, null, null, null, null, null, null, "muschio", "muschio", "muschio", "muschio", "muschio"],
+    ["ciottoli", null, "fiorito", "ghiaia", "ciottoli", null, null, null, null, null, null, null, null, "muschio", "muschio", "muschio", "muschio", "muschio"],
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, "muschio", "muschio", "muschio", "muschio", "muschio"]
+  ],
+  "bell": {
+    "x": 4,
+    "y": 10
+  },
+  "spawn": {
+    "x": 1,
+    "y": 3
+  },
+  "exit": {
+    "x": 16,
+    "y": 14,
+    "requires": 4
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 4,
+      "y": 0
+    },
+    {
+      "x": 0,
+      "y": 14
+    },
+    {
+      "x": 17,
+      "y": 0
+    },
+    {
+      "x": 13,
+      "y": 12
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 14,
+      "y": 2
+    }
+  ],
+  "boxes": [
+    {
+      "a": [4, 4],
+      "b": [13, 4]
+    }
+  ],
+  "lightBridges": [
+    {
+      "cells": [
+        [15, 5],
+        [15, 6],
+        [15, 7],
+        [15, 8],
+        [15, 9],
+        [15, 10],
+        [15, 11]
+      ],
+      "z": 2,
+      "view": 2
+    }
+  ],
+  "enemies": [
+    {
+      "type": "gatto",
+      "path": [
+        [13, 13],
+        [17, 13]
+      ],
+      "speed": 1.4
+    },
+    {
+      "type": "rana",
+      "path": [
+        [0, 12],
+        [4, 12]
+      ],
+      "speed": 1.2
+    }
+  ],
+  "hints": ["Dall’altra parte del giardino vivono gatti poco ospitali"]
+}

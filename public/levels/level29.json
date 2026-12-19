@@ -1,0 +1,77 @@
+{
+  "name": "Le scatole",
+  "mood": "alba",
+  "par": 15,
+  "heights": [
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+    [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+    [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1]
+  ],
+  "tiles": [
+    ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null],
+    ["ciottoli", null, "ciottoli", null, null, null, null, null, null, null, null, "ciottoli", "fiorito", "ciottoli", null, null, null, null, null],
+    ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, "ciottoli", null, "ciottoli", null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli"],
+    ["ciottoli", null, "fiorito", "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli"],
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli"]
+  ],
+  "bell": {
+    "x": 3,
+    "y": 7
+  },
+  "spawn": {
+    "x": 0,
+    "y": 1
+  },
+  "exit": {
+    "x": 18,
+    "y": 7,
+    "requires": 4
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 1,
+      "y": 6
+    },
+    {
+      "x": 12,
+      "y": 0
+    },
+    {
+      "x": 11,
+      "y": 3
+    },
+    {
+      "x": 17,
+      "y": 5
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 12,
+      "y": 2
+    }
+  ],
+  "boxes": [
+    {
+      "a": [2, 1],
+      "b": [11, 1]
+    },
+    {
+      "a": [13, 3],
+      "b": [17, 6]
+    }
+  ],
+  "hints": ["Scatole di cartone: entra in una...", "...e sbuchi da quella col nastro dello stesso colore"]
+}

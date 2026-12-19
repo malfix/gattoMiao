@@ -1,0 +1,113 @@
+{
+  "name": "Le lanterne sospese",
+  "mood": "lanterne",
+  "par": 30,
+  "heights": [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3],
+    [0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3],
+    [0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  ],
+  "tiles": [
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, "lastre", "lastre", "lastre", null, null, null, null, null, null, null, "lastre", "lastre", "lastre", null, null, null, null, null, null, null, "lastre", "lastre", "lastre"],
+    [null, "lastre", "lastre", "lastre", null, null, null, null, null, null, null, "lastre", "lastre", "lastre", null, null, null, null, null, null, null, "lastre", "lastre", "lastre"],
+    [null, "lastre", "lastre", "lastre", null, null, null, null, null, null, null, "lastre", "lastre", "lastre", null, null, null, null, null, null, null, "lastre", "lastre", "lastre"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, "muschio", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, "muschio", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    ["ciottoli", null, null, "fiorito", null, null, null, null, "ghiaia", null, "fiorito", null, null, null, null, null, null, "fiorito", null, "ghiaia", null, null, null, "ciottoli"],
+    ["ciottoli", "fiorito", null, null, "ghiaia", null, null, null, "fiorito", null, null, null, null, null, null, "fiorito", null, null, null, null, null, null, "fiorito", "ciottoli"],
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli"]
+  ],
+  "bell": {
+    "x": 11,
+    "y": 1
+  },
+  "spawn": {
+    "x": 1,
+    "y": 10
+  },
+  "exit": {
+    "x": 22,
+    "y": 2,
+    "requires": 4
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 11
+    },
+    {
+      "x": 23,
+      "y": 11
+    },
+    {
+      "x": 1,
+      "y": 1
+    },
+    {
+      "x": 13,
+      "y": 3
+    },
+    {
+      "x": 23,
+      "y": 1
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 12,
+      "y": 2
+    }
+  ],
+  "lightBridges": [
+    {
+      "cells": [
+        [4, 2],
+        [5, 2],
+        [6, 2],
+        [7, 2],
+        [8, 2],
+        [9, 2],
+        [10, 2]
+      ],
+      "z": 3,
+      "view": 1
+    },
+    {
+      "cells": [
+        [14, 2],
+        [15, 2],
+        [16, 2],
+        [17, 2],
+        [18, 2],
+        [19, 2],
+        [20, 2]
+      ],
+      "z": 3,
+      "view": 3
+    }
+  ],
+  "enemies": [
+    {
+      "type": "riccio",
+      "path": [
+        [5, 10],
+        [18, 10]
+      ],
+      "speed": 1.5
+    }
+  ],
+  "hints": ["Se la passerella si spegne cadi sul prato: niente acqua qui sotto"]
+}

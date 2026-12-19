@@ -45,5 +45,7 @@ export const touchLabels = (): Record<string, string> => {
     dash: t('touch.hint.dash'),
     scratch: t('touch.hint.scratch'),
     pause: t('touch.hint.pause'),
+    rotateLeft: '⟲',
+    rotateRight: '⟳',
   };
 };

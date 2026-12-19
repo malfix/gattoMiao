@@ -1,0 +1,130 @@
+{
+  "name": "Il ponte che gira",
+  "mood": "lanterne",
+  "par": 25,
+  "heights": [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  "tiles": [
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli"],
+    ["ciottoli", null, "ciottoli", null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, "ciottoli", null, "ciottoli"],
+    ["ciottoli", "fiorito", "ciottoli", null, null, null, null, null, null, null, "ciottoli", "muschio", "ciottoli", null, null, null, null, null, null, null, "ciottoli", "ghiaia", "ciottoli"],
+    ["ciottoli", null, "ciottoli", null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, "ciottoli", null, "ciottoli"],
+    ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null]
+  ],
+  "bell": {
+    "x": 12,
+    "y": 12
+  },
+  "spawn": {
+    "x": 1,
+    "y": 3
+  },
+  "exit": {
+    "x": 21,
+    "y": 3,
+    "requires": 4
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 5
+    },
+    {
+      "x": 10,
+      "y": 2
+    },
+    {
+      "x": 10,
+      "y": 13
+    },
+    {
+      "x": 21,
+      "y": 1
+    },
+    {
+      "x": 22,
+      "y": 5
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 12,
+      "y": 4
+    }
+  ],
+  "lightBridges": [
+    {
+      "cells": [
+        [3, 3],
+        [4, 3],
+        [5, 3],
+        [6, 3],
+        [7, 3],
+        [8, 3],
+        [9, 3]
+      ],
+      "z": 1,
+      "view": 1
+    },
+    {
+      "cells": [
+        [13, 3],
+        [14, 3],
+        [15, 3],
+        [16, 3],
+        [17, 3],
+        [18, 3],
+        [19, 3]
+      ],
+      "z": 1,
+      "view": 3
+    },
+    {
+      "cells": [
+        [11, 5],
+        [11, 6],
+        [11, 7],
+        [11, 8],
+        [11, 9],
+        [11, 10],
+        [11, 11]
+      ],
+      "z": 1,
+      "view": 2
+    }
+  ],
+  "enemies": [
+    {
+      "type": "riccio",
+      "path": [
+        [20, 1],
+        [20, 5]
+      ],
+      "speed": 1.3
+    }
+  ],
+  "hints": ["Ogni passerella si accende da un lato diverso: guarda le frecce"]
+}

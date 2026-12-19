@@ -249,6 +249,26 @@ export function drawEditor(canvas: HTMLCanvasElement, g0: CanvasRenderingContext
     g.lineWidth = 1;
     tag(`z${r.z}`, r.from[0], r.from[1]);
   }
+  for (const b of l.lightBridges ?? []) {
+    g.fillStyle = 'rgba(255, 220, 120, 0.45)';
+    for (const [x, y] of b.cells) g.fillRect(x * C + 3, y * C + 3, C - 6, C - 6);
+    const [mx, my] = b.cells[Math.floor(b.cells.length / 2)]!;
+    tag(`🏮${['0', '⟳', '⟳⟳', '⟲'][b.view]} z${b.z}`, mx, my);
+  }
+  (l.boxes ?? []).forEach((b, i) => {
+    const color = ['#d8483a', '#3a86d8', '#5aae3a', '#e0a828'][i % 4]!;
+    g.strokeStyle = color;
+    g.setLineDash([4, 4]);
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo((b.a[0] + 0.5) * C, (b.a[1] + 0.5) * C);
+    g.lineTo((b.b[0] + 0.5) * C, (b.b[1] + 0.5) * C);
+    g.stroke();
+    g.setLineDash([]);
+    g.lineWidth = 1;
+    icon('📦', b.a[0], b.a[1]);
+    icon('📦', b.b[0], b.b[1]);
+  });
   if (l.tide) {
     g.fillStyle = '#9fd8ff';
     g.font = `bold ${Math.round(C * 0.4)}px system-ui`;

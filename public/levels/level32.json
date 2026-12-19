@@ -1,0 +1,151 @@
+{
+  "name": "Il labirinto di luce",
+  "mood": "lanterne",
+  "par": 35,
+  "heights": [
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  "tiles": [
+    ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli"],
+    ["ciottoli", null, "ciottoli", null, null, null, null, null, null, null, "ciottoli", "muschio", "ciottoli"],
+    ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli"],
+    ["ciottoli", null, "ciottoli", null, null, null, null, null, null, null, "ciottoli", "ghiaia", "ciottoli"],
+    ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", null, "ciottoli", null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null]
+  ],
+  "bell": {
+    "x": 12,
+    "y": 10
+  },
+  "spawn": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 1,
+    "y": 21,
+    "requires": 4
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 11,
+      "y": 1
+    },
+    {
+      "x": 10,
+      "y": 12
+    },
+    {
+      "x": 0,
+      "y": 10
+    },
+    {
+      "x": 2,
+      "y": 22
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 11,
+      "y": 11
+    }
+  ],
+  "lightBridges": [
+    {
+      "cells": [
+        [3, 1],
+        [4, 1],
+        [5, 1],
+        [6, 1],
+        [7, 1],
+        [8, 1],
+        [9, 1]
+      ],
+      "z": 1,
+      "view": 1
+    },
+    {
+      "cells": [
+        [11, 3],
+        [11, 4],
+        [11, 5],
+        [11, 6],
+        [11, 7],
+        [11, 8],
+        [11, 9]
+      ],
+      "z": 1,
+      "view": 2
+    },
+    {
+      "cells": [
+        [3, 11],
+        [4, 11],
+        [5, 11],
+        [6, 11],
+        [7, 11],
+        [8, 11],
+        [9, 11]
+      ],
+      "z": 1,
+      "view": 3
+    },
+    {
+      "cells": [
+        [1, 13],
+        [1, 14],
+        [1, 15],
+        [1, 16],
+        [1, 17],
+        [1, 18],
+        [1, 19]
+      ],
+      "z": 1,
+      "view": 0
+    }
+  ],
+  "hints": ["Quattro passerelle, quattro lati: torna a guardare da dove sei partito"]
+}

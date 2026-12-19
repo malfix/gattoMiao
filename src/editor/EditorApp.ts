@@ -12,6 +12,8 @@ import {
   addLever,
   addMovingCushion,
   addRope,
+  addLightBridge,
+  addBoxPair,
   pathCrosses,
   setTide,
   addPlatform,
@@ -67,6 +69,8 @@ export class EditorApp {
   private lever = -1;
   private plateTime = 5;
   private ropeZ = 2;
+  private lightZ = 1;
+  private lightView = 1;
   private smoke = false;
   private upHeight = 4;
   private dragStart: [number, number] | null = null;
@@ -285,6 +289,16 @@ export class EditorApp {
         return;
       case 'rope':
         box.append(...this.numberInput('z', this.ropeZ, 1, (v) => (this.ropeZ = Math.max(1, Math.round(v)))), help(t.ropeHelp));
+        return;
+      case 'light':
+        box.append(
+          ...this.numberInput('z', this.lightZ, 1, (v) => (this.lightZ = Math.max(1, Math.round(v)))),
+          ...this.numberInput(t.lightView, this.lightView, 1, (v) => (this.lightView = ((Math.round(v) % 4) + 4) % 4)),
+          help(t.lightHelp),
+        );
+        return;
+      case 'boxes':
+        box.append(help(t.boxesHelp));
         return;
       case 'updraft': {
         const sm = el('input', { type: 'checkbox', checked: this.smoke });
@@ -569,6 +583,22 @@ export class EditorApp {
         const from = this.path[0]!;
         this.path = [];
         return this.edit(() => addRope(l, from, [x, y], this.ropeZ));
+      }
+      case 'light':
+      case 'boxes': {
+        if (alt)
+          return this.edit(() => {
+            if (this.tool === 'light') l.lightBridges = (l.lightBridges ?? []).filter((b) => !b.cells.some(([cx, cy]) => cx === x && cy === y));
+            else l.boxes = (l.boxes ?? []).filter((b) => !(b.a[0] === x && b.a[1] === y) && !(b.b[0] === x && b.b[1] === y));
+          });
+        // First click: one end; second click: the other.
+        if (!this.path.length) {
+          this.path = [[x, y]];
+          return this.draw();
+        }
+        const from = this.path[0]!;
+        this.path = [];
+        return this.edit(() => (this.tool === 'light' ? addLightBridge(l, from, [x, y], this.lightZ, this.lightView) : addBoxPair(l, from, [x, y])));
       }
       case 'mcushion':
         if (alt) return this.finishPath();

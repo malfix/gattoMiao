@@ -1,0 +1,83 @@
+{
+  "name": "Le prime lanterne",
+  "mood": "tramonto",
+  "par": 25,
+  "heights": [
+    [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 1],
+    [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0]
+  ],
+  "tiles": [
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    ["ciottoli", null, null, "ciottoli", null, null, null, null, null, null, null, null, null, null, "ciottoli", null, null, "ciottoli"],
+    ["ciottoli", "muschio", "muschio", "ciottoli", null, null, null, null, null, null, null, null, null, null, "ciottoli", null, null, "ciottoli"],
+    ["ciottoli", "fiorito", null, "ciottoli", null, null, null, null, null, null, null, null, null, null, "ciottoli", "muschio", "muschio", "ciottoli"],
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", null, null, null, null, null, null]
+  ],
+  "bell": {
+    "x": 11,
+    "y": 6
+  },
+  "spawn": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 17,
+    "y": 0,
+    "requires": 3
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 2
+    },
+    {
+      "x": 15,
+      "y": 3
+    },
+    {
+      "x": 10,
+      "y": 6
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 14,
+      "y": 1
+    }
+  ],
+  "lightBridges": [
+    {
+      "cells": [
+        [4, 1],
+        [5, 1],
+        [6, 1],
+        [7, 1],
+        [8, 1],
+        [9, 1],
+        [10, 1],
+        [11, 1],
+        [12, 1],
+        [13, 1]
+      ],
+      "z": 1,
+      "view": 1
+    }
+  ],
+  "hints": [
+    "Una passerella di luce! Si accende solo da un lato",
+    "{rotateRight}: ruota la vista finché si illumina",
+    "Se ruoti mentre ci sei sopra, si spegne!"
+  ]
+}

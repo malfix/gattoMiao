@@ -1,0 +1,87 @@
+{
+  "name": "La scatola sul tetto",
+  "mood": "lanterne",
+  "par": 30,
+  "heights": [
+    [0, 0, 0, 0, 4, 4, 4, 4, 0, 0, 0, 0, 3, 3, 3, 3],
+    [0, 0, 0, 0, 4, 4, 4, 4, 0, 0, 0, 0, 3, 3, 3, 3],
+    [0, 0, 0, 0, 4, 4, 4, 4, 0, 0, 0, 0, 3, 3, 3, 3],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 0, 0, 2, 2, 2, 2, 0, 0, 0],
+    [1, 1, 2, 2, 1, 1, 1, 0, 0, 2, 2, 2, 2, 0, 0, 0],
+    [1, 1, 2, 2, 1, 1, 1, 0, 0, 2, 2, 2, 2, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  "tiles": [
+    [null, null, null, null, "lastre", "lastre", "lastre", "lastre", null, null, null, null, "lastre", "lastre", "lastre", "lastre"],
+    [null, null, null, null, "lastre", "lastre", "lastre", "lastre", null, null, null, null, "lastre", "lastre", "lastre", "lastre"],
+    [null, null, null, null, "lastre", "lastre", "lastre", "lastre", null, null, null, null, "lastre", "lastre", "lastre", "lastre"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null],
+    ["ciottoli", null, "ghiaia", null, "fiorito", null, "ciottoli", null, null, "muschio", "muschio", "muschio", "muschio", null, null, null],
+    ["ciottoli", null, "muschio", "muschio", null, null, "ciottoli", null, null, "muschio", "muschio", "muschio", "muschio", null, null, null],
+    ["ciottoli", null, "muschio", "muschio", null, "ghiaia", "ciottoli", null, null, "muschio", "muschio", "muschio", "muschio", null, null, null],
+    ["ciottoli", "ghiaia", null, null, null, "fiorito", "ciottoli", null, null, null, null, null, null, null, null, null],
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null]
+  ],
+  "bell": {
+    "x": 13,
+    "y": 2
+  },
+  "spawn": {
+    "x": 1,
+    "y": 8
+  },
+  "exit": {
+    "x": 5,
+    "y": 1,
+    "requires": 5
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 4
+    },
+    {
+      "x": 2,
+      "y": 6
+    },
+    {
+      "x": 10,
+      "y": 6
+    },
+    {
+      "x": 15,
+      "y": 0
+    },
+    {
+      "x": 4,
+      "y": 2
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 11,
+      "y": 5
+    }
+  ],
+  "boxes": [
+    {
+      "a": [6, 9],
+      "b": [7, 0]
+    }
+  ],
+  "enemies": [
+    {
+      "type": "rana",
+      "path": [
+        [0, 9],
+        [4, 9]
+      ],
+      "speed": 1.2
+    }
+  ],
+  "hints": ["Il terrazzo è troppo alto per saltare: cerca la scatola"]
+}
