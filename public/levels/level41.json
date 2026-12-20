@@ -1,0 +1,135 @@
+{
+  "name": "Il cortile del vento",
+  "mood": "nuvole",
+  "par": 30,
+  "heights": [
+    [0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4],
+    [0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4],
+    [0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4],
+    [0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4],
+    [0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4],
+    [0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 0, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  ],
+  "bell": {
+    "x": 4,
+    "y": 12
+  },
+  "spawn": {
+    "x": 1,
+    "y": 8
+  },
+  "exit": {
+    "x": 21,
+    "y": 1,
+    "requires": 5
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 6
+    },
+    {
+      "x": 1,
+      "y": 12
+    },
+    {
+      "x": 10,
+      "y": 0
+    },
+    {
+      "x": 7,
+      "y": 3
+    },
+    {
+      "x": 22,
+      "y": 4
+    },
+    {
+      "x": 19,
+      "y": 0
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 9,
+      "y": 2
+    }
+  ],
+  "cushions": [
+    {
+      "x": 4,
+      "y": 6
+    }
+  ],
+  "enemies": [
+    {
+      "type": "granchio",
+      "path": [
+        [0, 10],
+        [3, 10]
+      ],
+      "speed": 1.4
+    },
+    {
+      "type": "rana",
+      "path": [
+        [6, 5],
+        [10, 5]
+      ],
+      "speed": 1
+    }
+  ],
+  "winds": [
+    {
+      "x": 11,
+      "y": 2,
+      "w": 8,
+      "d": 1,
+      "dx": 0,
+      "dy": 1,
+      "strength": 1.2,
+      "on": 1.6,
+      "off": 2.4
+    }
+  ],
+  "lightBridges": [
+    {
+      "cells": [
+        [11, 2],
+        [12, 2],
+        [13, 2],
+        [14, 2],
+        [15, 2],
+        [16, 2],
+        [17, 2],
+        [18, 2]
+      ],
+      "z": 4,
+      "view": 3,
+      "shadow": true
+    }
+  ],
+  "hints": ["Il fungo ti porta sulle rovine", "Sulla passerella tira vento: aspetta che le foglie si calmino"],
+  "tiles": [
+    [null, null, null, null, null, null, "lastre", "lastre", "muschio", "lastre", "lastre", null, null, null, null, null, null, null, null, "lastre", "muschio", "lastre", "lastre"],
+    [null, null, null, null, null, null, "lastre", "muschio", "lastre", "lastre", "lastre", null, null, null, null, null, null, null, null, "muschio", "lastre", "lastre", "lastre"],
+    [null, null, null, null, null, null, "muschio", "lastre", "lastre", "lastre", "muschio", null, null, null, null, null, null, null, null, "lastre", "lastre", "lastre", "muschio"],
+    [null, null, null, null, null, null, "lastre", "lastre", "lastre", "muschio", "lastre", null, null, null, null, null, null, null, null, "lastre", "lastre", "muschio", "lastre"],
+    [null, null, null, null, null, null, "lastre", "lastre", "muschio", "lastre", "lastre", null, null, null, null, null, null, null, null, "lastre", "muschio", "lastre", "lastre"],
+    [null, null, null, null, null, null, "lastre", "muschio", "lastre", "lastre", "lastre", null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", null, "muschio", "lastre", "lastre", "lastre", "muschio", null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", null, null, null, "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", "erbaalta", null, null, "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", null, null, "erbaalta", "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", null, null, null, "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", null, "erbaalta", null, "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]
+  ]
+}

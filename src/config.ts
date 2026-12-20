@@ -79,6 +79,7 @@ export const INVULN_TIME = 1.5;
 /** Level keys in play order (public/levels/<key>.json). */
 export const LEVELS = ['level1', 'level2', 'level3', 'level4', 'level5', 'level6', 'level7', 'level8', 'level9', 'level10', 'level11', 'level12', 'level13', 'level14', 'level15', 'level16', 'level17', 'level18',
   'level19', 'level20', 'level21', 'level22', 'level23', 'level24', 'level25', 'level26', 'level27',
-  'level28', 'level29', 'level30', 'level31', 'level32', 'level33', 'level34', 'level35', 'level36'] as const;
+  'level28', 'level29', 'level30', 'level31', 'level32', 'level33', 'level34', 'level35', 'level36',
+  'level37', 'level38', 'level39', 'level40', 'level41', 'level42', 'level43', 'level44', 'level45'] as const;
 /** Levels per world (the map shows one world at a time). */
 export const WORLD_SIZE = 9;

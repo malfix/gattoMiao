@@ -1,0 +1,160 @@
+{
+  "name": "Il ponte che svanisce",
+  "mood": "sera",
+  "par": 25,
+  "heights": [
+    [2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2],
+    [2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2],
+    [2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2],
+    [2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1]
+  ],
+  "bell": {
+    "x": 0,
+    "y": 3
+  },
+  "spawn": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 15,
+    "y": 15,
+    "requires": 5
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 3,
+      "y": 3
+    },
+    {
+      "x": 15,
+      "y": 0
+    },
+    {
+      "x": 12,
+      "y": 3
+    },
+    {
+      "x": 12,
+      "y": 15
+    },
+    {
+      "x": 14,
+      "y": 12
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 14,
+      "y": 2
+    },
+    {
+      "x": 12,
+      "y": 13
+    }
+  ],
+  "enemies": [
+    {
+      "type": "gatto",
+      "path": [
+        [12, 14],
+        [15, 14]
+      ],
+      "speed": 1.2
+    }
+  ],
+  "lightBridges": [
+    {
+      "cells": [
+        [4, 1],
+        [5, 1],
+        [6, 1],
+        [7, 1],
+        [8, 1],
+        [9, 1],
+        [10, 1],
+        [11, 1]
+      ],
+      "z": 2,
+      "view": 0,
+      "shadow": true
+    }
+  ],
+  "crumbles": [
+    {
+      "x": 13,
+      "y": 4,
+      "z": 2
+    },
+    {
+      "x": 13,
+      "y": 5,
+      "z": 2
+    },
+    {
+      "x": 13,
+      "y": 6,
+      "z": 2
+    },
+    {
+      "x": 13,
+      "y": 7,
+      "z": 2
+    },
+    {
+      "x": 13,
+      "y": 8,
+      "z": 2
+    },
+    {
+      "x": 13,
+      "y": 9,
+      "z": 2
+    },
+    {
+      "x": 13,
+      "y": 10,
+      "z": 2
+    },
+    {
+      "x": 13,
+      "y": 11,
+      "z": 2
+    }
+  ],
+  "hints": ["Le assi vecchie sono tornate: non fermarti!"],
+  "tiles": [
+    ["roccia", "roccia", "roccia", "roccia", null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia", "roccia"],
+    ["roccia", "roccia", "roccia", "roccia", null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia", "roccia"],
+    ["roccia", "roccia", "roccia", "roccia", null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia", "roccia"],
+    ["roccia", "roccia", "roccia", "roccia", null, null, null, null, null, null, null, null, "roccia", "roccia", "roccia", "roccia"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", null, null, "ciottoli"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "erbaalta", null, "ciottoli"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli"]
+  ]
+}

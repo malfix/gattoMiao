@@ -1,0 +1,128 @@
+{
+  "name": "La prima ombra",
+  "mood": "sera",
+  "par": 30,
+  "heights": [
+    [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0],
+    [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0],
+    [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0],
+    [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0],
+    [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]
+  ],
+  "bell": {
+    "x": 0,
+    "y": 4
+  },
+  "spawn": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 16,
+    "y": 16,
+    "requires": 5
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 3,
+      "y": 3
+    },
+    {
+      "x": 16,
+      "y": 0
+    },
+    {
+      "x": 13,
+      "y": 4
+    },
+    {
+      "x": 17,
+      "y": 17
+    },
+    {
+      "x": 12,
+      "y": 15
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 15,
+      "y": 2
+    }
+  ],
+  "lightBridges": [
+    {
+      "cells": [
+        [4, 2],
+        [5, 2],
+        [6, 2],
+        [7, 2],
+        [8, 2],
+        [9, 2],
+        [10, 2],
+        [11, 2],
+        [12, 2]
+      ],
+      "z": 1,
+      "view": 0,
+      "shadow": true
+    },
+    {
+      "cells": [
+        [14, 5],
+        [14, 6],
+        [14, 7],
+        [14, 8],
+        [14, 9],
+        [14, 10],
+        [14, 11],
+        [14, 12],
+        [14, 13]
+      ],
+      "z": 1,
+      "view": 1,
+      "shadow": true
+    }
+  ],
+  "hints": [
+    "Una passerella d’ombra: c’è sempre, tranne quando la guardi da questo lato",
+    "Ruota la vista ({rotateLeft} / {rotateRight}) e compare"
+  ],
+  "tiles": [
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli", null],
+    ["ciottoli", null, "erbaalta", "ciottoli", null, null, null, null, null, null, null, null, null, "ciottoli", null, null, "ciottoli", null],
+    ["ciottoli", null, null, "ciottoli", null, null, null, null, null, null, null, null, null, "ciottoli", "erbaalta", null, "ciottoli", null],
+    ["ciottoli", "erbaalta", null, "ciottoli", null, null, null, null, null, null, null, null, null, "ciottoli", null, null, "ciottoli", null],
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli", null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", null, null, "erbaalta", null, "ciottoli"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", null, null, null, null, "ciottoli"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli"]
+  ]
+}

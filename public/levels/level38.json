@@ -1,0 +1,142 @@
+{
+  "name": "Luce e ombra",
+  "mood": "tramonto",
+  "par": 30,
+  "heights": [
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
+    [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]
+  ],
+  "bell": {
+    "x": 2,
+    "y": 0
+  },
+  "spawn": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 1,
+    "y": 12,
+    "requires": 5
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 13,
+      "y": 0
+    },
+    {
+      "x": 11,
+      "y": 2
+    },
+    {
+      "x": 11,
+      "y": 13
+    },
+    {
+      "x": 0,
+      "y": 13
+    },
+    {
+      "x": 2,
+      "y": 11
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 12,
+      "y": 1
+    },
+    {
+      "x": 13,
+      "y": 12
+    }
+  ],
+  "enemies": [
+    {
+      "type": "rana",
+      "path": [
+        [11, 11],
+        [13, 11]
+      ],
+      "speed": 0.9
+    }
+  ],
+  "lightBridges": [
+    {
+      "cells": [
+        [3, 1],
+        [4, 1],
+        [5, 1],
+        [6, 1],
+        [7, 1],
+        [8, 1],
+        [9, 1],
+        [10, 1]
+      ],
+      "z": 1,
+      "view": 1
+    },
+    {
+      "cells": [
+        [12, 3],
+        [12, 4],
+        [12, 5],
+        [12, 6],
+        [12, 7],
+        [12, 8],
+        [12, 9],
+        [12, 10]
+      ],
+      "z": 1,
+      "view": 1,
+      "shadow": true
+    },
+    {
+      "cells": [
+        [3, 12],
+        [4, 12],
+        [5, 12],
+        [6, 12],
+        [7, 12],
+        [8, 12],
+        [9, 12],
+        [10, 12]
+      ],
+      "z": 1,
+      "view": 2
+    }
+  ],
+  "hints": ["La luce che accende una passerella scioglie quella d’ombra", "Attraversa, poi ruota ancora"],
+  "tiles": [
+    ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli"],
+    ["ciottoli", null, "ciottoli", null, null, null, null, null, null, null, null, "ciottoli", "erbaalta", "ciottoli"],
+    ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli"],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli"],
+    ["ciottoli", null, "ciottoli", null, null, null, null, null, null, null, null, "ciottoli", null, "ciottoli"],
+    ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli"]
+  ]
+}

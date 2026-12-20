@@ -1,0 +1,143 @@
+{
+  "name": "La torre d’ombra",
+  "mood": "tramonto",
+  "par": 40,
+  "heights": [
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [3, 3, 3, 3, 3, 0, 6, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6],
+    [3, 3, 3, 3, 3, 0, 6, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6],
+    [3, 3, 3, 3, 3, 0, 6, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6],
+    [3, 3, 3, 3, 3, 0, 6, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6],
+    [3, 3, 3, 3, 3, 0, 6, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 6, 6]
+  ],
+  "bell": {
+    "x": 4,
+    "y": 0
+  },
+  "spawn": {
+    "x": 1,
+    "y": 1
+  },
+  "exit": {
+    "x": 21,
+    "y": 13,
+    "requires": 6
+  },
+  "fish": [
+    {
+      "x": 0,
+      "y": 0
+    },
+    {
+      "x": 4,
+      "y": 4
+    },
+    {
+      "x": 0,
+      "y": 12
+    },
+    {
+      "x": 4,
+      "y": 16
+    },
+    {
+      "x": 10,
+      "y": 12
+    },
+    {
+      "x": 6,
+      "y": 16
+    },
+    {
+      "x": 22,
+      "y": 16
+    }
+  ],
+  "checkpoints": [
+    {
+      "x": 2,
+      "y": 13
+    },
+    {
+      "x": 8,
+      "y": 14
+    }
+  ],
+  "cushions": [
+    {
+      "x": 4,
+      "y": 14
+    }
+  ],
+  "enemies": [
+    {
+      "type": "gatto",
+      "path": [
+        [0, 15],
+        [3, 15]
+      ],
+      "speed": 1.1
+    }
+  ],
+  "lightBridges": [
+    {
+      "cells": [
+        [2, 5],
+        [2, 6],
+        [2, 7],
+        [2, 8],
+        [2, 9],
+        [2, 10],
+        [2, 11]
+      ],
+      "z": 3,
+      "view": 1,
+      "shadow": true
+    },
+    {
+      "cells": [
+        [11, 14],
+        [12, 14],
+        [13, 14],
+        [14, 14],
+        [15, 14],
+        [16, 14],
+        [17, 14],
+        [18, 14]
+      ],
+      "z": 6,
+      "view": 3
+    }
+  ],
+  "hints": ["Sali sulla passerella d’ombra con un salto", "In cima, il fungo e una passerella di luce"],
+  "tiles": [
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", null, "erbaalta", null, "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", null, null, null, "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", "erbaalta", null, null, "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null],
+    ["muschio", "lastre", "lastre", "lastre", "muschio", null, "lastre", "lastre", "muschio", "lastre", "lastre", null, null, null, null, null, null, null, null, "lastre", "muschio", "lastre", "lastre"],
+    ["lastre", "lastre", "lastre", "muschio", "lastre", null, "lastre", "muschio", "lastre", "lastre", "lastre", null, null, null, null, null, null, null, null, "muschio", "lastre", "lastre", "lastre"],
+    ["lastre", "lastre", "muschio", "lastre", "lastre", null, "muschio", "lastre", "lastre", "lastre", "muschio", null, null, null, null, null, null, null, null, "lastre", "lastre", "lastre", "muschio"],
+    ["lastre", "muschio", "lastre", "lastre", "lastre", null, "lastre", "lastre", "lastre", "muschio", "lastre", null, null, null, null, null, null, null, null, "lastre", "lastre", "muschio", "lastre"],
+    ["muschio", "lastre", "lastre", "lastre", "muschio", null, "lastre", "lastre", "muschio", "lastre", "lastre", null, null, null, null, null, null, null, null, "lastre", "muschio", "lastre", "lastre"]
+  ]
+}
