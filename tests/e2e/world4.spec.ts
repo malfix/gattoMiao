@@ -51,3 +51,18 @@ test('the owl boss level loads with its bridge', async ({ page }, info) => {
   await page.screenshot({ path: info.outputPath('owl.png') });
   expect(errors).toEqual([]);
 });
+
+test('standing by an unlit light bridge brings up a reminder of the turning keys', async ({ page }) => {
+  await openGame(page, 'Game', '&level=level28');
+  await page.evaluate(() => {
+    const s = (window as any).__gatto.scene;
+    (window as any).__toasts = [];
+    s.events.on('toast', (text: string) => (window as any).__toasts.push(text));
+  });
+  // On the bank next to the bridge's first cell (4, 1), view 0: the bridge is dark.
+  await teleport(page, 3.5, 1.5, 1);
+  await sim(page, 18);
+  const toasts: string[] = await page.evaluate(() => (window as any).__toasts);
+  // The first-time tip, then the reminder: both name the player's keys (Q / E by default).
+  expect(toasts.filter((x) => x.includes('Q / E')).length, toasts.join(' | ')).toBeGreaterThanOrEqual(2);
+});

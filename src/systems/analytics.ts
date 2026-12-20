@@ -54,3 +54,8 @@ export function trackLaunch(): void {
 export function trackLevel(what: 'start' | 'clear' | 'gameover', level: string): void {
   send(`level/${level}/${what}`, `${level} ${what}`, true);
 }
+
+/** Once per launch: the median frame rate over the first seconds of play, bucketed, and the quality setting. */
+export function trackPerf(bucket: string, low: boolean): void {
+  send(`perf/fps-${bucket}/${low ? 'low' : 'high'}`, `fps ${bucket}`, true);
+}

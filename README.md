@@ -35,7 +35,10 @@ Menu → **Impostazioni** (I): volume della musica e degli effetti (0-10), **mod
 Per sapere quanti giocano, il gioco conta in modo anonimo gli avvii e i livelli giocati con
 [GoatCounter](https://www.goatcounter.com) (pannello: `gattomiao.goatcounter.com`). Non carica script esterni
 e non usa cookie: chiama direttamente l'endpoint `/count` con il percorso (es. `level/level3/clear`),
-la dimensione dello schermo e, all'avvio, la versione e se gira come app installata. GoatCounter
+la dimensione dello schermo e, all'avvio, la versione e se gira come app installata. Una volta per avvio, dopo
+~25 s di gioco, manda anche la fascia di FPS mediana e la qualità grafica (`perf/fps-30/high`), per sapere su
+quali dispositivi il gioco fatica. Se il gioco va a scatti in qualità alta, una volta per dispositivo un
+suggerimento propone *Impostazioni → Qualità bassa* (`src/core/perf.ts`, `src/systems/perfMonitor.ts`). GoatCounter
 distingue i visitatori con un hash di IP e browser che cambia ogni giorno, senza conservare dati personali.
 
 Non parte niente se il giocatore spegne *Impostazioni → Statistiche anonime*, con Do Not Track attivo,

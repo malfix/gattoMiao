@@ -66,6 +66,7 @@ import { catFeedback } from './game/feedback';
 import { scratchHits, stompHits } from './game/combat';
 import { touchContacts } from './game/contacts';
 import { checkTips } from './game/tips';
+import { perfSample } from '../systems/perfMonitor';
 import { NightMask } from '../render/night';
 import type { LevelData } from '../level/schema';
 import { galleryIdOf, galleryStore } from '../systems/galleryStore';
@@ -479,7 +480,11 @@ export class GameScene extends Phaser.Scene {
     if (isDashing(cat) && this.stepCount % 3 === 0) afterimage(this, view.sprite);
 
     touchContacts(this, bossHurt);
-    if (this.stepCount % 60 === 0) checkTips(this);
+    if (this.stepCount % 60 === 0) {
+      checkTips(this);
+      const hint = perfSample(this.game.loop.actualFps);
+      if (hint) this.toast(hint, 'hint');
+    }
   }
 
   /** Cardboard boxes: in one, out of the other (core/boxes.ts decides when). */
