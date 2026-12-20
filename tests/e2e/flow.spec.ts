@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base';
 import { catState, hold, openGame, sim, teleport, waitGrounded, pressUntilScene } from './helpers';
 import { LEVELS } from '../../src/config';
 

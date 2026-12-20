@@ -1,4 +1,4 @@
-import { expect, test, type CDPSession, type Page } from '@playwright/test';
+import { expect, test, type CDPSession, type Page } from './base';
 import { catState, openGame, sim, teleport, waitGrounded } from './helpers';
 
 /** Game coordinates (960×540) → page coordinates of the scaled canvas. */

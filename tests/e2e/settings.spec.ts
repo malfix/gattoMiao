@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, hideRealGamepads, test } from './base';
 import { lives, openGame, sim, teleport, waitGrounded, press } from './helpers';
 
 type W = { __game: any; __gatto: any };
@@ -47,6 +47,7 @@ test('a save exported here and imported in a fresh browser brings the game along
   await expect.poll(() => code).toMatch(/^gmsave1\./);
 
   const other = await browser.newPage();
+  await hideRealGamepads(other);
   await other.goto('/?debug=1&menu');
   await other.waitForFunction(() => (window as unknown as W).__game?.scene.isActive('Menu'));
   await other.keyboard.press('i');

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base';
 import { openGame, sim, teleport, waitGrounded } from './helpers';
 
 type W = { __gatto: { scene: any } };

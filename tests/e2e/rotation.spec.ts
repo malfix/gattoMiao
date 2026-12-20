@@ -1,4 +1,4 @@
-import { expect, test, type CDPSession, type Page } from '@playwright/test';
+import { expect, test, type CDPSession, type Page } from './base';
 import { fileURLToPath } from 'node:url';
 import { catState, openGame, press, sim, teleport, useFixtureLevel, waitGrounded } from './helpers';
 

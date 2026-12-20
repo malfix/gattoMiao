@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base';
 import { openGame } from './helpers';
 
 /** Counts oscillators started through Web Audio (music notes + SFX). */

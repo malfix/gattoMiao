@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base';
 
 type Effect = { type: string; params: { duration: number; strongMagnitude: number; weakMagnitude: number } };
 type W = { __fakePad: { buttons: { pressed: boolean; touched: boolean; value: number }[]; timestamp: number }; __rumbles: Effect[]; __game?: { scene: { isActive(k: string): boolean } }; __gatto?: { cat(): { grounded: boolean } } };

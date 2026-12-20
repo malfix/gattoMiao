@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base';
 import { catState, hold, openGame, teleport, waitGrounded, sim, simUntil } from './helpers';
 
 test('cat spawns grounded on level 1', async ({ page }) => {

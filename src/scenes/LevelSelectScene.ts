@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { preloadLevels } from './progressSummary';
 import { setupView, VIEW } from '../render/hidpi';
 import { levelName, t } from '../core/i18n';
 import { LEVELS } from '../config';
@@ -38,7 +39,7 @@ export class LevelSelectScene extends Phaser.Scene {
 
   preload(): void {
     // Already-cached levels are skipped by the loader.
-    for (const key of LEVELS) this.load.json(key, `levels/${key}.json`);
+    preloadLevels(this);
   }
 
   create(): void {

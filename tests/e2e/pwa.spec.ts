@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base';
 
 test('manifest and icons are served', async ({ page, request }) => {
   await page.goto('/');

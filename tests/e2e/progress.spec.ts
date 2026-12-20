@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base';
 import { openGame, teleport, waitGrounded, sim, pressUntilScene } from './helpers';
 
 interface Snapshot {

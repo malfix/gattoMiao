@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { loadLevel } from './progressSummary';
 import { setupView, VIEW } from '../render/hidpi';
 import { INVULN_TIME, isSecretLevel, LEVELS, MAX_STEPS_PER_FRAME, NORMAL_SURFACE, STEP, SURFACES } from '../config';
 import type { Box3 } from '../core/aabb';
@@ -212,7 +213,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   preload(): void {
-    if (!this.isCustom) this.load.json(this.baseKey, `levels/${this.baseKey}.json`);
+    if (!this.isCustom) loadLevel(this, this.baseKey);
   }
 
   /**

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base';
 import { openGame } from './helpers';
 
 test('boots into the game scene and renders level 1 terrain', async ({ page }) => {

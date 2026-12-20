@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base';
 import { catState, openGame, sim, teleport, waitGrounded, press } from './helpers';
 
 /** Installs a fake standard-mapping Xbox pad behind navigator.getGamepads(). */

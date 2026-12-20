@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../e2e/base';
 
 type W = { __game?: { scene: { isActive(k: string): boolean } } };
 

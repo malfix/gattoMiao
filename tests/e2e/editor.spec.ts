@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base';
 
 test('the editor paints a level, checks it, and play-tests it in the game', async ({ page }) => {
   const errors: string[] = [];

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base';
 import { catState, openGame, sim, teleport, waitGrounded, press } from './helpers';
 
 const KEYS = 'gattoMiao.keyBindings';

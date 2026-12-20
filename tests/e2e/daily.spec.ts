@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base';
 import { openGame, press, sim, teleport, waitGrounded } from './helpers';
 
 type W = { __game: any; __gatto: any };

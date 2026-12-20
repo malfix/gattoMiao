@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base';
 import { fileURLToPath } from 'node:url';
 import { catState, lives, openGame, sim, teleport, useFixtureLevel, waitGrounded } from './helpers';
 

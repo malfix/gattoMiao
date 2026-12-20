@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base';
 import { encodeGhost } from '../../src/core/ghostShare';
 
 type W = { __game: any; __gatto: any };

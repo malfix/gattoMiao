@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base';
 import { openGame, sim, pressUntilScene, press } from './helpers';
 
 const PROGRESS_KEY = 'gattoMiao.progress';

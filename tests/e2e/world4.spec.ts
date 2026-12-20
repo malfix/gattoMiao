@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './base';
 import { catState, openGame, sim, teleport } from './helpers';
 
 const turn = (page: Page, quarters: number) => page.evaluate((q) => (window as any).__gatto.scene.applyTurn(q), quarters);

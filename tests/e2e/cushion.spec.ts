@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base';
 import { catState, openGame, sim, simUntil, teleport, waitGrounded } from './helpers';
 
 test('held bounce on a cushion + double jump reaches the wardrobe top (+4)', async ({ page }) => {
