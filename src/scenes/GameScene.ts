@@ -63,7 +63,7 @@ import { CUSTOM_LEVEL, PLAYTEST_KEY } from '../editor/model';
 import { mirrorLevel, splitKey, type VariantId } from '../core/variants';
 import { buildEntities } from './game/build';
 import { catFeedback } from './game/feedback';
-import { scratchHits } from './game/combat';
+import { scratchHits, stompHits } from './game/combat';
 import { touchContacts } from './game/contacts';
 import { checkTips } from './game/tips';
 import { NightMask } from '../render/night';
@@ -429,6 +429,8 @@ export class GameScene extends Phaser.Scene {
       if (lit && this.stepCount > 1) audio.play('shimmer');
     }
     // In the water the cat is held at the surface by the drowning, not by physics.
+    const prevZ = cat.body.z;
+    const prevVz = cat.body.vz;
     const ev = drowning ? null : updateCat(cat, input, STEP, this.world!, this.catEnv());
     const standBox = bodyBox(cat.body);
     for (const c of this.crumbles) {
@@ -473,6 +475,7 @@ export class GameScene extends Phaser.Scene {
     if (this.boxPairs.length) this.throughBoxes();
 
     scratchHits(this, ev);
+    stompHits(this, prevZ, prevVz, input.jumpHeld);
     if (isDashing(cat) && this.stepCount % 3 === 0) afterimage(this, view.sprite);
 
     touchContacts(this, bossHurt);

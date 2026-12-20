@@ -5,6 +5,9 @@ import { t } from '../../core/i18n';
 import { defeatBoss } from '../../core/rules';
 import { Fish } from '../../entities/Fish';
 import { scratchFx, sparkle } from '../../render/effects';
+import type { Roomba } from '../../entities/Roomba';
+import { bodyBox } from '../../core/physics';
+import { landsOn, stompBounce, stompResult } from '../../core/stomp';
 import { audio } from '../../systems/AudioSystem';
 import { statsStore } from '../../systems/statsStore';
 import { rumble } from '../../systems/haptics';
@@ -67,20 +70,45 @@ export function scratchHits(s: GameScene, ev: CatEvents): void {
           }
           if (r.lastSwing === cat.scratchId) continue;
           r.lastSwing = cat.scratchId;
-          if (!r.hit()) {
-            // A rival cat only gets stunned by the first scratch.
-            audio.play('hurt');
-            rumble('enemyHit', 0.6);
-            s.freeze = HITSTOP_KILL;
-            continue;
-          }
-          audio.play('zap');
-          statsStore.add('enemies');
-          rumble('enemyHit');
-          s.freeze = HITSTOP_KILL;
-          s.shake(120, 0.005);
-          const rp = r.sprite.getCenter();
-          sparkle(s, rp.x, rp.y, r.sprite.depth + 1, 0xff8a5a, 12, 34);
+          knock(s, r);
         }
     }
+}
+
+/** An enemy took a scratch or a stomp: knocks it out, or only stuns a rival cat. */
+function knock(s: GameScene, r: Roomba): void {
+  if (!r.hit()) {
+    // A rival cat only gets stunned by the first hit.
+    audio.play('hurt');
+    rumble('enemyHit', 0.6);
+    s.freeze = HITSTOP_KILL;
+    return;
+  }
+  audio.play('zap');
+  statsStore.add('enemies');
+  rumble('enemyHit');
+  s.freeze = HITSTOP_KILL;
+  s.shake(120, 0.005);
+  const rp = r.sprite.getCenter();
+  sparkle(s, rp.x, rp.y, r.sprite.depth + 1, 0xff8a5a, 12, 34);
+}
+
+/**
+ * Landing on top of an enemy: knocks it like a scratch and bounces the cat up (higher with
+ * jump held). A curled hedgehog is not stomped: touching it hurts as usual (touchContacts).
+ * `prevZ` and `prevVz` are the cat's height and vertical speed before this step.
+ */
+export function stompHits(s: GameScene, prevZ: number, prevVz: number, jumpHeld: boolean): void {
+  const cat = s.cat!;
+  const feet = bodyBox(cat.body);
+  let stomped = false;
+  for (const r of s.roombas) {
+    if (!r.harmful || !landsOn(prevZ, prevVz, feet, r.hitbox)) continue;
+    if (stompResult(r.type, r.brain) === 'spiked') continue;
+    knock(s, r);
+    stomped = true;
+  }
+  if (!stomped) return;
+  stompBounce(cat, jumpHeld);
+  audio.play('boing');
 }

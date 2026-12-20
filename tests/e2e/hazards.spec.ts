@@ -101,3 +101,18 @@ test('a moving platform carries the cat across the void', async ({ page }) => {
   await page.screenshot({ path: 'test-results/platform-ride.png' });
   expect(await lives(page)).toBe(7);
 });
+
+test('landing on a roomba knocks it out and bounces the cat, without being hurt', async ({ page }) => {
+  // Stationary roomba at (2.5, 3.5) on ground z = 1: drop the cat on it from above.
+  await teleport(page, 2.5, 3.5, 2.6);
+  let bounced = false;
+  for (let i = 0; i < 12 && !bounced; i++) {
+    await sim(page, 0.05);
+    bounced = await page.evaluate(() => (window as any).__gatto.scene.roombas[1].dead);
+  }
+  expect(bounced).toBe(true);
+  const c = await catState(page);
+  expect(c.z).toBeGreaterThan(1.05); // still airborne from the bounce
+  await waitGrounded(page);
+  expect(await lives(page)).toBe(7);
+});

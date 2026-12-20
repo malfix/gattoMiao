@@ -27,6 +27,7 @@ Platform 3D in vista isometrica. Gatto attraversa livelli all'aperto a più alte
 - **Salto** ad altezza variabile (rilascio anticipato = salto più basso) + **doppio salto** in aria. Coyote time ~100 ms, jump buffer ~100 ms.
 - **Dash**: scatto orizzontale nella direzione corrente, anche in aria (1 per salto), cooldown ~0.6 s, gravità sospesa durante il dash.
 - **Graffio**: hitbox breve davanti al gatto; uccide i nemici base (1 colpo) e rompe oggetti rompibili.
+- **Salto in testa**: cadendo sopra un nemico (piedi nella metà alta della sua hitbox al passo prima) lo colpisce come un graffio e rimbalza (~1,4 caselle, ~2,4 tenendo premuto il salto), restituendo doppio salto e scatto in aria. Il riccio appallottolato no: le spine fanno male. Il boss non si colpisce così. Logica pura in `core/stomp.ts`.
 
 ## Obiettivo livello
 - Pesci collezionabili sparsi. L'uscita (cuccia) si sblocca raccolti `requires` pesci (≤ totale; extra = bonus).
@@ -84,7 +85,7 @@ Platform 3D in vista isometrica. Gatto attraversa livelli all'aperto a più alte
 `z` delle entità omesso = sopra la superficie della cella. `tiles` opzionale = matrice tipo materiale per colore/stile.
 
 ## Fuori scope MVP
-Rotazione camera, arrampicata, salto sulla testa dei nemici.
+Arrampicata.
 
 ## Decisioni emerse durante lo sviluppo
 - **Facing**: segue la velocità quando il gatto si muove (un tasto rilasciato un frame prima dell'altro non lo fa girare), l'input quando è fermo.

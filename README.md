@@ -18,7 +18,7 @@ Italiano e inglese: al primo avvio segue la lingua del browser, poi si cambia da
 
 ### Sensazione di gioco
 
-Il gatto si **aggrappa ai bordi** mancati di poco; in aria un rombo sul bordo davanti dice se ci arrivi ancora (verde) o no (rosso). La camera anticipa la direzione di corsa.
+Il gatto **salta in testa ai nemici** (rimbalzo; non sul riccio appallottolato) e si **aggrappa ai bordi** mancati di poco; in aria un rombo sul bordo davanti dice se ci arrivi ancora (verde) o no (rosso). La camera anticipa la direzione di corsa.
 
 ### Impostazioni e accessibilità
 
