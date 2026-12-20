@@ -7,6 +7,23 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.8.0',
+    it: [
+      'Mondo 5: le rovine d’ombra, 9 livelli nuovi con le passerelle d’ombra (ci sono in tutte le viste tranne una)',
+      'Salta in testa ai nemici per metterli KO e rimbalzare (non sul riccio appallottolato!)',
+      'Cinque livelli segreti nell’album, uno per mondo, che si aprono con le impronte d’oro',
+      'Variante Difficile (24★): niente checkpoint, nemici più veloci',
+      'Suggerimenti per ogni boss e un promemoria dei tasti davanti alle passerelle spente',
+    ],
+    en: [
+      'World 5: the shadow ruins, 9 new levels with shadow bridges (there in every view but one)',
+      'Jump on enemies to knock them out and bounce (not on a curled-up hedgehog!)',
+      'Five secret levels in the album, one per world, opened with golden paw prints',
+      'Hard variant (24★): no checkpoints, faster enemies',
+      'Tips for every boss and a reminder of the keys by unlit bridges',
+    ],
+  },
+  {
     version: '0.7.0',
     it: [
       'Mondo 4: il giardino delle lanterne, 9 livelli nuovi e il gufo',
