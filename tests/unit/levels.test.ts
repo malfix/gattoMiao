@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../../src/config';
-import { mirrorLevel } from '../../src/core/variants';
+import { HARD_SPEED, hardLevel, mirrorLevel, variantLevel } from '../../src/core/variants';
 import { heightAt, parseLevel, type Level } from '../../src/level/loader';
 import { platformCells, pulledLevers, reachableFrom, reaches, routeEstimate } from '../../src/level/graph';
 import { difficulty } from '../../src/level/graph';
@@ -40,6 +40,17 @@ describe('mirror variant', () => {
       for (const f of m.fish) expect(reaches(r, f.x, f.y), `fish ${f.x},${f.y}`).toBe(true);
       // Mirroring twice gives the level back.
       expect(mirrorLevel(mirrorLevel(raw))).toEqual(raw);
+    });
+  for (const key of LEVELS)
+    it(`${key} hard is still valid and beatable, without checkpoints and with faster enemies`, () => {
+      const raw = JSON.parse(readFileSync(join(dir, `${key}.json`), 'utf8'));
+      const h = parseLevel(hardLevel(raw));
+      expect(h.checkpoints).toEqual([]);
+      const r = reachableFrom(h, h.spawn.x, h.spawn.y);
+      expect(reaches(r, h.exit.x, h.exit.y)).toBe(true);
+      for (const f of h.fish) expect(reaches(r, f.x, f.y), `fish ${f.x},${f.y}`).toBe(true);
+      (raw.enemies ?? []).forEach((e: { speed: number }, i: number) => expect(h.enemies[i]!.speed).toBeCloseTo(e.speed * HARD_SPEED));
+      expect(variantLevel(raw, null)).toBe(raw);
     });
 });
 

@@ -259,13 +259,15 @@ export function addRope(l: Level, from: [number, number], to: [number, number], 
 
 /**
  * A light bridge over the cells from `from` to `to` (same row or column, ends included), at height z,
- * lit in view `view` (0..3). Ignored if the ends are not on one line.
+ * lit in view `view` (0..3), or a shadow bridge solid in every view but that one. Ignored if the ends are not on one line.
  */
-export function addLightBridge(l: Level, from: [number, number], to: [number, number], z: number, view: number): boolean {
+export function addLightBridge(l: Level, from: [number, number], to: [number, number], z: number, view: number, shadow = false): boolean {
   if (from[0] !== to[0] && from[1] !== to[1]) return false;
   const cells: [number, number][] = [];
   for (let x = Math.min(from[0], to[0]); x <= Math.max(from[0], to[0]); x++) for (let y = Math.min(from[1], to[1]); y <= Math.max(from[1], to[1]); y++) cells.push([x, y]);
-  (l.lightBridges ??= []).push({ cells, z: Math.max(1, Math.round(z)), view: ((Math.round(view) % 4) + 4) % 4 });
+  const bridge: NonNullable<Level['lightBridges']>[number] = { cells, z: Math.max(1, Math.round(z)), view: ((Math.round(view) % 4) + 4) % 4 };
+  if (shadow) bridge.shadow = true;
+  (l.lightBridges ??= []).push(bridge);
   return true;
 }
 

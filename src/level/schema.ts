@@ -91,6 +91,11 @@ export interface LightBridgeDef {
   cells: [number, number][];
   z: number;
   view: number;
+  /**
+   * Shadow bridge (world 5): the other way round, solid in every view except `view`, where the
+   * lantern light dissolves it.
+   */
+  shadow?: boolean;
 }
 
 /** Two cardboard boxes: stepping into one (on the ground) brings the cat out of the other. */

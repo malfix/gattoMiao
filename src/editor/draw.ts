@@ -250,10 +250,10 @@ export function drawEditor(canvas: HTMLCanvasElement, g0: CanvasRenderingContext
     tag(`z${r.z}`, r.from[0], r.from[1]);
   }
   for (const b of l.lightBridges ?? []) {
-    g.fillStyle = 'rgba(255, 220, 120, 0.45)';
+    g.fillStyle = b.shadow ? 'rgba(110, 90, 170, 0.5)' : 'rgba(255, 220, 120, 0.45)';
     for (const [x, y] of b.cells) g.fillRect(x * C + 3, y * C + 3, C - 6, C - 6);
     const [mx, my] = b.cells[Math.floor(b.cells.length / 2)]!;
-    tag(`🏮${['0', '⟳', '⟳⟳', '⟲'][b.view]} z${b.z}`, mx, my);
+    tag(`${b.shadow ? '🌑' : '🏮'}${['0', '⟳', '⟳⟳', '⟲'][b.view]} z${b.z}`, mx, my);
   }
   (l.boxes ?? []).forEach((b, i) => {
     const color = ['#d8483a', '#3a86d8', '#5aae3a', '#e0a828'][i % 4]!;

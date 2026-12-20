@@ -4,7 +4,7 @@ import { cellDiagonal, DEPTH_DIAGONAL, DEPTH_Z } from '../core/depth';
 import { getViewRotation, worldToScreen } from '../core/iso';
 import { makeSolid, type CollisionWorld, type Solid } from '../core/world';
 import type { LightBridgeDef } from '../level/schema';
-import { turnsHint } from '../core/lightBridges';
+import { bridgeHint, bridgeSolidIn } from '../core/lightBridges';
 import { onRelayout } from '../render/relayout';
 
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
@@ -15,6 +15,10 @@ const LIT_FILL = 0xffe7a0;
 const LIT_EDGE = 0xfff7d8;
 const LIT_SIDE = 0xd8a040;
 const DIM_EDGE = 0xbcd2ff;
+/** Shadow bridges (world 5): dusky violet stone instead of lantern light. */
+const SHADOW_FILL = 0x4a3a6e;
+const SHADOW_EDGE = 0x9a86d8;
+const SHADOW_SIDE = 0x2c2244;
 
 
 /**
@@ -51,7 +55,7 @@ export class LightBridge {
    */
   update(dt: number, view: number, catBox: Box3): 'on' | 'off' | null {
     this.time += dt;
-    const want = view === this.def.view;
+    const want = bridgeSolidIn(this.def, view);
     let event: 'on' | 'off' | null = null;
     if (want && !this.lit) {
       this.lit = true;
@@ -91,13 +95,13 @@ export class LightBridge {
         const order = [0, 1, 2, 3].sort((a, b) => top[b]!.y - top[a]!.y);
         const low = order[0]!;
         for (const n of [(low + 1) % 4, (low + 3) % 4]) {
-          g.fillStyle(LIT_SIDE, 0.9);
+          g.fillStyle(this.def.shadow ? SHADOW_SIDE : LIT_SIDE, 0.9);
           g.fillPoints([top[low]!, top[n]!, bottom[n]!, bottom[low]!], true);
         }
-        g.fillStyle(LIT_FILL, 0.9).fillPoints(top, true);
-        g.lineStyle(1.5, LIT_EDGE, 1).strokePoints(top, true);
+        g.fillStyle(this.def.shadow ? SHADOW_FILL : LIT_FILL, 0.9).fillPoints(top, true);
+        g.lineStyle(1.5, this.def.shadow ? SHADOW_EDGE : LIT_EDGE, 1).strokePoints(top, true);
       } else {
-        g.lineStyle(1, DIM_EDGE, 0.45).strokePoints(top, true);
+        g.lineStyle(1, this.def.shadow ? SHADOW_EDGE : DIM_EDGE, 0.45).strokePoints(top, true);
         // Dotted inner diamond: a hint of the bridge to come.
         const c = worldToScreen(x + 0.5, y + 0.5, z);
         g.fillStyle(DIM_EDGE, 0.35).fillCircle(c.x, c.y, 1.6);
@@ -108,7 +112,7 @@ export class LightBridge {
       const [mx, my] = this.def.cells[Math.floor(this.def.cells.length / 2)]!;
       const p = worldToScreen(mx + 0.5, my + 0.5, z);
       const label = this.scene.add
-        .text(p.x, p.y - 4, turnsHint(getViewRotation(), this.def.view), { ...TEXT, fontSize: '15px', color: '#dfe8ff', stroke: '#1d1a24', strokeThickness: 3 })
+        .text(p.x, p.y - 4, bridgeHint(getViewRotation(), this.def), { ...TEXT, fontSize: '15px', color: '#dfe8ff', stroke: '#1d1a24', strokeThickness: 3 })
         .setOrigin(0.5, 1)
         .setAlpha(0.8)
         .setDepth(cellDiagonal(mx, my) * DEPTH_DIAGONAL + z * DEPTH_Z + 8);

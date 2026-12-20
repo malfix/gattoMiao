@@ -60,7 +60,7 @@ import { assistMode, catBreed, catSkin, keyBindings, screenEffects, showGhost } 
 import { fillKeyHints } from '../core/keyBindings';
 import { touchInput, touchLabels } from '../systems/touchInput';
 import { CUSTOM_LEVEL, PLAYTEST_KEY } from '../editor/model';
-import { mirrorLevel, splitKey, type VariantId } from '../core/variants';
+import { splitKey, variantLevel, type VariantId } from '../core/variants';
 import { buildEntities } from './game/build';
 import { catFeedback } from './game/feedback';
 import { scratchHits, stompHits } from './game/combat';
@@ -263,7 +263,7 @@ export class GameScene extends Phaser.Scene {
 
     try {
       const raw = this.isCustom ? this.customData() : this.cache.json.get(this.baseKey);
-      this.level = parseLevel(this.variant === 'specchio' ? mirrorLevel(raw as LevelData) : raw);
+      this.level = parseLevel(this.variant ? variantLevel(raw as LevelData, this.variant) : raw);
     } catch (e) {
       this.showError(e instanceof LevelError ? e.message : String(e));
       return;

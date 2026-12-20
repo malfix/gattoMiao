@@ -372,7 +372,10 @@ export function parseLevel(raw: unknown): Level {
     if (!isInt(v.view) || v.view < 0 || v.view > 3) fail(`${where}.view: must be 0, 1, 2 or 3 (quarter turns clockwise)`);
     const z = isNum(v.z) ? v.z : 1;
     for (const [x, y] of cs) if (h(x, y) >= z) fail(`${where}.cells: (${x},${y}) terrain reaches the bridge (height ${h(x, y)} >= z ${z})`);
-    return [{ cells: cs, z, view: isInt(v.view) ? ((v.view % 4) + 4) % 4 : 0 }];
+    if (v.shadow !== undefined && typeof v.shadow !== 'boolean') fail(`${where}.shadow: must be true or false`);
+    const out: LightBridgeDef = { cells: cs, z, view: isInt(v.view) ? ((v.view % 4) + 4) % 4 : 0 };
+    if (v.shadow === true) out.shadow = true;
+    return [out];
   });
 
   const boxes: BoxPairDef[] = list('boxes').flatMap((v, i) => {

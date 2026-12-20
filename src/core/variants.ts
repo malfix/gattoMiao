@@ -4,7 +4,9 @@ import type { LevelData } from '../level/schema';
  * Variants of the shipped levels, unlocked with stars once the level is completed:
  * - notte: dark, only a pool of light around the cat;
  * - specchio: the level mirrored left-right;
- * - cronometro: the target time becomes a hard limit.
+ * - cronometro: the target time becomes a hard limit;
+ * - difficile: no checkpoints (every hit sends the cat back to the start) and enemies, moving
+ *   cushions and rafts 1.5× faster.
  * A variant is played under the key "<level>@<variant>" (own records and ghost; not counted for
  * stars, bells or unlocking).
  */
@@ -12,7 +14,11 @@ export const VARIANTS = [
   { id: 'notte', stars: 6 },
   { id: 'specchio', stars: 12 },
   { id: 'cronometro', stars: 18 },
+  { id: 'difficile', stars: 24 },
 ] as const;
+
+/** Speed of enemies, rafts and moving mushrooms in the hard variant. */
+export const HARD_SPEED = 1.5;
 export type VariantId = (typeof VARIANTS)[number]['id'];
 
 export const variantKey = (base: string, v: VariantId | null): string => (v ? `${base}@${v}` : base);
@@ -70,4 +76,18 @@ export function mirrorLevel(raw: LevelData): LevelData {
   if (raw.lightBridges) out.lightBridges = raw.lightBridges.map((b) => ({ ...b, cells: b.cells.map(cell), view: (4 - b.view) % 4 }));
   if (raw.boxes) out.boxes = raw.boxes.map((b) => ({ a: cell(b.a), b: cell(b.b) }));
   return out;
+}
+
+/** The hard variant of a level: no checkpoints, enemies and moving things 1.5× faster. */
+export function hardLevel(raw: LevelData): LevelData {
+  const out: LevelData = { ...raw, checkpoints: [] };
+  if (raw.enemies) out.enemies = raw.enemies.map((e) => ({ ...e, speed: e.speed * HARD_SPEED }));
+  if (raw.platforms) out.platforms = raw.platforms.map((p) => ({ ...p, speed: p.speed * HARD_SPEED }));
+  if (raw.movingCushions) out.movingCushions = raw.movingCushions.map((m) => ({ ...m, speed: m.speed * HARD_SPEED }));
+  return out;
+}
+
+/** The level data a variant plays (the shipped data for null and the variants that keep it). */
+export function variantLevel(raw: LevelData, v: VariantId | null): LevelData {
+  return v === 'specchio' ? mirrorLevel(raw) : v === 'difficile' ? hardLevel(raw) : raw;
 }

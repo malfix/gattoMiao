@@ -107,7 +107,7 @@ una basta una voce lì; `src/render/catArt.ts` disegna da codice ogni posa (idle
 
 ### Mappa e varianti
 
-**Seleziona livello** apre la **mappa** del mondo: un'isola per livello, il nono è il faro col gabbiano. Con ↑/↓ scegli una **variante** dei livelli già finiti, sbloccata dalle stelle: Notte (6★), Specchio (12★), Cronometro (18★). L dalla mappa o dal menu apre l'elenco classico.
+**Seleziona livello** apre la **mappa** del mondo: un'isola per livello, il nono è il faro col gabbiano. Con ↑/↓ scegli una **variante** dei livelli già finiti, sbloccata dalle stelle: Notte (6★), Specchio (12★), Cronometro (18★), Difficile (24★: niente checkpoint, nemici, zattere e funghi mobili 1,5× più veloci). L dalla mappa o dal menu apre l'elenco classico.
 
 ### Progressi
 

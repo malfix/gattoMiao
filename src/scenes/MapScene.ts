@@ -146,7 +146,7 @@ export class MapScene extends Phaser.Scene {
     this.info = this.add.text(70, panelY, '', { ...TEXT, fontSize: '17px', lineSpacing: 6 });
     this.choiceTexts = CHOICES.map((_, k) =>
       this.add
-        .text(width - 300, panelY + k * 25, '', { ...TEXT, fontSize: '17px' })
+        .text(width - 300, panelY - 4 + k * 22, '', { ...TEXT, fontSize: '16px' })
         .setInteractive({ useHandCursor: true })
         .on('pointerdown', () => {
           this.choice = k;

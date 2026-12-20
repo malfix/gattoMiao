@@ -1,6 +1,6 @@
 import { t, type MsgKey } from '../../core/i18n';
 import { fillKeyHints } from '../../core/keyBindings';
-import { turnsHint } from '../../core/lightBridges';
+import { bridgeHint } from '../../core/lightBridges';
 import { getViewRotation } from '../../core/iso';
 import { keyBindings } from '../../systems/settings';
 import { storage } from '../../systems/storage';
@@ -23,7 +23,7 @@ const BRIDGE_STUCK = 10;
 /** Seconds between two such reminders. */
 const BRIDGE_REPEAT = 25;
 
-export type TipId = 'crumble' | 'lever' | 'wind' | 'ice' | 'mud' | 'cushion' | 'raft' | 'riccio' | 'granchio' | 'rana' | 'boss' | 'grab' | 'lightBridge' | 'box' | 'stomp' | 'bossCorvo' | 'bossGufo';
+export type TipId = 'crumble' | 'lever' | 'wind' | 'ice' | 'mud' | 'cushion' | 'raft' | 'riccio' | 'granchio' | 'rana' | 'boss' | 'grab' | 'lightBridge' | 'box' | 'stomp' | 'bossCorvo' | 'bossGufo' | 'shadowBridge';
 
 /** Per-scene timers of the tips (scene restarts make a fresh object). */
 interface TipClock {
@@ -71,7 +71,8 @@ function sources(s: GameScene): [TipId, () => [number, number][]][] {
     ['boss', () => (s.seagull?.kind === 'gabbiano' ? [[s.seagull.boss.cx, s.seagull.boss.cy]] : [])],
     ['bossCorvo', () => (s.seagull?.kind === 'corvo' ? [[s.seagull.boss.cx, s.seagull.boss.cy]] : [])],
     ['bossGufo', () => (s.seagull?.kind === 'gufo' ? [[s.seagull.boss.cx, s.seagull.boss.cy]] : [])],
-    ['lightBridge', () => s.lightBridges.flatMap((b) => b.def.cells.map(([x, y]) => [x + 0.5, y + 0.5] as [number, number]))],
+    ['lightBridge', () => s.lightBridges.filter((b) => !b.def.shadow).flatMap((b) => b.def.cells.map(([x, y]) => [x + 0.5, y + 0.5] as [number, number]))],
+    ['shadowBridge', () => s.lightBridges.filter((b) => b.def.shadow).flatMap((b) => b.def.cells.map(([x, y]) => [x + 0.5, y + 0.5] as [number, number]))],
     ['box', () => s.cardBoxes.flatMap(([a, b]) => [[a.x + 0.5, a.y + 0.5], [b.x + 0.5, b.y + 0.5]] as [number, number][])],
     ['ice', () => materialCells(level.materials, 'ghiaccio')],
     ['mud', () => materialCells(level.materials, 'fango')],
@@ -119,5 +120,5 @@ function bridgeNudge(s: GameScene, clock: TipClock, dt: number): void {
   if (clock.nearUnlit < BRIDGE_STUCK || s.elapsed - clock.lastNudge < BRIDGE_REPEAT) return;
   clock.lastNudge = s.elapsed;
   clock.lastTip = s.elapsed;
-  s.toast(withKeys('tip.bridgeNudge', { turns: turnsHint(view, near.def.view) }), 'hint');
+  s.toast(withKeys('tip.bridgeNudge', { turns: bridgeHint(view, near.def) }), 'hint');
 }

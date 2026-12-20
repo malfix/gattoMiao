@@ -1,3 +1,4 @@
+import { bridgeViewMask } from '../core/lightBridges';
 import { heightAt, type Level } from './loader';
 
 /**
@@ -119,12 +120,13 @@ function surfaces(w: World): Map<string, number[]> {
 export type Move = { x: number; y: number; h: number; k: number; kind: 'walk' | 'jump' | 'bounce' | 'box' };
 
 /**
- * View each light-bridge surface ("x,y,h") needs. Bridges of different views are never solid
- * together, so no move goes straight from one to the other (turning in mid-air is not a rule).
+ * Views in which each light- or shadow-bridge surface ("x,y,h") is solid, as a bit mask (bit v =
+ * view v). A move goes straight from one bridge to another only if some view holds both
+ * (turning in mid-air is not a rule).
  */
 export function bridgeViews(level: Level): Map<string, number> {
   const out = new Map<string, number>();
-  for (const b of level.lightBridges) for (const [x, y] of b.cells) out.set(key(x, y, b.z), b.view);
+  for (const b of level.lightBridges) for (const [x, y] of b.cells) out.set(key(x, y, b.z), bridgeViewMask(b));
   return out;
 }
 
@@ -139,7 +141,7 @@ function moves(w: World, surf: Map<string, number[]>, cushion: Set<string>, x: n
   if (from === undefined) return out;
   return out.filter((m) => {
     const to = w.views.get(key(m.x, m.y, m.h));
-    return to === undefined || to === from;
+    return to === undefined || (to & from) !== 0;
   });
 }
 
