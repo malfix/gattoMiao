@@ -55,6 +55,12 @@ Dal menu **Editor livelli** (E), oppure `?editor` nell'indirizzo. Griglia vista 
 - **Sfida un amico**: dalla mappa, C copia un link che porta il fantasma della tua corsa migliore; chi lo apre corre contro di te.
 - **Impronte d'oro**: tre nascoste in ogni livello, lontano dai sentieri. Riempiono l'**album** (menu, B): una scheda per razza ogni 4 impronte, e un diploma per tutte le 135.
 
+### Livelli segreti
+
+Cinque livelli segreti, uno per mondo, si aprono nell'**album** con le impronte d'oro (15, 40, 65, 90, 115):
+scegli la carta 🗝️ e premi Invio. Sono pieni di pesci, senza campanellino né impronte, e alla fine si torna
+all'album. Si generano con `node tools/build-secrets.mjs` (`SECRET_LEVELS` in `src/config.ts`).
+
 ### Livelli condivisi
 
 Nell'editor **🔗 Condividi link** produce un link (`…/gattoMiao/#lvl=g1.…`): il livello è compresso dentro il link stesso, niente server. Chi lo apre lo gioca subito e lo ritrova in **Livelli condivisi** (menu, C), con il suo record; da lì può ricopiare il link (C), incollarne uno nuovo (P), aprirlo nell'editor (E) o eliminarlo (Canc).

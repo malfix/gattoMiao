@@ -83,3 +83,16 @@ export const LEVELS = ['level1', 'level2', 'level3', 'level4', 'level5', 'level6
   'level37', 'level38', 'level39', 'level40', 'level41', 'level42', 'level43', 'level44', 'level45'] as const;
 /** Levels per world (the map shows one world at a time). */
 export const WORLD_SIZE = 9;
+
+/**
+ * Secret levels (tools/build-secrets.mjs), one per world, opened from the album: each needs this
+ * many paw prints. Not in LEVELS: no stars, bells or paw prints of their own, no next level.
+ */
+export const SECRET_LEVELS = [
+  { key: 'secret1', prints: 15 },
+  { key: 'secret2', prints: 40 },
+  { key: 'secret3', prints: 65 },
+  { key: 'secret4', prints: 90 },
+  { key: 'secret5', prints: 115 },
+] as const;
+export const isSecretLevel = (key: string): boolean => SECRET_LEVELS.some((s) => s.key === key);

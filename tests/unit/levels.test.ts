@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { LEVELS } from '../../src/config';
+import { LEVELS, SECRET_LEVELS } from '../../src/config';
 import { HARD_SPEED, hardLevel, mirrorLevel, variantLevel } from '../../src/core/variants';
 import { heightAt, parseLevel, type Level } from '../../src/level/loader';
 import { platformCells, pulledLevers, reachableFrom, reaches, routeEstimate } from '../../src/level/graph';
@@ -57,11 +57,12 @@ describe('mirror variant', () => {
 describe('level list', () => {
   it('every level in LEVELS has a file', () => {
     const files = readdirSync(dir);
-    for (const k of LEVELS) expect(files).toContain(`${k}.json`);
+    for (const k of [...LEVELS, ...SECRET_LEVELS.map((s) => s.key)]) expect(files).toContain(`${k}.json`);
   });
 });
 
-for (const key of LEVELS) {
+for (const key of [...LEVELS, ...SECRET_LEVELS.map((s) => s.key)]) {
+  const secret = key.startsWith('secret');
   describe(`${key} is beatable and consistent`, () => {
     const level = load(`${key}.json`);
     const fishCells = [
@@ -96,7 +97,8 @@ for (const key of LEVELS) {
       for (const p of [level.spawn, ...level.checkpoints]) expect(heightAt(level, p.x, p.y), `${p.x},${p.y}`).toBeGreaterThan(1);
     });
 
-    it('has a secret bell, reachable and off the hazards', () => {
+    it('has a secret bell, reachable and off the hazards (secret levels: none)', () => {
+      if (secret) return expect(level.bell).toBeNull();
       expect(level.bell, 'every shipped level hides a bell').not.toBeNull();
       const b = level.bell!;
       expect(reaches(reachableFrom(level, level.spawn.x, level.spawn.y), b.x, b.y)).toBe(true);

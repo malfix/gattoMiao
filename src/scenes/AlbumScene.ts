@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
-import { LEVELS } from '../config';
+import { LEVELS, SECRET_LEVELS } from '../config';
+import { newRun } from '../core/rules';
+import { formatTime } from '../core/progress';
+import { progressStore } from '../systems/progressStore';
 import { BREEDS } from '../core/breeds';
 import { breedBlurb, breedName, t } from '../core/i18n';
 import { PRINTS_PER_LEVEL, PRINTS_PER_PAGE } from '../core/prints';
@@ -12,20 +15,23 @@ import { printStore } from '../systems/printStore';
 import { addBackButton } from './menuNav';
 
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
-const COLS = 7;
-const CARD_W = 112;
-const CARD_H = 124;
+const COLS = 9;
+const CARD_W = 96;
+const CARD_H = 116;
 
 interface Page {
   title: string;
   text: string;
   need: number;
+  /** Secret level the card opens (Enter or a second click). */
+  level?: string;
   draw(x: number, y: number, open: boolean): void;
 }
 
 /**
- * The explorer's album: a card per breed, unlocked every PRINTS_PER_PAGE paw prints, and a diploma
- * for finding all of them. Arrows choose a card; its story shows below.
+ * The explorer's album: a card per breed, unlocked every PRINTS_PER_PAGE paw prints, a card per
+ * secret level (SECRET_LEVELS: Enter plays it), and a diploma for finding all of them. Arrows choose
+ * a card; its story shows below.
  */
 export class AlbumScene extends Phaser.Scene {
   cursor = 0;
@@ -33,6 +39,7 @@ export class AlbumScene extends Phaser.Scene {
   private frames: Phaser.GameObjects.Rectangle[] = [];
   private info!: Phaser.GameObjects.Text;
   private count = 0;
+  private leaving = false;
 
   constructor() {
     super('Album');
@@ -40,6 +47,7 @@ export class AlbumScene extends Phaser.Scene {
 
   create(): void {
     setupView(this);
+    this.leaving = false;
     this.cameras.main.fadeIn(180, 29, 26, 36);
     const { width, height } = VIEW;
     audio.playMusic('menu');
@@ -56,6 +64,21 @@ export class AlbumScene extends Phaser.Scene {
           if (!open) img.setTintFill(0x3a3446);
         },
       })),
+      ...SECRET_LEVELS.map(({ key, prints }, i): Page => {
+        const rec = progressStore.get().levels[key];
+        return {
+          title: t('album.secret', { n: i + 1 }),
+          text: t('album.secretText', { n: i + 1 }) + (rec ? `\n${t('album.secretBest', { time: formatTime(rec.bestTime) })}` : ''),
+          need: prints,
+          level: key,
+          draw: (x, y, open) => {
+            this.add
+              .text(x, y - 14, rec ? '🗝️✓' : '🗝️', { fontSize: '34px' })
+              .setOrigin(0.5)
+              .setAlpha(open ? 1 : 0.25);
+          },
+        };
+      }),
       {
         title: t('album.diploma'),
         text: t('album.diplomaText'),
@@ -78,7 +101,7 @@ export class AlbumScene extends Phaser.Scene {
         .rectangle(x, y, CARD_W, CARD_H, open ? 0x3a3446 : 0x26222f)
         .setStrokeStyle(2, 0x4a4458)
         .setInteractive({ useHandCursor: true })
-        .on('pointerdown', () => this.select(i));
+        .on('pointerdown', () => (i === this.cursor ? this.enter() : this.select(i)));
       p.draw(x, y, open);
       this.add
         .text(x, y + 40, open ? p.title : `🐾 ${p.need}`, { ...TEXT, fontSize: open ? '12px' : '14px', align: 'center', color: open ? '#fff4dc' : '#8a80a0', wordWrap: { width: CARD_W - 8 } })
@@ -101,15 +124,30 @@ export class AlbumScene extends Phaser.Scene {
     kb.on('keydown-UP', () => this.select(this.cursor - COLS));
     kb.on('keydown-DOWN', () => this.select(this.cursor + COLS));
     kb.on('keydown-ESC', back);
-    kb.on('keydown-ENTER', back);
+    kb.on('keydown-ENTER', () => this.enter() || back());
     this.input.gamepad?.on('down', (_p: unknown, b: Phaser.Input.Gamepad.Button) => {
       if (b.index === 14) this.select(this.cursor - 1);
       else if (b.index === 15) this.select(this.cursor + 1);
       else if (b.index === 12) this.select(this.cursor - COLS);
       else if (b.index === 13) this.select(this.cursor + COLS);
+      else if (b.index === 0) this.enter();
       else if (b.index === 1) back();
     });
     this.refresh();
+  }
+
+  /** Plays the selected secret level, if it is open. Returns true if it did. */
+  private enter(): boolean {
+    const p = this.pages[this.cursor];
+    if (!p?.level || this.count < p.need || this.leaving) return false;
+    this.leaving = true;
+    audio.unlock();
+    audio.play('select');
+    const levelKey = p.level;
+    this.registry.set('run', newRun(levelKey));
+    this.cameras.main.fadeOut(250);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start('Game', { levelKey }));
+    return true;
   }
 
   private select(i: number): void {

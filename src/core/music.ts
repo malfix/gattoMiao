@@ -83,6 +83,12 @@ export const THEMES: Record<string, Theme> = {
   level34: { id: 'level34', root: 63, scale: DORIAN, chords: [0, 4, 0, 6], bpm: 124, drums: 'full', seed: 263 },
   level35: { id: 'level35', root: 60, scale: MINOR, chords: [0, 6, 5, 4], bpm: 114, drums: 'soft', seed: 269 },
   level36: { id: 'level36', root: 53, scale: MINOR, chords: [0, 6, 3, 5], bpm: 148, drums: 'full', seed: 271 },
+  // Secret levels: brighter takes on their world's colour.
+  secret1: { id: 'secret1', root: 62, scale: MAJOR, chords: [0, 4, 5, 3], bpm: 126, drums: 'full', seed: 337 },
+  secret2: { id: 'secret2', root: 60, scale: DORIAN, chords: [0, 3, 4, 5], bpm: 120, drums: 'full', seed: 347 },
+  secret3: { id: 'secret3', root: 63, scale: MAJOR, chords: [0, 5, 4, 3], bpm: 130, drums: 'full', seed: 349 },
+  secret4: { id: 'secret4', root: 65, scale: DORIAN, chords: [0, 4, 3, 5], bpm: 116, drums: 'soft', seed: 353 },
+  secret5: { id: 'secret5', root: 57, scale: MINOR, chords: [0, 3, 5, 4], bpm: 132, drums: 'full', seed: 359 },
   // World 5, the shadow ruins: low, minor and dorian, slower, a darker colour than the garden.
   level37: { id: 'level37', root: 55, scale: DORIAN, chords: [0, 5, 3, 4], bpm: 98, drums: 'soft', seed: 277 },
   level38: { id: 'level38', root: 57, scale: MINOR, chords: [0, 3, 4, 6], bpm: 104, drums: 'soft', seed: 281 },

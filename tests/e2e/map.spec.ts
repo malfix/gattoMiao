@@ -39,4 +39,12 @@ test('the mirror and clock variants', async ({ page }) => {
   await openGame(page, 'Game', '&level=level1@specchio');
   const spawn = await page.evaluate(() => (window as unknown as W).__gatto.scene.level.spawn);
   expect(spawn).toEqual({ x: 22, y: 10 }); // level 1 is 24 wide, spawn x 1 → 22
+
+  await openGame(page, 'Game', '&level=level2@difficile');
+  const hard = await page.evaluate(() => {
+    const s = (window as unknown as W).__gatto.scene;
+    return { checkpoints: s.checkpoints.length, speed: s.level.enemies[0].speed };
+  });
+  expect(hard.checkpoints).toBe(0);
+  expect(hard.speed).toBeGreaterThan(1.5);
 });

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { setupView, VIEW } from '../render/hidpi';
-import { INVULN_TIME, LEVELS, MAX_STEPS_PER_FRAME, NORMAL_SURFACE, STEP, SURFACES } from '../config';
+import { INVULN_TIME, isSecretLevel, LEVELS, MAX_STEPS_PER_FRAME, NORMAL_SURFACE, STEP, SURFACES } from '../config';
 import type { Box3 } from '../core/aabb';
 import { isDashing, makeCat, NO_INPUT, placeCat, updateCat, type Cat, type CatEnv } from '../core/cat';
 import { updraftAt, windAt } from '../core/mechanics';
@@ -298,8 +298,8 @@ export class GameScene extends Phaser.Scene {
 
     this.setupCamera(level);
     applyMood(this, level.mood);
-    // Hidden paw prints (shipped levels only, not in variants).
-    if (!this.isCustom && !this.variant) {
+    // Hidden paw prints (shipped levels only, not in variants or secret levels).
+    if (!this.isCustom && !this.variant && !isSecretLevel(this.levelKey)) {
       const spots = printSpots(level);
       this.printTotal = spots.length;
       spots.forEach((p, i) => {
@@ -620,9 +620,9 @@ export class GameScene extends Phaser.Scene {
     this.time.delayedCall(this.isCustom ? 1500 : 700, () => iris(this, sprite, false));
     this.time.delayedCall(this.isCustom ? 2200 : 1400, () => {
       if (this.isCustom) return this.leaveCustom();
-      if (this.variant) {
+      if (this.variant || isSecretLevel(this.levelKey)) {
         this.scene.stop('Hud');
-        this.scene.start('Map');
+        this.scene.start(this.variant ? 'Map' : 'Album');
         return;
       }
       const next = nextLevel(LEVELS, this.levelKey);
