@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { LEVELS, WORLD_SIZE } from '../config';
+import { GAME_WIDTH, LEVELS, WORLD_SIZE } from '../config';
 import { describeAction } from '../core/bindings';
 import { APP_VERSION, CHANGELOG } from '../core/changelog';
 import { generateDaily, todayKey } from '../core/daily';
@@ -16,6 +16,7 @@ import { TEX } from '../render/placeholders';
 import { audio } from '../systems/AudioSystem';
 import { dailyStore } from '../systems/dailyStore';
 import { applyDocumentLanguage } from '../systems/documentLanguage';
+import { canFullscreen, installHint, toggleFullscreen } from '../systems/fullscreen';
 import { galleryStore } from '../systems/galleryStore';
 import { printStore } from '../systems/printStore';
 import { progressStore } from '../systems/progressStore';
@@ -31,8 +32,9 @@ import { preloadLevels, progressSummary } from './progressSummary';
 const PAD_OPTIONS = 3;
 const SEEN_VERSION_KEY = 'gattoMiao.seenVersion';
 const UI = { fontFamily: ROUNDED_FONT, color: '#fff4dc' };
-/** Left column centre: the island sits on the right. */
-const COL_X = 270;
+/** Left column centre: the island sits on the right. Longer screens spread the two apart. */
+const colX = () => 270 + (VIEW.width - GAME_WIDTH) * 0.35;
+const islandX = () => 690 + (VIEW.width - GAME_WIDTH) * 0.6;
 
 type Target = 'LevelSelect' | 'Map' | 'Options' | 'CatSelect' | 'Stats' | 'Settings' | 'Gallery' | 'Album' | 'Daily';
 
@@ -99,10 +101,10 @@ export class MenuScene extends Phaser.Scene {
     const progress = progressStore.get();
     const next = LEVELS.findIndex((k) => !(k in progress.levels));
     const world = Math.floor((next >= 0 ? next : LEVELS.length - 1) / WORLD_SIZE);
-    this.diorama = new Diorama(this, world, catSkin(), catBreed.get().size, 690, 330);
+    this.diorama = new Diorama(this, world, catSkin(), catBreed.get().size, islandX(), 330);
     this.diorama.cat.on('pointerdown', () => this.pet());
 
-    drawLogo(this, COL_X, 92, 56, true);
+    drawLogo(this, colX(), 92, 56, true);
     this.drawTopBar(progress);
     this.buildItems(progress, next);
     this.drawHint();
@@ -157,7 +159,7 @@ export class MenuScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- layout
   private drawTopBar(progress: ReturnType<typeof progressStore.get>): void {
-    const { width } = VIEW;
+    const width = VIEW.width - VIEW.right;
     const { stars, bells } = progressSummary(this, progress);
     const days = streak(dailyStore.dates(), todayKey());
     const chips: [string | null, string, string][] = [
@@ -166,7 +168,7 @@ export class MenuScene extends Phaser.Scene {
       [TEX.paw, '', `${printStore.count()}/${LEVELS.length * PRINTS_PER_LEVEL}`],
     ];
     if (days > 0) chips.push([null, '🔥', String(days)]);
-    let x = 14;
+    let x = 14 + VIEW.left;
     for (const [icon, glyph, value] of chips) {
       const bg = this.add.graphics().setDepth(40);
       const label = this.add.text(0, 0, value, { ...UI, fontSize: '14px', fontStyle: 'bold' }).setDepth(41);
@@ -178,17 +180,19 @@ export class MenuScene extends Phaser.Scene {
       x += w + 6;
     }
     // Language and sound, top right.
-    const pill = (px: number, text: string, onTap: () => void) => {
+    const pill = (px: number, text: string, onTap: () => void, event = 'pointerdown') => {
       this.add.graphics().setDepth(40).fillStyle(0x1d1a24, 0.72).fillRoundedRect(px - 24, 10, 48, 26, 13);
       this.add
         .text(px, 23, text, { ...UI, fontSize: '14px', fontStyle: 'bold' })
         .setOrigin(0.5)
         .setDepth(41)
         .setInteractive({ useHandCursor: true })
-        .on('pointerdown', onTap);
+        .on(event, onTap);
     };
     pill(width - 38, getLang() === 'it' ? 'IT' : 'EN', () => this.toggleLanguage());
     pill(width - 92, '♪', () => this.toggleMute());
+    // On release: browsers only allow full screen from a completed tap.
+    if (canFullscreen()) pill(width - 146, '⛶', toggleFullscreen, 'pointerup');
     if (audio.muted)
       this.add
         .graphics()
@@ -219,7 +223,7 @@ export class MenuScene extends Phaser.Scene {
       sub = t('menu.allDone');
       run = () => this.go('Map');
     }
-    this.addItem({ row: 0, col: 0, x: COL_X, y: 182, w: 420, h: 62, label: title, sub, icon: '▶', run, accent: true, big: true });
+    this.addItem({ row: 0, col: 0, x: colX(), y: 182, w: 420, h: 62, label: title, sub, icon: '▶', run, accent: true, big: true });
 
     // Cards.
     const today = todayKey();
@@ -236,9 +240,9 @@ export class MenuScene extends Phaser.Scene {
     cards.forEach((c, i) => {
       const col = i % 2;
       const row = 1 + Math.floor(i / 2);
-      this.addItem({ row, col, x: COL_X + (col ? 108 : -108), y: row === 1 ? 266 : 362, w: 204, h: 86, label: c.label, sub: c.sub, icon: c.icon, key: c.key, run: c.run });
+      this.addItem({ row, col, x: colX() + (col ? 108 : -108), y: row === 1 ? 266 : 362, w: 204, h: 86, label: c.label, sub: c.sub, icon: c.icon, key: c.key, run: c.run });
     });
-    this.addItem({ row: 3, col: 0, x: COL_X, y: 436, w: 420, h: 42, label: t('menu.more'), sub: '', icon: '', key: 'X', run: () => this.openMore() });
+    this.addItem({ row: 3, col: 0, x: colX(), y: 436, w: 420, h: 42, label: t('menu.more'), sub: '', icon: '', key: 'X', run: () => this.openMore() });
   }
 
   private addItem(o: { row: number; col: number; x: number; y: number; w: number; h: number; label: string; sub: string; icon: string; key?: string; run(): void; accent?: boolean; big?: boolean }): void {
@@ -283,12 +287,13 @@ export class MenuScene extends Phaser.Scene {
       const turn = [describeKeys(k, 'rotateLeft'), describeKeys(k, 'rotateRight')].filter(Boolean).join('/');
       line = t('menu.keysHint', { move: describeMove(k), jump: describeKeys(k, 'jump'), dash: describeKeys(k, 'dash'), scratch: describeKeys(k, 'scratch'), turn, pause: describeKeys(k, 'pause') });
     }
-    if (line) this.add.text(COL_X, 494, line, { ...UI, fontSize: '12px', color: '#e8e0f0', backgroundColor: '#1d1a24aa', padding: { x: 8, y: 4 } }).setOrigin(0.5).setDepth(20);
+    if (line) this.add.text(colX(), 494, line, { ...UI, fontSize: '12px', color: '#e8e0f0', backgroundColor: '#1d1a24aa', padding: { x: 8, y: 4 } }).setOrigin(0.5).setDepth(20);
   }
 
   /** Version, and "What's new" once after an update. */
   private drawFooter(): void {
-    const { width, height } = VIEW;
+    const { height } = VIEW;
+    const width = VIEW.width - VIEW.right;
     this.add.text(width - 10, height - 8, `v${APP_VERSION}`, { ...UI, fontSize: '11px', color: '#cfc4dc' }).setOrigin(1, 1).setDepth(20).setAlpha(0.75);
     const seen = storage.get(SEEN_VERSION_KEY);
     const rel = CHANGELOG[0];
@@ -333,7 +338,7 @@ export class MenuScene extends Phaser.Scene {
     this.waiting = true;
     const shade = this.add.rectangle(0, 0, width, height, 0x1d1a24, 0.45).setOrigin(0).setDepth(70).setInteractive();
     const label = this.add
-      .text(width / 2, height / 2, t('menu.tap'), { ...UI, fontSize: '24px', fontStyle: 'bold', backgroundColor: '#1d1a24ee', padding: { x: 18, y: 12 } })
+      .text(width / 2, height / 2, [t('menu.tap'), installHint()].filter(Boolean).join('\n'), { ...UI, fontSize: '24px', fontStyle: 'bold', align: 'center', backgroundColor: '#1d1a24ee', padding: { x: 18, y: 12 } })
       .setOrigin(0.5)
       .setDepth(71);
     this.tweens.add({ targets: label, alpha: 0.4, duration: 700, yoyo: true, repeat: -1 });

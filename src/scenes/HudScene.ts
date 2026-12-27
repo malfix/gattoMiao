@@ -7,6 +7,7 @@ import { isExitOpen } from '../core/rules';
 import { tex } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
 import { audio } from '../systems/AudioSystem';
+import { VIEW_CHANGED } from '../systems/fullscreen';
 import { assistMode, bigText, catName, catSkin, keyBindings, padBindings } from '../systems/settings';
 import { describeKeys } from '../core/keyBindings';
 import { MenuNav } from './menuNav';
@@ -57,19 +58,21 @@ export class HudScene extends Phaser.Scene {
     this.lastFish = -1;
     this.prevStart = false;
     const FONT = { ...BASE_FONT, fontSize: px(20) };
+    // `left` / `right`: edges clear of a notch.
+    const { width, height, left } = VIEW;
+    const right = width - VIEW.right;
     const skin = catSkin();
     ensureCatTextures(this, skin);
-    this.add.image(24, 24, catHeadKey(skin)).setScale(CAT_DISPLAY_SCALE * 1.1);
-    if (catName.get()) this.add.text(10, 44, catName.get(), { ...FONT, fontSize: px(13), color: '#ffd27f', strokeThickness: 3 });
-    this.livesText = this.add.text(44, 14, '', FONT);
-    this.fishIcon = this.add.image(126, 26, ...tex(this, TEX.fish)).setScale(1.1);
-    this.fishText = this.add.text(146, 14, '', FONT);
-    this.bellIcon = this.add.image(bigText.get() ? 290 : 250, 26, ...tex(this, TEX.bell)).setVisible(false);
+    this.add.image(24 + left, 24, catHeadKey(skin)).setScale(CAT_DISPLAY_SCALE * 1.1);
+    if (catName.get()) this.add.text(10 + left, 44, catName.get(), { ...FONT, fontSize: px(13), color: '#ffd27f', strokeThickness: 3 });
+    this.livesText = this.add.text(44 + left, 14, '', FONT);
+    this.fishIcon = this.add.image(126 + left, 26, ...tex(this, TEX.fish)).setScale(1.1);
+    this.fishText = this.add.text(146 + left, 14, '', FONT);
+    this.bellIcon = this.add.image((bigText.get() ? 290 : 250) + left, 26, ...tex(this, TEX.bell)).setVisible(false);
 
-    const { width, height } = VIEW;
-    this.timeText = this.add.text(width - 16, 14, '', FONT).setOrigin(1, 0);
-    this.pawText = this.add.text(bigText.get() ? 320 : 276, 14, '', { ...FONT, color: '#ffcf4a' }).setVisible(false);
-    this.fpsText = this.add.text(width - 16, 40, '', { ...FONT, fontSize: '13px', color: '#9ff59f', strokeThickness: 3 }).setOrigin(1, 0).setVisible(false);
+    this.timeText = this.add.text(right - 16, 14, '', FONT).setOrigin(1, 0);
+    this.pawText = this.add.text((bigText.get() ? 320 : 276) + left, 14, '', { ...FONT, color: '#ffcf4a' }).setVisible(false);
+    this.fpsText = this.add.text(right - 16, 40, '', { ...FONT, fontSize: '13px', color: '#9ff59f', strokeThickness: 3 }).setOrigin(1, 0).setVisible(false);
     this.input.keyboard?.on('keydown-F3', () => this.fpsText.setVisible(!this.fpsText.visible));
     this.bossText = this.add.text(width / 2, 14, '', { ...FONT, color: '#ff9f8a' }).setOrigin(0.5, 0).setVisible(false);
     this.toastText = this.add.text(width / 2, height - 60, '', { ...FONT, fontSize: px(22) }).setOrigin(0.5).setAlpha(0);
@@ -133,6 +136,18 @@ export class HudScene extends Phaser.Scene {
     };
     window.addEventListener('keydown', onKey);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('keydown', onKey));
+  
+    // The view got a new width (full screen, browser bars): lay everything out again, still paused if it was.
+    const data = this.sys.settings.data as { paused?: boolean };
+    const wasPaused = data.paused === true;
+    data.paused = false; // settings.data outlives this run of the scene
+    if (wasPaused) {
+      this.pauseLayer.setVisible(true);
+      this.selectPause(0);
+    }
+    const onView = () => this.scene.restart({ paused: this.paused });
+    this.game.events.on(VIEW_CHANGED, onView);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(VIEW_CHANGED, onView));
   }
 
   private selectPause(i: number): void {

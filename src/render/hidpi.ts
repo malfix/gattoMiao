@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { insetInView, viewWidthFor } from '../core/viewSize';
+import { isTouchDevice } from '../systems/touchInput';
 import { LOW_QUALITY } from './quality';
 
 /**
@@ -29,8 +31,39 @@ function hasHardwareWebGL(): boolean {
   }
 }
 
-/** Size of the view in design units (what layout code should use instead of `scene.scale`). */
-export const VIEW = { width: GAME_WIDTH, height: GAME_HEIGHT } as const;
+/**
+ * Size of the view in design units (what layout code should use instead of `scene.scale`).
+ * On touch screens the width follows the shape of the screen (see core/viewSize.ts), so read it in
+ * create(), not at import time. `left` / `right`: strips under a notch, to keep controls out of.
+ */
+export const VIEW = { width: GAME_WIDTH, height: GAME_HEIGHT, left: 0, right: 0 };
+
+/** Screen insets (notch, rounded corners) in CSS px. */
+function safeInsets(): { left: number; right: number } {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;visibility:hidden;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';
+  document.body.appendChild(probe);
+  const s = getComputedStyle(probe);
+  const out = { left: parseFloat(s.paddingLeft) || 0, right: parseFloat(s.paddingRight) || 0 };
+  probe.remove();
+  return out;
+}
+
+/** Fits VIEW to a touch screen held in landscape; true if anything changed. */
+export function updateView(): boolean {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  // In portrait the "turn the phone" notice covers the game: wait for landscape.
+  if (!isTouchDevice() || w < h) return false;
+  const width = viewWidthFor(w, h);
+  const inset = safeInsets();
+  const left = insetInView(inset.left, w, h, width);
+  const right = insetInView(inset.right, w, h, width);
+  if (width === VIEW.width && left === VIEW.left && right === VIEW.right) return false;
+  Object.assign(VIEW, { width, left, right });
+  return true;
+}
+if (typeof window !== 'undefined') updateView();
 
 const prepared = new WeakSet<Phaser.Scene>();
 

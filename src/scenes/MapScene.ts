@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { LEVELS, WORLD_SIZE } from '../config';
+import { GAME_WIDTH, LEVELS, WORLD_SIZE } from '../config';
 import { levelName, t } from '../core/i18n';
 import { worldToScreen } from '../core/iso';
 import { formatTime, isUnlocked, levelStars, starString } from '../core/progress';
@@ -46,7 +46,10 @@ const ISLAND: Material[] = [
   'lastre', 'roccia', 'muschio', 'assi', 'roccia', 'ghiaccio', 'lastre', 'muschio', 'roccia',
 ];
 /** Node of a level on its world's page. */
-const nodeOf = (i: number) => NODES[i % WORLD_SIZE]!;
+const nodeOf = (i: number): [number, number] => {
+  const [x, y] = NODES[i % WORLD_SIZE]!;
+  return [x + (VIEW.width - GAME_WIDTH) / 2, y]; // the page is designed 960 wide: centred on longer screens
+};
 /** Rows of the variant chooser: the level as is, then the variants. */
 const CHOICES: (VariantId | null)[] = [null, ...VARIANTS.map((v) => v.id)];
 
@@ -144,11 +147,12 @@ export class MapScene extends Phaser.Scene {
 
     // Info panel.
     const panelY = height * 0.72;
-    this.add.rectangle(width / 2, panelY + 52, width - 80, 128, 0x1d1a24, 0.82).setStrokeStyle(2, 0x4a4458);
-    this.info = this.add.text(70, panelY, '', { ...TEXT, fontSize: '17px', lineSpacing: 6 });
+    const inset = Math.max(VIEW.left, VIEW.right);
+    this.add.rectangle(width / 2, panelY + 52, width - 80 - 2 * inset, 128, 0x1d1a24, 0.82).setStrokeStyle(2, 0x4a4458);
+    this.info = this.add.text(70 + inset, panelY, '', { ...TEXT, fontSize: '17px', lineSpacing: 6 });
     this.choiceTexts = CHOICES.map((_, k) =>
       this.add
-        .text(width - 300, panelY - 4 + k * 22, '', { ...TEXT, fontSize: '16px' })
+        .text(width - 300 - inset, panelY - 4 + k * 22, '', { ...TEXT, fontSize: '16px' })
         .setInteractive({ useHandCursor: true })
         .on('pointerdown', () => {
           this.choice = k;
@@ -159,9 +163,9 @@ export class MapScene extends Phaser.Scene {
 
     this.placeMarker(false);
     // Other worlds: arrows at the edges of the page.
-    if (this.first > 0) this.add.text(18, height * 0.42, '◀', { ...TEXT, fontSize: '28px', color: '#ffd27f' }).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.select(this.first - 1));
+    if (this.first > 0) this.add.text(18 + VIEW.left, height * 0.42, '◀', { ...TEXT, fontSize: '28px', color: '#ffd27f' }).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.select(this.first - 1));
     if (this.first + WORLD_SIZE < LEVELS.length)
-      this.add.text(width - 40, height * 0.42, '▶', { ...TEXT, fontSize: '28px', color: '#ffd27f' }).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.select(this.first + WORLD_SIZE));
+      this.add.text(width - 40 - VIEW.right, height * 0.42, '▶', { ...TEXT, fontSize: '28px', color: '#ffd27f' }).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.select(this.first + WORLD_SIZE));
 
     const back = () => {
       if (this.leaving) return;

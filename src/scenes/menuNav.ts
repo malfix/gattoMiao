@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import { t } from '../core/i18n';
+import { VIEW } from '../render/hidpi';
 
 /** Tappable "‹ Back" in the top-left corner (touch screens have no Esc / B). */
 export function addBackButton(scene: Phaser.Scene, onBack: () => void): Phaser.GameObjects.Text {
   return scene.add
-    .text(16, 14, t('back'), { fontFamily: 'monospace', fontSize: '20px', color: '#cfc4dc', backgroundColor: '#00000044', padding: { x: 8, y: 4 } })
+    .text(16 + VIEW.left, 14, t('back'), { fontFamily: 'monospace', fontSize: '20px', color: '#cfc4dc', backgroundColor: '#00000044', padding: { x: 8, y: 4 } })
     .setInteractive({ useHandCursor: true })
     .on('pointerdown', onBack);
 }

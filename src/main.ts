@@ -1,12 +1,12 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH } from './config';
-import { DPR } from './render/hidpi';
+import { DPR, VIEW } from './render/hidpi';
 import type { Voice } from './core/music';
 import { renderMusic } from './systems/AudioSystem';
 import { applyDocumentLanguage } from './systems/documentLanguage';
 import './systems/settings'; // applies the saved / browser language before any scene runs
 import { BootScene } from './scenes/BootScene';
 import { trackLaunch } from './systems/analytics';
+import { setupFullscreen } from './systems/fullscreen';
 import { GameOverScene, WinScene } from './scenes/EndScenes';
 import { GameScene } from './scenes/GameScene';
 import { HudScene } from './scenes/HudScene';
@@ -60,8 +60,8 @@ function startGame(playLevel?: string): void {
     type: Phaser.AUTO,
     parent: 'game',
     // Design size × DPR: more canvas pixels on Retina screens; scenes zoom their camera to match.
-    width: GAME_WIDTH * DPR,
-    height: GAME_HEIGHT * DPR,
+    width: VIEW.width * DPR,
+    height: VIEW.height * DPR,
     backgroundColor: '#2b2533',
     pixelArt: false,
     render: {
@@ -75,6 +75,8 @@ function startGame(playLevel?: string): void {
     input: { gamepad: true },
     scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, StatsScene, SettingsScene, GalleryScene, MapScene, AlbumScene, DailyScene, GameScene, HudScene, WinScene, GameOverScene],
   });
+
+  setupFullscreen(game);
 
   // Anonymous play statistics (off without a GoatCounter code, in debug, under DNT; see systems/analytics.ts).
   if (!playLevel) trackLaunch();

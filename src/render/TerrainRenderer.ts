@@ -102,6 +102,7 @@ export class TerrainRenderer {
     // Align the 64 × 32 pattern with the tile grid at the water height.
     const ox = -TILE_W / 2;
     const oy = -WATER_Z * TILE_Z;
+    this.background?.destroy();
     this.background = this.scene.add
       .tileSprite(x, y, w, h, waterRectKey(this.waterFrame))
       .setOrigin(0, 0)

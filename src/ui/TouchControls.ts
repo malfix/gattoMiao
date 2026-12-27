@@ -45,12 +45,13 @@ export class TouchControls {
     /** While true (e.g. the pause menu is open) the controls ignore touches. */
     private blocked: () => boolean,
   ) {
-    const { width: w, height: h } = VIEW;
+    const h = VIEW.height;
+    const w = VIEW.width - VIEW.right; // clear of the notch
     scene.input.addPointer(3); // up to 4 simultaneous touches
     this.stickBase = scene.add.circle(0, 0, STICK_RADIUS, 0xffffff, 0.12).setStrokeStyle(3, 0xffffff, 0.35).setDepth(DEPTH).setVisible(false);
     this.stickKnob = scene.add.circle(0, 0, 30, 0xffffff, 0.45).setDepth(DEPTH).setVisible(false);
     // Where to put the thumb, shown while the stick is not held.
-    this.stickHint = scene.add.circle(150, h - 130, STICK_RADIUS, 0xffffff, 0.05).setStrokeStyle(2, 0xffffff, 0.18).setDepth(DEPTH).setVisible(false);
+    this.stickHint = scene.add.circle(150 + VIEW.left, h - 130, STICK_RADIUS, 0xffffff, 0.05).setStrokeStyle(2, 0xffffff, 0.18).setDepth(DEPTH).setVisible(false);
     const k = bigButtons.get() ? 1.25 : 1;
     // Jump under the right thumb, dash and scratch around it.
     this.addButton('jump', w - 88 * k, h - 88 * k, 60 * k, t('touch.jump'));

@@ -50,6 +50,7 @@ import { afterimage, dust, ring } from '../render/effects';
 import { TerrainRenderer } from '../render/TerrainRenderer';
 import { relayout } from '../render/relayout';
 import { audio } from '../systems/AudioSystem';
+import { VIEW_CHANGED } from '../systems/fullscreen';
 import { rumble } from '../systems/haptics';
 import { landingAmount } from '../core/rumble';
 import { trackLevel } from '../systems/analytics';
@@ -715,6 +716,10 @@ export class GameScene extends Phaser.Scene {
     this.setCameraBounds(level);
     cam.setBackgroundColor(WATER_COLOR);
     cam.startFollow(this.catView!.sprite, true, CAMERA_LERP, CAMERA_LERP, 0, CAMERA_OFFSET_Y);
+    // A wider or narrower view (full screen, browser bars) needs new bounds and more water.
+    const onView = () => this.setCameraBounds(level);
+    this.game.events.on(VIEW_CHANGED, onView);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(VIEW_CHANGED, onView));
   }
 
   /** Camera bounds around the level as the current view shows it, and the water under it. */
