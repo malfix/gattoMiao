@@ -38,3 +38,39 @@ export function frontDiagonal(x: number, y: number, r = 0): number {
 export function entityDepth(x: number, y: number, z: number, r = 0, bias = 5): number {
   return frontDiagonal(x, y, r) * DEPTH_DIAGONAL + z * DEPTH_Z + bias;
 }
+
+/** A box standing on the ground: centre, half-width, base and top. */
+export interface StandingBox {
+  x: number;
+  y: number;
+  r: number;
+  z: number;
+  top: number;
+}
+
+/**
+ * True when an entity of half-width r at (x, y, z) stands behind `b` as seen now. Cells are too
+ * coarse for this: both can be on the same diagonal, or the entity can reach into a later one from
+ * behind the box. Beyond the box on either view axis = behind; nearer on either = in front; while
+ * overlapping (boxes one can walk into) the centres decide. On top of the box = never behind.
+ */
+export function isBehindBox(x: number, y: number, z: number, r: number, b: StandingBox): boolean {
+  if (z >= b.top - 0.02) return false;
+  const e = toView(x, y);
+  const c = toView(b.x, b.y);
+  const reach = r + b.r - 0.01;
+  const dx = e.x - c.x;
+  const dy = e.y - c.y;
+  const far = dx <= -reach || dy <= -reach;
+  const near = dx >= reach || dy >= reach;
+  return far === near ? dx + dy < 0 : far;
+}
+
+/**
+ * Depth of a box next to the cat: its own, unless the cat is behind it and would be drawn later;
+ * then just after the cat. Only for boxes near the cat (they can touch the same cells).
+ */
+export function boxDepthNear(own: number, b: StandingBox, cat: { x: number; y: number; z: number; r: number }, catDepth: number): number {
+  if (catDepth < own || Math.abs(cat.x - b.x) > 1.5 || Math.abs(cat.y - b.y) > 1.5) return own;
+  return isBehindBox(cat.x, cat.y, cat.z, cat.r, b) ? catDepth + 0.5 : own;
+}

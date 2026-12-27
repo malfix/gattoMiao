@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { box } from '../core/aabb';
-import { entityDepth } from '../core/depth';
+import { boxDepthNear, entityDepth } from '../core/depth';
 import { cellTopCorner, worldToScreen } from '../core/iso';
 import { pin } from '../render/relayout';
 import { makeSolid, type CollisionWorld, type Solid } from '../core/world';
@@ -40,6 +40,13 @@ export class Breakable {
       .setScale(CRATE_SIZE)
       .setDepth(entityDepth(this.x, this.y, this.z, CRATE_SIZE / 2, 4));
     pin(scene, this.sprite, this.x, this.y, this.z, { depth: () => entityDepth(this.x, this.y, this.z, CRATE_SIZE / 2, 4) });
+  }
+
+  /** Keeps the crate in front of a cat standing behind it. */
+  sortAgainst(cat: { x: number; y: number; z: number; r: number }, catDepth: number): void {
+    if (this.broken) return;
+    const own = entityDepth(this.x, this.y, this.z, CRATE_SIZE / 2, 4);
+    this.sprite.setDepth(boxDepthNear(own, { x: this.x, y: this.y, r: CRATE_SIZE / 2, z: this.z, top: this.z + CRATE_SIZE }, cat, catDepth));
   }
 
   break(): void {

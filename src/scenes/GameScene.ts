@@ -384,6 +384,9 @@ export class GameScene extends Phaser.Scene {
       // Blink while invulnerable.
       this.catView!.setAlpha(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 === 0 ? 0.3 : 1);
       this.catView!.sync(this.cat!, this.world!, Math.min(dt, 0.1));
+      const depth = this.catView!.sprite.depth;
+      for (const b of this.breakables) b.sortAgainst(this.cat!.body, depth);
+      for (const pair of this.cardBoxes) for (const b of pair) b.sortAgainst(this.cat!.body, depth);
     }
     this.night?.follow(this.catView!.sprite.x, this.catView!.sprite.y, dt);
   }

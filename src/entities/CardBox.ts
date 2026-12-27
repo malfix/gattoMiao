@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { entityDepth } from '../core/depth';
+import { boxDepthNear, entityDepth } from '../core/depth';
 import { worldToScreen } from '../core/iso';
 import { onRelayout } from '../render/relayout';
 
@@ -29,7 +29,11 @@ export class CardBox {
   ) {
     this.g = scene.add.graphics();
     this.draw();
-    onRelayout(scene, () => this.draw());
+    this.g.setDepth(this.ownDepth);
+    onRelayout(scene, () => {
+      this.draw();
+      this.g.setDepth(this.ownDepth);
+    });
   }
 
   /** A little hop of the box when the cat dives in or pops out. */
@@ -38,12 +42,20 @@ export class CardBox {
     this.scene.tweens.addCounter({ from: 1, to: 0, duration: 260, onUpdate: (tw) => ((this.squash = tw.getValue() ?? 0), this.draw()) });
   }
 
+  private get ownDepth(): number {
+    return entityDepth(this.x + 0.5, this.y + 0.5, this.z, HALF, 2);
+  }
+
+  /** Keeps the box in front of a cat standing behind it. */
+  sortAgainst(cat: { x: number; y: number; z: number; r: number }, catDepth: number): void {
+    this.g.setDepth(boxDepthNear(this.ownDepth, { x: this.x + 0.5, y: this.y + 0.5, r: HALF, z: this.z, top: this.z + HEIGHT }, cat, catDepth));
+  }
+
   draw(): void {
     const g = this.g.clear();
     const cx = this.x + 0.5;
     const cy = this.y + 0.5;
     const h = HEIGHT * (1 - 0.25 * Math.sin(this.squash * Math.PI));
-    g.setDepth(entityDepth(cx, cy, this.z, HALF, 2));
     const corner = (dx: number, dy: number, dz: number) => worldToScreen(cx + dx, cy + dy, this.z + dz);
     const base = [corner(-HALF, -HALF, 0), corner(HALF, -HALF, 0), corner(HALF, HALF, 0), corner(-HALF, HALF, 0)];
     const rim = [corner(-HALF, -HALF, h), corner(HALF, -HALF, h), corner(HALF, HALF, h), corner(-HALF, HALF, h)];
