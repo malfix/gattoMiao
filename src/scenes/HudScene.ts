@@ -9,9 +9,9 @@ import { TEX } from '../render/placeholders';
 import { THEME } from '../render/cartoon/theme';
 import { DRAWN } from '../render/style';
 import { audio } from '../systems/AudioSystem';
-import { ROUNDED_FONT } from './menu/logo';
+import { DISPLAY_FONT, displaySize } from '../ui/font';
 import { VIEW_CHANGED } from '../systems/fullscreen';
-import { assistMode, bigText, catName, catSkin, keyBindings, padBindings } from '../systems/settings';
+import { assistMode, bigText, catName, catSkin, colorblind, keyBindings, padBindings } from '../systems/settings';
 import { describeKeys } from '../core/keyBindings';
 import { MenuNav } from './menuNav';
 import { printStore } from '../systems/printStore';
@@ -22,13 +22,21 @@ import { CAT_DISPLAY_SCALE, catHeadKey, ensureCatTextures } from '../render/catA
 import { GAME_EVENTS, type GameScene, type ToastKind } from './GameScene';
 
 const BASE_FONT = DRAWN
-  ? { fontFamily: ROUNDED_FONT, fontStyle: 'bold', fontSize: '20px', color: '#ffffff', stroke: THEME.textEdge, strokeThickness: 6 }
+  ? { ...DISPLAY_FONT, fontSize: '20px', color: '#ffffff', stroke: THEME.textEdge, strokeThickness: 6 }
   : { fontFamily: 'monospace', fontSize: '20px', color: '#fff4dc', stroke: '#1d1a24', strokeThickness: 4 };
+/** Boxes behind the counters, in the styles that have them: dark text on paper instead of light text with an edge. */
+const PANEL = DRAWN ? THEME.panel : undefined;
+const COUNTER = PANEL ? { color: PANEL.text, strokeThickness: 0 } : {};
+const TEXT_COLOR = PANEL?.text ?? '#fff4dc';
+const goodText = () => (PANEL ? (colorblind.get() ? PANEL.goodSafe : PANEL.good) : goodCss());
 /** Font size in px, enlarged by the "big text" setting. */
 const px = (n: number) => `${Math.round(n * (bigText.get() ? 1.3 : 1))}px`;
 
 /** Overlay: lives, fish counter, toasts, hints, pause menu. Reads the Game scene's state every frame. */
 export class HudScene extends Phaser.Scene {
+  private panels?: Phaser.GameObjects.Graphics;
+  /** Panel sizes last drawn. */
+  private panelKey = '';
   private livesText!: Phaser.GameObjects.Text;
   private fishText!: Phaser.GameObjects.Text;
   private timeText!: Phaser.GameObjects.Text;
@@ -68,21 +76,23 @@ export class HudScene extends Phaser.Scene {
     const right = width - VIEW.right;
     const skin = catSkin();
     ensureCatTextures(this, skin);
+    this.panels = PANEL ? this.add.graphics() : undefined;
+    this.panelKey = '';
     this.add.image(24 + left, 24, catHeadKey(skin)).setScale(CAT_DISPLAY_SCALE * 1.1);
     if (catName.get()) this.add.text(10 + left, 44, catName.get(), { ...FONT, fontSize: px(13), color: '#ffd27f', strokeThickness: 3 });
-    this.livesText = this.add.text(44 + left, 14, '', FONT);
+    this.livesText = this.add.text(44 + left, 14, '', { ...FONT, ...COUNTER });
     this.fishIcon = this.add.image(126 + left, 26, ...tex(this, TEX.fish)).setScale(1.1);
-    this.fishText = this.add.text(146 + left, 14, '', FONT);
+    this.fishText = this.add.text(146 + left, 14, '', { ...FONT, ...COUNTER });
     this.bellIcon = this.add.image((bigText.get() ? 290 : 250) + left, 26, ...tex(this, TEX.bell)).setVisible(false);
 
-    this.timeText = this.add.text(right - 16, 14, '', FONT).setOrigin(1, 0);
-    this.pawText = this.add.text((bigText.get() ? 320 : 276) + left, 14, '', { ...FONT, color: '#ffcf4a' }).setVisible(false);
+    this.timeText = this.add.text(right - 16, 14, '', { ...FONT, ...COUNTER }).setOrigin(1, 0);
+    this.pawText = this.add.text((bigText.get() ? 320 : 276) + left, 14, '', { ...FONT, color: '#ffcf4a', ...COUNTER }).setVisible(false);
     this.fpsText = this.add.text(right - 16, 40, '', { ...FONT, fontSize: '13px', color: '#9ff59f', strokeThickness: 3 }).setOrigin(1, 0).setVisible(false);
     this.input.keyboard?.on('keydown-F3', () => this.fpsText.setVisible(!this.fpsText.visible));
-    this.bossText = this.add.text(width / 2, 14, '', { ...FONT, color: '#ff9f8a' }).setOrigin(0.5, 0).setVisible(false);
+    this.bossText = this.add.text(width / 2, 14, '', { ...FONT, color: '#ff9f8a', ...COUNTER, ...(PANEL ? { color: PANEL.bad } : {}) }).setOrigin(0.5, 0).setVisible(false);
     this.toastText = this.add.text(width / 2, height - 60, '', { ...FONT, fontSize: px(22) }).setOrigin(0.5).setAlpha(0);
     this.hintText = this.add
-      .text(width / 2, height - 100, '', { ...FONT, fontSize: px(18), color: '#bfe6ff', align: 'center', wordWrap: { width: width - 80 } })
+      .text(width / 2, height - 100, '', { ...FONT, fontSize: px(displaySize(18)), color: '#bfe6ff', align: 'center', wordWrap: { width: width - 80 } })
       .setOrigin(0.5)
       .setAlpha(0);
     this.titleText = this.add
@@ -218,9 +228,9 @@ export class HudScene extends Phaser.Scene {
     this.fishText.setText(`${s.fish} / ${s.required}`);
     if (game.timeLimit !== null) {
       const left = Math.max(0, game.timeLimit - game.elapsed);
-      this.timeText.setText(`⏱ ${formatTime(left)}`).setColor(left < 10 ? '#ff8a7a' : '#fff4dc');
+      this.timeText.setText(`⏱ ${formatTime(left)}`).setColor(left < 10 ? (PANEL?.bad ?? '#ff8a7a') : TEXT_COLOR);
     } else this.timeText.setText(formatTime(game.elapsed));
-    this.fishText.setColor(isExitOpen(s) ? goodCss() : '#fff4dc');
+    this.fishText.setColor(isExitOpen(s) ? goodText() : TEXT_COLOR);
     if (this.fpsText.visible) this.fpsText.setText(`${this.game.loop.actualFps.toFixed(0)} fps · ${game.children.length} obj`);
     this.pawText.setVisible(game.printTotal > 0).setText(`🐾${printStore.count(game.levelKey)}/${game.printTotal}`);
     const sg = game.seagull;
@@ -234,6 +244,30 @@ export class HudScene extends Phaser.Scene {
     if (s.fish !== this.lastFish) {
       if (this.lastFish >= 0) this.tweens.add({ targets: this.fishIcon, scale: 1.6, duration: 100, yoyo: true });
       this.lastFish = s.fish;
+    }
+    this.drawPanels();
+  }
+
+  /** Paper boxes with an ink border and a hard shadow, as wide as the counters they hold. */
+  private drawPanels(): void {
+    if (!this.panels || !PANEL) return;
+    const boxes: [number, number][] = [
+      [10 + VIEW.left, this.livesText.getBounds().right],
+      [108 + VIEW.left, this.fishText.getBounds().right],
+      [this.timeText.getBounds().left - 8, this.timeText.getBounds().right],
+    ];
+    for (const t of [this.pawText, this.bossText]) if (t.visible) boxes.push([t.getBounds().left - 8, t.getBounds().right]);
+    const h = this.livesText.height + 8;
+    const key = `${h}|${boxes.map(([a, b]) => `${Math.round(a)}-${Math.round(b)}`).join()}`;
+    if (key === this.panelKey) return;
+    this.panelKey = key;
+    const ink = parseInt(THEME.ink.slice(1), 16);
+    const g = this.panels.clear();
+    for (const [a, b] of boxes) {
+      const w = b + 8 - a;
+      g.fillStyle(ink, 1).fillRect(a + 3, 13, w, h);
+      g.fillStyle(PANEL.fill, 1).fillRect(a, 10, w, h);
+      g.lineStyle(2.4, ink, 1).strokeRect(a, 10, w, h);
     }
   }
 

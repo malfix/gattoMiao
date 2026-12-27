@@ -82,3 +82,23 @@ test('the four styles are laid out in two rows: down and right reach the last on
   await active(page, 'Menu');
   expect(await saved(page)).toBe('comic');
 });
+
+test('comic: own font, score boxes, and a balloon instead of the text when hurt', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('gattoMiao.style', 'comic'));
+  const errors = await openGame(page);
+  await waitGrounded(page);
+  expect(await page.evaluate(() => [...document.fonts].some((f) => f.family.includes('Bangers') && f.status === 'loaded'))).toBe(true);
+  const said = await page.evaluate(async () => {
+    const s = (window as any).__gatto.scene;
+    s.hurt();
+    await new Promise((r) => setTimeout(r, 300));
+    const box = s.balloon?.box;
+    return { text: box?.list[1].text, dx: Math.abs(box.x - s.catView.sprite.x), panels: s.scene.get('Hud').panelKey };
+  });
+  expect(said.text).toMatch(/^(MIAO|MEOW)!$/);
+  expect(said.dx).toBeLessThan(40);
+  expect(said.panels).not.toBe('');
+  await page.waitForTimeout(1600);
+  expect(await page.evaluate(() => (window as any).__gatto.scene.balloon.box.active)).toBe(false);
+  expect(errors).toEqual([]);
+});

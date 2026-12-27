@@ -1,9 +1,7 @@
 import Phaser from 'phaser';
 import { tex } from '../../render/outdoorTextures';
 import { TEX } from '../../render/placeholders';
-
-/** Rounded, friendly faces first; any bold sans-serif will do. */
-export const ROUNDED_FONT = '"Arial Rounded MT Bold", "Trebuchet MS", "Verdana", system-ui, sans-serif';
+import { DISPLAY_FONT, OWN_FONT } from '../../ui/font';
 
 const WORD = 'gattoMiao';
 
@@ -13,9 +11,8 @@ const WORD = 'gattoMiao';
  */
 export function drawLogo(scene: Phaser.Scene, cx: number, cy: number, size = 60, animate = true): Phaser.GameObjects.Text[] {
   const style = {
-    fontFamily: ROUNDED_FONT,
+    ...DISPLAY_FONT,
     fontSize: `${size}px`,
-    fontStyle: 'bold',
     color: '#ffd27f',
     stroke: '#5a2e10',
     strokeThickness: Math.round(size / 7),
@@ -35,7 +32,7 @@ export function drawLogo(scene: Phaser.Scene, cx: number, cy: number, size = 60,
   // Cat ears on the M, a paw print over the i.
   const m = letters[5]!;
   const ears = scene.add.graphics().setDepth(29);
-  const top = cy - size * 0.78;
+  const top = cy - size * (OWN_FONT ? 0.62 : 0.78);
   for (const s of [-1, 1]) {
     const ex = m.x + s * m.width * 0.28;
     ears.fillStyle(0x5a2e10, 1).fillTriangle(ex - size * 0.16, top + 4, ex + size * 0.16, top + 4, ex + s * size * 0.06, top - size * 0.3);
@@ -43,7 +40,7 @@ export function drawLogo(scene: Phaser.Scene, cx: number, cy: number, size = 60,
     ears.fillStyle(0xff8aa0, 1).fillTriangle(ex - size * 0.045, top, ex + size * 0.045, top, ex + s * size * 0.035, top - size * 0.1);
   }
   const iLetter = letters[6]!;
-  const paw = scene.add.image(iLetter.x + size * 0.02, cy - size * 0.95, ...tex(scene, TEX.paw)).setScale(size / 34).setDepth(31);
+  const paw = scene.add.image(iLetter.x + size * (OWN_FONT ? 0.2 : 0.02), cy - size * (OWN_FONT ? 0.86 : 0.95), ...tex(scene, TEX.paw)).setScale(size / 34).setDepth(31);
 
   if (animate) {
     letters.forEach((l, i) => {

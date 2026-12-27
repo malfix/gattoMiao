@@ -78,6 +78,8 @@ import { dailyDateOf, dailyStore } from '../systems/dailyStore';
 import { dailyNameEn, generateDaily } from '../core/daily';
 import { getLang, levelHints, levelName, t } from '../core/i18n';
 import { LightBridge } from '../entities/LightBridge';
+import { Balloon } from '../entities/Balloon';
+import { THEME } from '../render/cartoon/theme';
 import { CardBox } from '../entities/CardBox';
 import { stepBoxes, type BoxPairState } from '../core/boxes';
 import { bellCount, formatTime, levelStars, starString } from '../core/progress';
@@ -149,6 +151,7 @@ export class GameScene extends Phaser.Scene {
   /** Play time in this level, seconds (pause and the exit animation excluded). */
   elapsed = 0;
   catView?: CatView;
+  balloon?: Balloon;
   controls?: InputSystem;
   private accumulator = 0;
   stepCount = 0;
@@ -181,6 +184,7 @@ export class GameScene extends Phaser.Scene {
     this.accumulator = 0;
     this.stepCount = 0;
     this.breakables = [];
+    this.balloon = undefined;
     this.fish = [];
     this.checkpoints = [];
     this.roombas = [];
@@ -388,6 +392,7 @@ export class GameScene extends Phaser.Scene {
       for (const b of this.breakables) b.sortAgainst(this.cat!.body, depth);
       for (const pair of this.cardBoxes) for (const b of pair) b.sortAgainst(this.cat!.body, depth);
     }
+    this.balloon?.follow(this.catView!.sprite.x, this.catView!.sprite.y);
     this.night?.follow(this.catView!.sprite.x, this.catView!.sprite.y, dt);
   }
 
@@ -588,7 +593,8 @@ export class GameScene extends Phaser.Scene {
     this.invuln = INVULN_TIME;
     if (screenEffects.get()) this.cameras.main.flash(150, 255, 120, 120);
     this.shake(200, 0.008);
-    this.toast(t('game.hurt'));
+    if (DRAWN && THEME.balloons) this.say(t('game.hurt'));
+    else this.toast(t('game.hurt'));
   }
 
   completeLevel(): void {
@@ -640,6 +646,13 @@ export class GameScene extends Phaser.Scene {
         this.scene.start('Win');
       }
     });
+  }
+
+  /** The cat says it, in a balloon. */
+  private say(text: string): void {
+    this.balloon?.destroy();
+    this.balloon = new Balloon(this, text);
+    this.balloon.follow(this.catView!.sprite.x, this.catView!.sprite.y);
   }
 
   toast(text: string, kind: ToastKind = 'info'): void {

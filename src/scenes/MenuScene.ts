@@ -24,7 +24,8 @@ import { catBreed, catName, catSkin, keyBindings, language, padBindings } from '
 import { storage } from '../systems/storage';
 import { isTouchDevice, touchInput } from '../systems/touchInput';
 import { Diorama } from './menu/diorama';
-import { drawLogo, ROUNDED_FONT } from './menu/logo';
+import { DISPLAY_FONT, ROUNDED_FONT } from '../ui/font';
+import { drawLogo } from './menu/logo';
 import { MenuNav } from './menuNav';
 import { preloadLevels, progressSummary } from './progressSummary';
 
@@ -251,13 +252,13 @@ export class MenuScene extends Phaser.Scene {
     const left = o.x - o.w / 2;
     if (o.big) {
       parts.push(this.add.text(left + 28, o.y, o.icon, { ...UI, fontSize: '26px', color: '#1d1a24' }).setOrigin(0.5).setDepth(21));
-      parts.push(this.add.text(left + 54, o.y - 12, o.label, { ...UI, fontSize: '24px', fontStyle: 'bold', color: '#1d1a24' }).setOrigin(0, 0.5).setDepth(21));
+      parts.push(this.add.text(left + 54, o.y - 12, o.label, { ...UI, ...DISPLAY_FONT, fontSize: '24px', color: '#1d1a24' }).setOrigin(0, 0.5).setDepth(21));
       parts.push(this.add.text(left + 54, o.y + 14, o.sub, { ...UI, fontSize: '14px', color: '#4a2e10' }).setOrigin(0, 0.5).setDepth(21));
     } else if (o.icon) {
       parts.push(this.add.text(left + 32, o.y, o.icon, { fontFamily: 'sans-serif', fontSize: '30px' }).setOrigin(0.5).setDepth(21));
-      parts.push(this.add.text(left + 60, o.y - 12, o.label, { ...UI, fontSize: '17px', fontStyle: 'bold' }).setOrigin(0, 0.5).setDepth(21));
+      parts.push(this.add.text(left + 60, o.y - 12, o.label, { ...UI, ...DISPLAY_FONT, fontSize: '17px' }).setOrigin(0, 0.5).setDepth(21));
       parts.push(this.add.text(left + 60, o.y + 12, o.sub, { ...UI, fontSize: '13px', color: '#cfc4dc', wordWrap: { width: o.w - 68 } }).setOrigin(0, 0.5).setDepth(21));
-    } else parts.push(this.add.text(o.x, o.y, o.label, { ...UI, fontSize: '17px', fontStyle: 'bold' }).setOrigin(0.5).setDepth(21));
+    } else parts.push(this.add.text(o.x, o.y, o.label, { ...UI, ...DISPLAY_FONT, fontSize: '17px' }).setOrigin(0.5).setDepth(21));
     // Keyboard shortcut, small in the corner (not on touch screens).
     if (o.key && !isTouchDevice()) parts.push(this.add.text(left + o.w - 9, o.y - o.h / 2 + 6, o.key, { ...UI, fontSize: '11px', color: o.accent ? '#7a4a20' : '#9a92a8' }).setOrigin(1, 0).setDepth(21));
     const index = this.items.length;
@@ -338,7 +339,7 @@ export class MenuScene extends Phaser.Scene {
     this.waiting = true;
     const shade = this.add.rectangle(0, 0, width, height, 0x1d1a24, 0.45).setOrigin(0).setDepth(70).setInteractive();
     const label = this.add
-      .text(width / 2, height / 2, [t('menu.tap'), installHint()].filter(Boolean).join('\n'), { ...UI, fontSize: '24px', fontStyle: 'bold', align: 'center', backgroundColor: '#1d1a24ee', padding: { x: 18, y: 12 } })
+      .text(width / 2, height / 2, [t('menu.tap'), installHint()].filter(Boolean).join('\n'), { ...UI, ...DISPLAY_FONT, fontSize: '24px', align: 'center', backgroundColor: '#1d1a24ee', padding: { x: 18, y: 12 } })
       .setOrigin(0.5)
       .setDepth(71);
     this.tweens.add({ targets: label, alpha: 0.4, duration: 700, yoyo: true, repeat: -1 });

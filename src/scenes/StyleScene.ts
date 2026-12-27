@@ -4,7 +4,7 @@ import { setupView, VIEW } from '../render/hidpi';
 import { GRAPHICS_STYLES, STYLE, STYLE_KEY, styleChosen, type GraphicsStyle } from '../render/style';
 import { audio } from '../systems/AudioSystem';
 import { storage } from '../systems/storage';
-import { ROUNDED_FONT } from './menu/logo';
+import { DISPLAY_FONT, ROUNDED_FONT } from '../ui/font';
 import { addBackButton, MenuNav } from './menuNav';
 
 const UI = { fontFamily: ROUNDED_FONT, color: '#fff4dc' };
@@ -38,13 +38,13 @@ export class StyleScene extends Phaser.Scene {
     const { width, height } = VIEW;
     this.done = false;
     this.cursor = GRAPHICS_STYLES.indexOf(STYLE);
-    this.add.text(width / 2, 44, t('style.title'), { ...UI, fontSize: '34px', fontStyle: 'bold', color: '#ffd27f' }).setOrigin(0.5);
+    this.add.text(width / 2, 44, t('style.title'), { ...UI, ...DISPLAY_FONT, fontSize: '34px', color: '#ffd27f' }).setOrigin(0.5);
     this.frames = this.add.graphics();
     GRAPHICS_STYLES.forEach((s, i) => {
       const { x, y } = this.card(i);
       this.add.image(x, y, previewKey(s)).setDisplaySize(CARD_W - 8, CARD_H - 8);
       this.add.rectangle(x, y + CARD_H / 2 - 20, CARD_W - 8, 32, 0x1d1a24, 0.82);
-      this.add.text(x, y + CARD_H / 2 - 20, t(`style.${s}`), { ...UI, fontSize: '20px', fontStyle: 'bold' }).setOrigin(0.5);
+      this.add.text(x, y + CARD_H / 2 - 20, t(`style.${s}`), { ...UI, ...DISPLAY_FONT, fontSize: '20px' }).setOrigin(0.5);
       this.add
         .zone(x, y, CARD_W, CARD_H)
         .setInteractive({ useHandCursor: true })

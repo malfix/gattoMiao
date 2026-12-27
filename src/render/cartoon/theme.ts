@@ -26,6 +26,12 @@ export interface Theme {
   buttons: { jump: number; dash: number; scratch: number; other: number; ring: number };
   /** Edge of the text and of the buttons. */
   textEdge: string;
+  /** Font of titles, labels and HUD, shipped in public/fonts (default: the rounded system face). */
+  font?: { family: string; url: string };
+  /** Boxes behind the HUD counters, with the colours of the text on them. */
+  panel?: { fill: number; text: string; good: string; goodSafe: string; bad: string };
+  /** The cat speaks in balloons. */
+  balloons?: boolean;
   props?: Partial<Record<'red' | 'redDark' | 'gold' | 'wood' | 'woodDark' | 'woodLight' | 'leaf' | 'leafDark' | 'fish' | 'cream' | 'stone' | 'stoneDark', string>>;
   body?: Record<BodyKind, Tones>;
   ground?: Record<Material, { top: Tones; drip?: Tones; side?: Tones }>;
@@ -81,6 +87,9 @@ const THEMES: Record<'cartoon' | 'pastel' | 'comic', Theme> = {
     water: { base: '#2f7fc4', halo: '#79b9e6', foam: '#fff6df', wave: '#17130f', waveWidth: 1.5 },
     buttons: { jump: 0xffc928, dash: 0x3fa3d6, scratch: 0xe2382f, other: 0x8d8069, ring: 0x17130f },
     textEdge: '#17130f',
+    font: { family: 'Bangers', url: './fonts/bangers.woff2' },
+    panel: { fill: 0xfff6df, text: '#17130f', good: '#1f8a4c', goodSafe: '#1c62b8', bad: '#d0281f' },
+    balloons: true,
     props: { red: '#e2382f', redDark: '#a8231f', gold: '#ffd84d', wood: '#f0a95c', woodDark: '#b8562c', woodLight: '#ffcf8a', leaf: '#3f9f6b', leafDark: '#2c7a52', fish: '#6ec3e8', cream: '#fff6df', stone: '#d9ccb0', stoneDark: '#8d8069' },
     body: { terra: ['#f0873c', '#c9502c'], roccia: ['#cdbfa0', '#8d8069'], arenaria: ['#f7c873', '#e09a4a'] },
     ground: {

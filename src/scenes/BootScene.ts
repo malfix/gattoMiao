@@ -3,6 +3,7 @@ import { DEBUG } from '../debug';
 import { CUSTOM_LEVEL } from '../editor/model';
 import { generatePlaceholderTextures } from '../render/placeholders';
 import { styleChosen } from '../render/style';
+import { loadStyleFont } from '../ui/font';
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -11,6 +12,12 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     generatePlaceholderTextures(this);
+    const font = loadStyleFont();
+    if (font) void font.then(() => this.start());
+    else this.start();
+  }
+
+  private start(): void {
     // Debug mode (tests, level authoring) skips the menu: ?debug=1[&level=level2], or ?debug=1&menu to see it.
     const q = new URLSearchParams(window.location.search);
     // Play-testing a level from the editor.

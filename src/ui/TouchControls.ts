@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { VIEW } from '../render/hidpi';
 import { THEME } from '../render/cartoon/theme';
 import { DRAWN } from '../render/style';
-import { ROUNDED_FONT } from '../scenes/menu/logo';
+import { DISPLAY_FONT, displaySize } from './font';
 import { t } from '../core/i18n';
 import { isTouchDevice, touchInput } from '../systems/touchInput';
 import { buzz } from '../systems/haptics';
@@ -80,7 +80,7 @@ export class TouchControls {
   private addButton(id: ButtonId, x: number, y: number, r: number, label: string): void {
     const ring = DRAWN ? this.scene.add.circle(0, 0, r, TOON_BUTTONS[id], 1).setStrokeStyle(4, B.ring, 1) : this.scene.add.circle(0, 0, r, 0x1d1a24, 0.35).setStrokeStyle(3, 0xffffff, 0.8);
     const text = this.scene.add
-      .text(0, 0, label, { ...(DRAWN ? { fontFamily: ROUNDED_FONT, fontStyle: 'bold', stroke: THEME.textEdge, strokeThickness: 4 } : { fontFamily: 'monospace' }), fontSize: id === 'pause' ? '18px' : id === 'rotateLeft' || id === 'rotateRight' ? '24px' : `${Math.round(r * 0.36)}px`, color: '#ffffff' })
+      .text(0, 0, label, { ...(DRAWN ? { ...DISPLAY_FONT, stroke: THEME.textEdge, strokeThickness: 4 } : { fontFamily: 'monospace' }), fontSize: id === 'pause' ? '18px' : id === 'rotateLeft' || id === 'rotateRight' ? '24px' : `${displaySize(Math.round(r * 0.36))}px`, color: '#ffffff' })
       .setOrigin(0.5);
     const gfx = this.scene.add.container(x, y, [ring, text]).setDepth(DEPTH).setAlpha(ALPHA_IDLE);
     this.buttons.push({ id, x, y, r, gfx, pointer: null });
