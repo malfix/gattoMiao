@@ -1,14 +1,15 @@
 /**
- * Cartoon props, traps and decorations. Every drawing keeps the frame size and anchor of its
+ * Props, traps and decorations of the drawn styles. Every drawing keeps the frame size and anchor of its
  * classic counterpart (propArt.ts, hazardArt.ts, waterArt.ts), so the game code does not change.
  */
 
 import { rnd, type Ctx } from '../canvasKit';
 import { inFace, inTop } from '../isoPaint';
 import type { DecoKind } from '../waterArt';
-import { contactShadow, flat, INK, oval, shape, stroke } from './ink';
+import { contactShadow, flat, INK, outline, oval, shape, stroke } from './ink';
+import { THEME, tone } from './theme';
 
-const C = { red: '#ff4d5e', redDark: '#d92f4e', gold: '#ffc928', wood: '#c9793d', woodDark: '#8f4d2a', woodLight: '#f0aa62', leaf: '#3fae3a', leafDark: '#2b8a36', fish: '#4fa8ff', cream: '#fff1da', stone: '#b9b2d8', stoneDark: '#857cae' };
+const C = { red: '#ff4d5e', redDark: '#d92f4e', gold: '#ffc928', wood: '#c9793d', woodDark: '#8f4d2a', woodLight: '#f0aa62', leaf: '#3fae3a', leafDark: '#2b8a36', fish: '#4fa8ff', cream: '#fff1da', stone: '#b9b2d8', stoneDark: '#857cae', ...THEME.props };
 
 export function fish(c: Ctx): void {
   shape(c, 'M17 8L24.4 2.4Q22.6 8 24.4 13.6Z', C.fish);
@@ -32,11 +33,11 @@ export function bowl(c: Ctx, active: boolean): void {
 export function kennel(c: Ctx, open: boolean): void {
   shape(c, 'M46 30L58 24V54L46 61Z', C.woodDark, { shade: 0 });
   shape(c, 'M7 29H47V61H7Z', C.wood, { shade: 0 });
-  stroke(c, 'M8 40H46M8 51H46', 'rgba(42,26,58,.3)', 1.6);
+  stroke(c, 'M8 40H46M8 51H46', THEME.line(0.3), 1.6);
   shape(c, 'M7 31L27 9L47 31Z', C.woodLight, { shade: 0 });
   shape(c, 'M27 4Q31 1.6 36 2L61 24Q60 29 54 32Z', C.redDark, { shade: 0 });
   stroke(c, 'M34 10L45 5.5M42 18L52.6 13.4', 'rgba(255,255,255,.35)', 2);
-  stroke(c, 'M4.6 31.5L27 6.5L49.4 31.5', INK, 7.4);
+  outline(c, 'M4.6 31.5L27 6.5L49.4 31.5', 7.4);
   stroke(c, 'M4.6 31.5L27 6.5L49.4 31.5', C.red, 4.8);
   shape(c, 'M27 26C20.5 21 23.5 16 27 19.6C30.5 16 33.5 21 27 26Z', C.gold, { shade: 0, lw: 0.9 });
   const door = 'M17 61V45Q17 34.5 27 34.5T37 45V61Z';
@@ -46,8 +47,8 @@ export function kennel(c: Ctx, open: boolean): void {
     shape(c, 'M19 61Q19 55.5 27 55.5T35 61Z', C.red, { shade: 0, lw: 0.9 });
   } else {
     shape(c, door, C.woodDark, { shade: 2.4 });
-    stroke(c, 'M27 35V60', 'rgba(42,26,58,.5)', 1.4);
-    stroke(c, 'M24 49V46.6Q24 43.6 27 43.6T30 46.6V49', INK, 3.6);
+    stroke(c, 'M27 35V60', THEME.line(0.5), 1.4);
+    outline(c, 'M24 49V46.6Q24 43.6 27 43.6T30 46.6V49', 3.6);
     stroke(c, 'M24 49V46.6Q24 43.6 27 43.6T30 46.6V49', '#e8e4f6', 1.6);
     shape(c, 'M22 48.5H32V56H22Z', C.gold, { shade: 1.6 });
     flat(c, oval(27, 52, 1.3, 1.6), INK);
@@ -56,24 +57,24 @@ export function kennel(c: Ctx, open: boolean): void {
 
 /** Ink outline of a unit cube or slab whose top corner is at (32, 0). */
 function boxInk(c: Ctx, hz: number): void {
-  stroke(c, `M32 1.4L62.6 16.4V${15.6 + hz}L32 ${30.6 + hz}L1.4 ${15.6 + hz}V16.4ZM1.4 16.4L32 31.6L62.6 16.4M32 31.6V${30.6 + hz}`, INK, 2.4);
+  outline(c, `M32 1.4L62.6 16.4V${15.6 + hz}L32 ${30.6 + hz}L1.4 ${15.6 + hz}V16.4ZM1.4 16.4L32 31.6L62.6 16.4M32 31.6V${30.6 + hz}`, 2.4);
 }
 
 export function crate(c: Ctx): void {
   for (const f of ['L', 'R'] as const)
     inFace(c, f, () => {
-      c.fillStyle = f === 'L' ? C.wood : C.woodDark;
+      c.fillStyle = tone(f === 'L' ? C.wood : C.woodDark);
       c.fillRect(0, 0, 64, 33);
       const frame = f === 'L' ? C.woodLight : '#b0653a';
-      stroke(c, 'M6 28L58 4M6 4L58 28', INK, 9);
+      outline(c, 'M6 28L58 4M6 4L58 28', 9);
       stroke(c, 'M6 28L58 4M6 4L58 28', frame, 5.4);
       stroke(c, 'M3 3H61V30H3Z', frame, 6);
-      stroke(c, 'M7 6.4H57V26.6H7Z', 'rgba(42,26,58,.6)', 1.4);
+      stroke(c, 'M7 6.4H57V26.6H7Z', THEME.line(0.6), 1.4);
     });
   inTop(c, () => {
-    c.fillStyle = C.woodLight;
+    c.fillStyle = tone(C.woodLight);
     c.fillRect(0, 0, 64, 64);
-    stroke(c, 'M9 9H55V55H9ZM9 24.3H55M9 39.6H55', 'rgba(42,26,58,.5)', 2);
+    stroke(c, 'M9 9H55V55H9ZM9 24.3H55M9 39.6H55', THEME.line(0.5), 2);
   });
   boxInk(c, 32);
 }
@@ -88,7 +89,7 @@ export function mushroom(c: Ctx): void {
 function slab(c: Ctx, hz: number, left: string, right: string, top: () => void): void {
   for (const f of ['L', 'R'] as const)
     inFace(c, f, () => {
-      c.fillStyle = f === 'L' ? left : right;
+      c.fillStyle = tone(f === 'L' ? left : right);
       c.fillRect(0, 0, 64, hz + 1);
     }, hz);
   inTop(c, top);
@@ -96,10 +97,10 @@ function slab(c: Ctx, hz: number, left: string, right: string, top: () => void):
 
 export function raft(c: Ctx, hz: number): void {
   slab(c, hz, C.wood, C.woodDark, () => {
-    c.fillStyle = C.woodLight;
+    c.fillStyle = tone(C.woodLight);
     c.fillRect(0, 0, 64, 64);
-    stroke(c, 'M0 16H64M0 32H64M0 48H64', 'rgba(42,26,58,.55)', 2.2);
-    stroke(c, 'M13 0V64M51 0V64', INK, 8);
+    stroke(c, 'M0 16H64M0 32H64M0 48H64', THEME.line(0.55), 2.2);
+    outline(c, 'M13 0V64M51 0V64', 8);
     stroke(c, 'M13 0V64M51 0V64', C.cream, 5);
   });
   boxInk(c, hz);
@@ -108,9 +109,9 @@ export function raft(c: Ctx, hz: number): void {
 /** Pale, cracked planks: reads as fragile next to the sturdy raft. */
 export function crumble(c: Ctx, hz: number): void {
   slab(c, hz, '#c8a883', '#9c7c62', () => {
-    c.fillStyle = '#ecd3ae';
+    c.fillStyle = tone('#ecd3ae');
     c.fillRect(0, 0, 64, 64);
-    stroke(c, 'M0 16H64M0 32H64M0 48H64', 'rgba(42,26,58,.3)', 2);
+    stroke(c, 'M0 16H64M0 32H64M0 48H64', THEME.line(0.3), 2);
     stroke(c, 'M14 4L22 14L16 25L27 36L21 48L30 60M46 6L40 18L50 28L43 42L51 56', INK, 2.6);
   });
   boxInk(c, hz);
@@ -119,7 +120,7 @@ export function crumble(c: Ctx, hz: number): void {
 export function lever(c: Ctx, on: boolean): void {
   contactShadow(c, 20, 38.6, 15, 4);
   const tx = on ? 32 : 8;
-  stroke(c, `M20 31L${tx} 12.5`, INK, 6.4);
+  outline(c, `M20 31L${tx} 12.5`, 6.4);
   stroke(c, `M20 31L${tx} 12.5`, C.cream, 3.6);
   shape(c, oval(tx, 11, 5.4, 5.4), on ? '#4fd06a' : C.red);
   flat(c, oval(tx - 1.6, 9.2, 1.7, 1.3), 'rgba(255,255,255,.8)');
@@ -132,7 +133,7 @@ export function gate(c: Ctx, hz: number): void {
     const top = base - hz + 6;
     shape(c, `M${x - 5} ${base}V${top}L${x} ${top - 8}L${x + 5} ${top}V${base}Z`, col, { shade: 2, lw: 1 });
     flat(c, `M${x - 5} ${top + hz * 0.24}h10v4.5h-10ZM${x - 5} ${top + hz * 0.62}h10v4.5h-10Z`, C.cream);
-    stroke(c, `M${x - 5} ${top + hz * 0.24}h10m0 4.5h-10M${x - 5} ${top + hz * 0.62}h10m0 4.5h-10`, INK, 1);
+    outline(c, `M${x - 5} ${top + hz * 0.24}h10m0 4.5h-10M${x - 5} ${top + hz * 0.62}h10m0 4.5h-10`, 1);
   };
   for (let i = 0; i < 3; i++) log(6.4 + i * 9.6, 18 + i * 4.8 + hz, C.wood);
   for (let i = 0; i < 3; i++) log(57.6 - i * 9.6, 18 + i * 4.8 + hz, C.woodDark);
@@ -156,7 +157,7 @@ export function leaf(c: Ctx): void {
 export function plate(c: Ctx): void {
   shape(c, oval(32, 18, 20, 10), C.stoneDark, { shade: 0 });
   shape(c, oval(32, 15.4, 20, 10), '#ffd84a', { shade: 2 });
-  stroke(c, oval(32, 15.4, 14.6, 7), 'rgba(42,26,58,.35)', 1.6);
+  stroke(c, oval(32, 15.4, 14.6, 7), THEME.line(0.35), 1.6);
   for (const [x, y, rx, ry] of [[32, 17, 3.8, 2.4], [27.4, 14, 1.4, 1.1], [30.4, 12.4, 1.4, 1.1], [33.6, 12.4, 1.4, 1.1], [36.6, 14, 1.4, 1.1]] as const) flat(c, oval(x, y, rx, ry), INK);
 }
 
@@ -176,7 +177,7 @@ export function brambles(c: Ctx): void {
       shape(c, `M${x - 2.4} ${y + 1.4}L${x + side * 5} ${y - 5.4}L${x + 2.4} ${y + 1.4}Z`, C.cream, { lw: 1, shade: 0 });
     }
     const d = `M${x0} ${PAD + y0}Q${cx} ${PAD + cy} ${x1} ${PAD + y1}`;
-    stroke(c, d, INK, 6.6);
+    outline(c, d, 6.6);
     stroke(c, d, '#a04fc0', 4);
   }
   for (const [x, y] of [[21, 19], [44, 20], [32, 11]] as const) shape(c, oval(x, PAD + y, 3.4, 3.2), C.red, { lw: 1, shade: 1.2 });
@@ -186,7 +187,7 @@ export function thistles(c: Ctx): void {
   contactShadow(c, 32, PAD + 17, 22, 9);
   for (const [x, y, h] of [[32, 8, 17], [20, 16, 19], [44, 16, 18], [32, 24, 20]] as const) {
     const by = PAD + y, ty = by - h;
-    stroke(c, `M${x} ${by}V${ty + 4}`, INK, 4.6);
+    outline(c, `M${x} ${by}V${ty + 4}`, 4.6);
     stroke(c, `M${x} ${by}V${ty + 4}`, C.leafDark, 2.4);
     shape(c, `M${x} ${by}L${x - 9} ${by - 5}L${x - 5} ${by - 7}L${x} ${by - 4}L${x + 5} ${by - 7}L${x + 9} ${by - 5}Z`, C.leaf, { lw: 1, shade: 0 });
     shape(c, `M${x - 6} ${ty + 2}L${x - 7} ${ty - 5}L${x - 3} ${ty - 2}L${x} ${ty - 7}L${x + 3} ${ty - 2}L${x + 7} ${ty - 5}L${x + 6} ${ty + 2}Z`, '#d85fe0', { lw: 1, shade: 0 });
@@ -230,7 +231,7 @@ const DECOS: Record<DecoKind, (c: Ctx, r: () => number) => void> = {
   canne: (c, r) => {
     for (const [x, h] of [[26, 17], [38, 19], [32, 25]] as const) {
       const top = 40 - h - r() * 3;
-      stroke(c, `M${x} 40V${top}`, INK, 3.8);
+      outline(c, `M${x} 40V${top}`, 3.8);
       stroke(c, `M${x} 40V${top}`, C.leaf, 1.8);
       shape(c, `M${x - 2.2} ${top + 1}Q${x} ${top - 3} ${x + 2.2} ${top + 1}V${top + 7}Q${x} ${top + 10} ${x - 2.2} ${top + 7}Z`, C.wood, { lw: 1, shade: 0 });
     }

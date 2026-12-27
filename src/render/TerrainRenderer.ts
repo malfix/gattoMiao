@@ -11,7 +11,7 @@ import { BLOCK_PAD, BLOCK_TEX_H } from './outdoorArt';
 import { DECO_ANCHOR, DECO_H, DECO_W, WATER_FRAMES, type DecoKind, type Edge } from './waterArt';
 import { inkOverlays } from './cartoon/overlays';
 import { SHORE_CORNERS } from './cartoon/terrain';
-import { CARTOON } from './style';
+import { DRAWN } from './style';
 import { aoKey, DECO_VARIANTS, decoKey, EDGES, ensureColumnTexture, ensureShore, ensureWallLine, flushAtlas, foamKey, rimKey, tex, waterKey, waterRectKey, WAVE } from './outdoorTextures';
 
 /** Neighbour across each screen edge of a tile top (see EDGES), as a view-space offset. */
@@ -78,7 +78,7 @@ export class TerrainRenderer {
         }
         const material = level.materials[cy]![cx]!;
         // Cartoon tops are a checkerboard: odd variants are the darker cells.
-        const variant = CARTOON ? ((cx + cy) & 1) + 2 * (cellHash(cx, cy) % 2) : cellHash(cx, cy) % VARIANTS;
+        const variant = DRAWN ? ((cx + cy) & 1) + 2 * (cellHash(cx, cy) % 2) : cellHash(cx, cy) % VARIANTS;
         // Cubes covered by the column above and both front neighbours are never seen; they are
         // always the lowest ones, so the visible part is the range zmin..h-1, drawn as one image.
         // Front neighbours are across the front-right and front-left edges (they turn with the view).
@@ -117,7 +117,7 @@ export class TerrainRenderer {
       .setTileScale(1 / DPR);
     this.background.tilePositionX = (x - ox) * DPR;
     this.background.tilePositionY = (y - oy) * DPR;
-    if (CARTOON && !LOW_QUALITY) this.scatterWaves(x, y, w, h);
+    if (DRAWN && !LOW_QUALITY) this.scatterWaves(x, y, w, h);
   }
 
   /** Waves on the background, where no water tile covers it. */
@@ -178,7 +178,7 @@ export class TerrainRenderer {
       const inside = cx >= 0 && cy >= 0 && cx < level.width && cy < level.depth;
       if (!LOW_QUALITY && inside && !shallow && !reserved.has(`${cx},${cy}`) && cellHash(cx, cy) % 13 === 0) this.addDeco('ninfee', cx, cy, WATER_Z, depth + 0.2);
     };
-    if (CARTOON && !shallow) {
+    if (DRAWN && !shallow) {
       // Flat water: the background already shows it, and no tile can cover a raft passing by.
       lily();
       if (!LOW_QUALITY && cellHash(cx, cy) % 6 === 0) this.addWave(p.x, p.y + 16, -1e6 + 1, cellHash(cx, cy));
@@ -187,7 +187,7 @@ export class TerrainRenderer {
     const img = scene.add.image(p.x, p.y, ...tex(scene, waterKey(0, shallow))).setOrigin(0.5, 0).setDepth(depth);
     const foam: WaterTile['foam'] = [];
     const land = (dx: number, dy: number) => heightAt(level, cx + dx, cy + dy) > 0;
-    if (CARTOON) {
+    if (DRAWN) {
       const edges = EDGES.filter((e) => land(...neighbour(e)));
       // Corners touching land only diagonally.
       const corners = SHORE_CORNERS.flatMap(([vx, vy], k) => {
@@ -235,7 +235,7 @@ export class TerrainRenderer {
     const p = cellTopCorner(cx, cy, h);
     // Just above the column's top cube, below any entity standing on it (entity bias ≥ 1).
     const depth = blockDepth(cx, cy, h - 1) + 0.5;
-    if (CARTOON) {
+    if (DRAWN) {
       const at = (vx: number, vy: number) => {
         const d = vecFromView(vx, vy);
         return heightAt(this.level, cx + d.x, cy + d.y);

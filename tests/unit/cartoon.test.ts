@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WATER_Z } from '../../src/config';
 import { inkOverlays } from '../../src/render/cartoon/overlays';
-import { parseStyle } from '../../src/render/style';
+import { GRAPHICS_STYLES, parseStyle } from '../../src/render/style';
 
 /** Neighbour lookup in a small height map, seen from cell (cx, cy). */
 const from = (map: number[][], cx: number, cy: number) => (dx: number, dy: number) => map[cy + dy]?.[cx + dx] ?? 0;
@@ -11,7 +11,7 @@ describe('graphics style', () => {
   it('falls back to classic', () => {
     expect(parseStyle(null)).toBe('classic');
     expect(parseStyle('boh')).toBe('classic');
-    expect(parseStyle('cartoon')).toBe('cartoon');
+    for (const s of GRAPHICS_STYLES) expect(parseStyle(s)).toBe(s);
   });
 });
 

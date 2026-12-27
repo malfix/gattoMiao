@@ -3,7 +3,8 @@
  * Pure DOM canvas: no Phaser. Textures are registered with `scene.textures.addCanvas`.
  */
 
-import { CARTOON } from './style';
+import { THEME } from './cartoon/theme';
+import { DRAWN } from './style';
 
 export type Ctx = CanvasRenderingContext2D;
 export type Rng = () => number;
@@ -67,7 +68,7 @@ export function makeCanvas(w: number, h: number, scale = 1): [HTMLCanvasElement,
   return [c, x];
 }
 
-export type Fill = string | CanvasGradient;
+export type Fill = string | CanvasGradient | CanvasPattern;
 
 export function ell(c: Ctx, x: number, y: number, rx: number, ry: number, fill: Fill, rot = 0): void {
   c.beginPath();
@@ -106,9 +107,10 @@ export function poly(c: Ctx, pts: readonly Pt[], fill?: Fill): void {
 }
 
 /** Dark, warm outline of the characters: reads well on grass, water and rock. */
-export const OUTLINE = CARTOON ? 0x2a1a3a : 0x2b2118;
+export const OUTLINE = DRAWN ? parseInt(THEME.ink.slice(1), 16) : 0x2b2118;
+const CONTOUR = DRAWN ? THEME.sprite.outline : OUTLINE;
 /** Outline thickness in design units. */
-const O = CARTOON ? 1.35 : 0.9;
+const O = DRAWN ? THEME.sprite.width : 0.9;
 
 /**
  * Draws in design units at `res` px per unit. In outline mode every shape is drawn inflated, in the
@@ -124,7 +126,8 @@ export class Pen {
   ) {}
 
   private col(c: number): number {
-    return this.outline ? OUTLINE : c;
+    if (this.outline) return CONTOUR;
+    return DRAWN && c !== OUTLINE ? THEME.sprite.tone(c) : c;
   }
 
   private get o(): number {
@@ -203,10 +206,23 @@ export class Pen {
   }
 }
 
-/** Cartoon light: a crescent of flat shade along the lower right side of the silhouette. */
+let dots: HTMLCanvasElement | undefined;
+/** Printed halftone, `step` units between dots of a row. The default fits the 32 × 16 px grid of the cells. */
+export function halftone(c: Ctx, step = 16 / 3): CanvasPattern {
+  if (!dots) {
+    const [cv, x] = makeCanvas(16, 16);
+    for (const q of [4, 12]) ell(x, q, q, 2.7, 2.7, THEME.ink);
+    dots = cv;
+  }
+  const p = c.createPattern(dots, 'repeat')!;
+  p.setTransform(new DOMMatrix().scale(step / 16));
+  return p;
+}
+
+/** A crescent of flat (or printed) shade along the lower right side of the silhouette. */
 function hardShade(c: Ctx, sprite: HTMLCanvasElement, d: number): void {
   const [mask, m] = makeCanvas(sprite.width, sprite.height);
-  m.fillStyle = 'rgba(60,10,90,0.24)';
+  m.fillStyle = THEME.shade === 'dots' ? halftone(m, d * 2.4) : 'rgba(60,10,90,0.24)';
   m.fillRect(0, 0, mask.width, mask.height);
   m.globalCompositeOperation = 'destination-out';
   m.drawImage(sprite, -d, -d);
@@ -226,8 +242,8 @@ export function penSprite(w: number, h: number, res: number, fn: (pen: Pen) => v
   p1.outline = true;
   fn(p1);
   fn(new Pen(fc, res));
-  if (CARTOON) {
-    hardShade(fc, fill, 1.5 * res);
+  if (DRAWN && THEME.shade !== 'soft') {
+    hardShade(fc, fill, (THEME.shade === 'dots' ? 2 : 1.5) * res);
     oc.drawImage(fill, 0, 0);
     return out;
   }
@@ -235,7 +251,7 @@ export function penSprite(w: number, h: number, res: number, fn: (pen: Pen) => v
   const g = fc.createLinearGradient(0, shadeTop * res, 0, shadeBottom * res);
   g.addColorStop(0, 'rgba(255,248,225,0.2)');
   g.addColorStop(0.45, 'rgba(255,248,225,0)');
-  g.addColorStop(1, 'rgba(40,24,50,0.3)');
+  g.addColorStop(1, DRAWN ? 'rgba(190,80,130,0.2)' : 'rgba(40,24,50,0.3)');
   fc.fillStyle = g;
   fc.fillRect(0, 0, w * res, h * res);
   oc.drawImage(fill, 0, 0);

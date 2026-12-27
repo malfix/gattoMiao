@@ -8,14 +8,15 @@ import { ROUNDED_FONT } from './menu/logo';
 import { addBackButton, MenuNav } from './menuNav';
 
 const UI = { fontFamily: ROUNDED_FONT, color: '#fff4dc' };
-const CARD_W = 400;
-const CARD_H = 300;
-const GAP = 40;
+const CARD_W = 304;
+const CARD_H = 190;
+const GAP = 18;
+const COLUMNS = 2;
 const previewKey = (s: GraphicsStyle) => `style-preview-${s}`;
 
 /**
- * Choice of the graphics style: shown once before the menu, then from "More…". Two pictures of the
- * same spot of level 1 (public/style/). Another style than the current one reloads the page.
+ * Choice of the graphics style: shown once before the menu, then from "More…". One picture per
+ * style of the same spot of level 1 (public/style/). Another style than the current one reloads the page.
  */
 export class StyleScene extends Phaser.Scene {
   cursor = 0;
@@ -37,12 +38,13 @@ export class StyleScene extends Phaser.Scene {
     const { width, height } = VIEW;
     this.done = false;
     this.cursor = GRAPHICS_STYLES.indexOf(STYLE);
-    this.add.text(width / 2, 62, t('style.title'), { ...UI, fontSize: '34px', fontStyle: 'bold', color: '#ffd27f' }).setOrigin(0.5);
+    this.add.text(width / 2, 44, t('style.title'), { ...UI, fontSize: '34px', fontStyle: 'bold', color: '#ffd27f' }).setOrigin(0.5);
     this.frames = this.add.graphics();
     GRAPHICS_STYLES.forEach((s, i) => {
       const { x, y } = this.card(i);
-      this.add.image(x, y - 22, previewKey(s)).setDisplaySize(CARD_W - 16, CARD_H - 60);
-      this.add.text(x, y + CARD_H / 2 - 26, t(`style.${s}`), { ...UI, fontSize: '22px', fontStyle: 'bold' }).setOrigin(0.5);
+      this.add.image(x, y, previewKey(s)).setDisplaySize(CARD_W - 8, CARD_H - 8);
+      this.add.rectangle(x, y + CARD_H / 2 - 20, CARD_W - 8, 32, 0x1d1a24, 0.82);
+      this.add.text(x, y + CARD_H / 2 - 20, t(`style.${s}`), { ...UI, fontSize: '20px', fontStyle: 'bold' }).setOrigin(0.5);
       this.add
         .zone(x, y, CARD_W, CARD_H)
         .setInteractive({ useHandCursor: true })
@@ -52,7 +54,7 @@ export class StyleScene extends Phaser.Scene {
           this.choose();
         });
     });
-    this.add.text(width / 2, height - 48, t('style.help'), { ...UI, fontSize: '16px', color: '#cfc4dc' }).setOrigin(0.5);
+    this.add.text(width / 2, height - 26, t('style.help'), { ...UI, fontSize: '16px', color: '#cfc4dc' }).setOrigin(0.5);
 
     const back = () => {
       if (this.done || !styleChosen()) return; // the first time there is no menu to go back to yet
@@ -62,7 +64,7 @@ export class StyleScene extends Phaser.Scene {
     if (styleChosen()) addBackButton(this, back);
     const step = (d: number) => this.select((this.cursor + d + GRAPHICS_STYLES.length) % GRAPHICS_STYLES.length);
     this.nav = new MenuNav(this, {
-      move: step,
+      move: (d) => step(d * COLUMNS),
       confirm: () => this.choose(),
       back,
       padButton: (index) => {
@@ -82,7 +84,11 @@ export class StyleScene extends Phaser.Scene {
   }
 
   private card(i: number): { x: number; y: number } {
-    return { x: VIEW.width / 2 + (i - (GRAPHICS_STYLES.length - 1) / 2) * (CARD_W + GAP), y: VIEW.height / 2 + 6 };
+    const rows = Math.ceil(GRAPHICS_STYLES.length / COLUMNS);
+    return {
+      x: VIEW.width / 2 + ((i % COLUMNS) - (COLUMNS - 1) / 2) * (CARD_W + GAP),
+      y: VIEW.height / 2 + 8 + (Math.floor(i / COLUMNS) - (rows - 1) / 2) * (CARD_H + GAP),
+    };
   }
 
   private select(i: number): void {

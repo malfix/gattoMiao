@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { mixN as mix, OUTLINE, Pen, penSprite, shadeN as shade } from './canvasKit';
 import { DPR } from './hidpi';
-import { CARTOON } from './style';
+import { THEME } from './cartoon/theme';
+import { DRAWN } from './style';
 import { breedById, type Breed } from '../core/breeds';
 import { parseSkin } from '../core/accessories';
 import { CAT_VIEWS, POSE_FRAMES, type CatViewName, type PoseName } from '../core/catPose';
@@ -17,15 +18,15 @@ import { CAT_VIEWS, POSE_FRAMES, type CatViewName, type PoseName } from '../core
 /** Texture px per design unit: 2 (sprites are shown at half scale), doubled again on HiDPI screens. */
 export const RES = 2 * DPR;
 export const CANVAS_W = 64;
-export const CANVAS_H = CARTOON ? 58 : 44; // the big cartoon head needs headroom
+export const CANVAS_H = DRAWN ? 58 : 44; // the big cartoon head needs headroom
 /** Feet line in design units: textures are placed with origin (0.5, GROUND_Y / CANVAS_H). */
 const GROUND_Y = CANVAS_H - 1;
 export const CAT_ORIGIN_Y = GROUND_Y / CANVAS_H;
 export const CAT_DISPLAY_SCALE = 1 / RES;
 /** The cartoon cat is drawn larger in the level; its collision box is the same. */
-export const CAT_LEVEL_SCALE = CARTOON ? 1.35 : 1;
+export const CAT_LEVEL_SCALE = DRAWN ? 1.35 : 1;
 /** Cartoon proportions: head this much larger, growing up from the neck. */
-const HEAD_K = CARTOON ? 1.38 : 1;
+const HEAD_K = DRAWN ? 1.38 : 1;
 
 export const catTextureKey = (breedId: string, pose: PoseName, frame = 0, view: CatViewName = 'side') =>
   `cat-${breedId}-${view}-${pose}-${frame}`;
@@ -418,7 +419,23 @@ function eye(pen: Pen, b: Breed, ex: number, ey: number, closed: boolean, look: 
     pen.line(ex - 1.5, ey + 0.4, ex + 1.5, ey + 0.4, 0.8, OUTLINE);
     return;
   }
-  if (CARTOON) {
+  if (DRAWN && THEME.shade === 'soft') {
+    // Dark, shiny eyes with a touch of the breed's colour, and a blush under them.
+    pen.ellipse(ex, ey, 3.9, 4.9, OUTLINE);
+    pen.ellipse(ex, ey + 1.1, 2.6, 2, b.eye, 0.75);
+    pen.circle(ex - 0.6, ey - 1.1, 0.95, 0xffffff);
+    pen.ellipse(ex, ey + 3.9, 3, 1.5, 0xff5a7e, 0.4);
+    return;
+  }
+  if (DRAWN && THEME.shade === 'dots') {
+    // White eyes with a big black pupil.
+    pen.ellipse(ex, ey, 4.9, 5.9, OUTLINE);
+    pen.ellipse(ex, ey, 3.7, 4.7, 0xffffff);
+    pen.ellipse(ex + look, ey + 0.3, 2.3, 3.2, OUTLINE);
+    pen.circle(ex - 0.4, ey - 0.8, 0.7, 0xffffff);
+    return;
+  }
+  if (DRAWN) {
     // Large round eyes: dark rim, coloured iris, wide pupil and a big glint.
     pen.ellipse(ex, ey, 4.7, 5.7, OUTLINE);
     pen.ellipse(ex, ey, 3.7, 4.7, b.eye);

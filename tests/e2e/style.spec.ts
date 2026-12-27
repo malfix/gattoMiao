@@ -10,6 +10,8 @@ const waterPixel = (page: Page) =>
     return [...c.getContext('2d')!.getImageData(20, 10, 1, 1).data].slice(0, 3);
   });
 const CARTOON_WATER = [0x25, 0xb4, 0xe8];
+const PASTEL_WATER = [0x97, 0xd6, 0xe3];
+const COMIC_WATER = [0x2f, 0x7f, 0xc4];
 
 test('the style screen switches to cartoon and back, and the choice survives a reload', async ({ page }) => {
   const errors = await openGame(page, 'Menu', '&menu');
@@ -56,4 +58,27 @@ test('the cartoon style changes the drawing, not the physics', async ({ page }) 
   expect(cartoon.x).toBeCloseTo(classic.x, 1);
   expect(cartoon.y).toBeCloseTo(classic.y, 1);
   expect(errors).toEqual([]);
+});
+
+for (const [style, water] of [['pastel', PASTEL_WATER], ['comic', COMIC_WATER]] as const)
+  test(`the ${style} style plays a level without errors`, async ({ page }) => {
+    await page.addInitScript((s) => localStorage.setItem('gattoMiao.style', s), style);
+    const errors = await openGame(page);
+    await waitGrounded(page);
+    expect(await waterPixel(page)).toEqual(water);
+    expect(errors).toEqual([]);
+  });
+
+test('the four styles are laid out in two rows: down and right reach the last one', async ({ page }) => {
+  await openGame(page, 'Menu', '&menu');
+  await page.evaluate(() => (window as any).__game.scene.getScene('Menu').scene.start('Style'));
+  await active(page, 'Style');
+  await page.waitForTimeout(400);
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(100);
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(100);
+  await Promise.all([page.waitForEvent('load'), page.keyboard.press('Enter')]);
+  await active(page, 'Menu');
+  expect(await saved(page)).toBe('comic');
 });

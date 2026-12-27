@@ -26,10 +26,12 @@ Menu → **Impostazioni** (I): volume della musica e degli effetti (0-10), **mod
 
 ### Stile grafico
 
-Due stili: **Classico** e **Cartone animato** (contorni a inchiostro, colori pieni). Si sceglie al primo avvio, poi da
+Quattro stili: **Classico**, **Cartone animato** (contorni a inchiostro, colori pieni), **Pastello** (tinte tenui, senza
+contorni, ombre sfumate) e **Fumetto** (inchiostro nero, pochi colori, ombre a retino). Si sceglie al primo avvio, poi da
 menu → Altro… → **Stile grafico** (`gattoMiao.style`; cambiarlo ricarica la pagina). Cambia solo il disegno: livelli,
-fisica e salvataggi sono gli stessi. I disegni cartoon stanno in `src/render/cartoon/`; ogni novità grafica va
-disegnata in entrambi. Le anteprime della schermata di scelta sono in `public/style/`.
+fisica e salvataggi sono gli stessi. Cartone, pastello e fumetto condividono i disegni in `src/render/cartoon/`: li
+distingue solo il tema (`theme.ts`: palette, contorno, tipo d'ombra). Una novità grafica va quindi disegnata due volte:
+classica e «disegnata». Le anteprime della schermata di scelta sono in `public/style/`.
 
 ### Campanellini, fantasma, statistiche
 

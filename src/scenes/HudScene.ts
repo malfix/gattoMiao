@@ -6,7 +6,8 @@ import { formatTime } from '../core/progress';
 import { isExitOpen } from '../core/rules';
 import { tex } from '../render/outdoorTextures';
 import { TEX } from '../render/placeholders';
-import { CARTOON } from '../render/style';
+import { THEME } from '../render/cartoon/theme';
+import { DRAWN } from '../render/style';
 import { audio } from '../systems/AudioSystem';
 import { ROUNDED_FONT } from './menu/logo';
 import { VIEW_CHANGED } from '../systems/fullscreen';
@@ -20,8 +21,8 @@ import { TouchControls } from '../ui/TouchControls';
 import { CAT_DISPLAY_SCALE, catHeadKey, ensureCatTextures } from '../render/catArt';
 import { GAME_EVENTS, type GameScene, type ToastKind } from './GameScene';
 
-const BASE_FONT = CARTOON
-  ? { fontFamily: ROUNDED_FONT, fontStyle: 'bold', fontSize: '20px', color: '#ffffff', stroke: '#2a1a3a', strokeThickness: 6 }
+const BASE_FONT = DRAWN
+  ? { fontFamily: ROUNDED_FONT, fontStyle: 'bold', fontSize: '20px', color: '#ffffff', stroke: THEME.textEdge, strokeThickness: 6 }
   : { fontFamily: 'monospace', fontSize: '20px', color: '#fff4dc', stroke: '#1d1a24', strokeThickness: 4 };
 /** Font size in px, enlarged by the "big text" setting. */
 const px = (n: number) => `${Math.round(n * (bigText.get() ? 1.3 : 1))}px`;

@@ -6,7 +6,8 @@ import { makeSolid, type CollisionWorld, type Solid } from '../core/world';
 import type { LightBridgeDef } from '../level/schema';
 import { bridgeHint, bridgeSolidIn } from '../core/lightBridges';
 import { onRelayout } from '../render/relayout';
-import { CARTOON } from '../render/style';
+import { THEME } from '../render/cartoon/theme';
+import { DRAWN } from '../render/style';
 
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
 
@@ -15,10 +16,10 @@ export const LIGHT_BRIDGE_THICKNESS = 0.15;
 const LIT_FILL = 0xffe7a0;
 const LIT_EDGE = 0xfff7d8;
 const LIT_SIDE = 0xd8a040;
-const DIM_EDGE = CARTOON ? 0xffffff : 0xbcd2ff;
+const DIM_EDGE = DRAWN ? 0xffffff : 0xbcd2ff;
 /** The cartoon water is bright: stronger lines, and ink around the lit bridge. */
-const DIM_ALPHA = CARTOON ? 0.85 : 0.45;
-const INK = 0x2a1a3a;
+const DIM_ALPHA = DRAWN ? 0.85 : 0.45;
+const INK = THEME.sprite.outline;
 /** Shadow bridges (world 5): dusky violet stone instead of lantern light. */
 const SHADOW_FILL = 0x4a3a6e;
 const SHADOW_EDGE = 0x9a86d8;
@@ -103,9 +104,9 @@ export class LightBridge {
           g.fillPoints([top[low]!, top[n]!, bottom[n]!, bottom[low]!], true);
         }
         g.fillStyle(this.def.shadow ? SHADOW_FILL : LIT_FILL, 0.9).fillPoints(top, true);
-        g.lineStyle(CARTOON ? 2.2 : 1.5, CARTOON ? INK : this.def.shadow ? SHADOW_EDGE : LIT_EDGE, 1).strokePoints(top, true);
+        g.lineStyle(DRAWN ? 2.2 : 1.5, DRAWN ? INK : this.def.shadow ? SHADOW_EDGE : LIT_EDGE, 1).strokePoints(top, true);
       } else {
-        g.lineStyle(CARTOON ? 2 : 1, this.def.shadow ? SHADOW_EDGE : DIM_EDGE, DIM_ALPHA).strokePoints(top, true);
+        g.lineStyle(DRAWN ? 2 : 1, this.def.shadow ? SHADOW_EDGE : DIM_EDGE, DIM_ALPHA).strokePoints(top, true);
         // Dotted inner diamond: a hint of the bridge to come.
         const c = worldToScreen(x + 0.5, y + 0.5, z);
         g.fillStyle(DIM_EDGE, 0.35).fillCircle(c.x, c.y, 1.6);

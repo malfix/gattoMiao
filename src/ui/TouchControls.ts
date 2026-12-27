@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { VIEW } from '../render/hidpi';
-import { CARTOON } from '../render/style';
+import { THEME } from '../render/cartoon/theme';
+import { DRAWN } from '../render/style';
 import { ROUNDED_FONT } from '../scenes/menu/logo';
 import { t } from '../core/i18n';
 import { isTouchDevice, touchInput } from '../systems/touchInput';
@@ -10,13 +11,14 @@ import { bigButtons } from '../systems/settings';
 /** Stick travel in px for full speed. */
 const STICK_RADIUS = 66;
 const DEADZONE = 0.18;
-const ALPHA_IDLE = CARTOON ? 0.62 : 0.32;
-const ALPHA_DOWN = CARTOON ? 0.95 : 0.7;
+const ALPHA_IDLE = DRAWN ? 0.62 : 0.32;
+const ALPHA_DOWN = DRAWN ? 0.95 : 0.7;
 const DEPTH = 1000;
 
 type ButtonId = 'jump' | 'dash' | 'scratch' | 'pause' | 'rotateLeft' | 'rotateRight';
 
-const TOON_BUTTONS: Record<ButtonId, number> = { jump: 0xff9a3c, dash: 0x4fa8ff, scratch: 0xff4d5e, pause: 0x8d85b8, rotateLeft: 0x8d85b8, rotateRight: 0x8d85b8 };
+const B = THEME.buttons;
+const TOON_BUTTONS: Record<ButtonId, number> = { jump: B.jump, dash: B.dash, scratch: B.scratch, pause: B.other, rotateLeft: B.other, rotateRight: B.other };
 
 interface Button {
   id: ButtonId;
@@ -76,9 +78,9 @@ export class TouchControls {
   }
 
   private addButton(id: ButtonId, x: number, y: number, r: number, label: string): void {
-    const ring = CARTOON ? this.scene.add.circle(0, 0, r, TOON_BUTTONS[id], 1).setStrokeStyle(4, 0x2a1a3a, 1) : this.scene.add.circle(0, 0, r, 0x1d1a24, 0.35).setStrokeStyle(3, 0xffffff, 0.8);
+    const ring = DRAWN ? this.scene.add.circle(0, 0, r, TOON_BUTTONS[id], 1).setStrokeStyle(4, B.ring, 1) : this.scene.add.circle(0, 0, r, 0x1d1a24, 0.35).setStrokeStyle(3, 0xffffff, 0.8);
     const text = this.scene.add
-      .text(0, 0, label, { ...(CARTOON ? { fontFamily: ROUNDED_FONT, fontStyle: 'bold', stroke: '#2a1a3a', strokeThickness: 4 } : { fontFamily: 'monospace' }), fontSize: id === 'pause' ? '18px' : id === 'rotateLeft' || id === 'rotateRight' ? '24px' : `${Math.round(r * 0.36)}px`, color: '#ffffff' })
+      .text(0, 0, label, { ...(DRAWN ? { fontFamily: ROUNDED_FONT, fontStyle: 'bold', stroke: THEME.textEdge, strokeThickness: 4 } : { fontFamily: 'monospace' }), fontSize: id === 'pause' ? '18px' : id === 'rotateLeft' || id === 'rotateRight' ? '24px' : `${Math.round(r * 0.36)}px`, color: '#ffffff' })
       .setOrigin(0.5);
     const gfx = this.scene.add.container(x, y, [ring, text]).setDepth(DEPTH).setAlpha(ALPHA_IDLE);
     this.buttons.push({ id, x, y, r, gfx, pointer: null });

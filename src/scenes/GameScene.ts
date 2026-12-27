@@ -49,8 +49,8 @@ import type { CellPoint } from '../level/schema';
 import { afterimage, dust, ring } from '../render/effects';
 import { TerrainRenderer } from '../render/TerrainRenderer';
 import { relayout } from '../render/relayout';
-import { CARTOON_WATER } from '../render/cartoon/terrain';
-import { CARTOON } from '../render/style';
+import { DRAWN_WATER } from '../render/cartoon/terrain';
+import { DRAWN } from '../render/style';
 import { audio } from '../systems/AudioSystem';
 import { VIEW_CHANGED } from '../systems/fullscreen';
 import { rumble } from '../systems/haptics';
@@ -98,7 +98,7 @@ type Mode = 'play' | 'exiting' | 'dead' | 'drowning';
 
 const CAMERA_PADDING = 96;
 /** Deep water, behind the repeating water background (visible only during camera shake). */
-const WATER_COLOR = CARTOON ? CARTOON_WATER : '#22657e';
+const WATER_COLOR = DRAWN ? DRAWN_WATER : '#22657e';
 const CAMERA_LERP = 0.12;
 /** Camera aims this far below the cat (px), so more of what is above shows. */
 const CAMERA_OFFSET_Y = 20;

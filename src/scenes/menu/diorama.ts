@@ -4,7 +4,7 @@ import type { Material } from '../../level/schema';
 import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } from '../../render/catArt';
 import { DPR } from '../../render/hidpi';
 import { inkOverlays } from '../../render/cartoon/overlays';
-import { CARTOON } from '../../render/style';
+import { DRAWN } from '../../render/style';
 import { aoKey, BLOCK_ORIGIN_Y, decoKey, ensureBlockTexture, ensureWallLine, flushAtlas, rimKey, tex, waterRectKey, WAVE } from '../../render/outdoorTextures';
 import type { BlockKind } from '../../render/outdoorArt';
 import { TEX } from '../../render/placeholders';
@@ -57,7 +57,7 @@ export class Diorama {
     // Water fills the view (in design units; the camera is zoomed by DPR).
     this.water = scene.add.tileSprite(0, 0, width / DPR + 64, height / DPR + 64, waterRectKey(0)).setOrigin(0).setTileScale(1 / DPR).setDepth(-10);
 
-    if (CARTOON)
+    if (DRAWN)
       for (let i = 0; i < 26; i++) {
         const wave = scene.add.image(((i * 397) % (width / DPR)) + 10, ((i * 151) % (height / DPR)) + 6, ...tex(scene, WAVE)).setDepth(-9);
         scene.tweens.add({ targets: wave, x: wave.x + 9, duration: 2600 + (i % 5) * 300, yoyo: true, repeat: -1, ease: 'Sine.InOut' });
@@ -74,7 +74,7 @@ export class Diorama {
         parts.push(
           scene.add.image(p.x, p.y, ...ensureBlockTexture(scene, kind, (x + y + z) % 3, { L: y === 3 && z === 0, R: x === 4 && z === 0 })).setOrigin(0.5, BLOCK_ORIGIN_Y),
         );
-        if (CARTOON && top)
+        if (DRAWN && top)
           for (const o of inkOverlays(h, (dx, dy) => CELLS.find((q) => q[0] === x + dx && q[1] === y + dy)?.[2] ?? 0)) {
             const wall = o.kind === 'wall';
             const ref = wall ? ensureWallLine(scene, Math.ceil(o.drop)) : tex(scene, (o.kind === 'rim' ? rimKey : aoKey)(o.edge));

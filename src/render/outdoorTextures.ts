@@ -4,8 +4,8 @@ import { ENEMY_TYPES, type EnemyType, type Material } from '../level/schema';
 import { makeCanvas, penSprite, poly, type Ctx, type Pt } from './canvasKit';
 import { DPR } from './hidpi';
 import * as toon from './cartoon/props';
-import { CARTOON_WATER, drawCartoonAo, drawCartoonBlock, drawCartoonRim, drawCartoonWater, drawShore, drawWallLine, drawWave, SHORE_FRAMES, WALL_LINE_W } from './cartoon/terrain';
-import { CARTOON } from './style';
+import { DRAWN_WATER, drawCartoonAo, drawCartoonBlock, drawCartoonRim, drawCartoonWater, drawShore, drawWallLine, drawWave, SHORE_FRAMES, WALL_LINE_W } from './cartoon/terrain';
+import { DRAWN } from './style';
 import { BLOCK_PAD, BLOCK_TEX_H, bodyFor, drawBlock, type BlockKind, type Wet } from './outdoorArt';
 import { DECO_H, DECO_W, drawDeco, drawFoam, drawWater, drawWaterRect, WATER_FRAMES, type DecoKind, type Edge } from './waterArt';
 import {
@@ -224,7 +224,7 @@ export const blockKey = (kind: BlockKind, variant: number, wet: Wet) => `block-$
 export function ensureBlockTexture(scene: Phaser.Scene, kind: BlockKind, variant: number, wet: Wet): TexRef {
   return addFrame(scene, blockKey(kind, variant, wet), TILE_W, BLOCK_TEX_H, (c) => {
     c.translate(0, BLOCK_PAD);
-    if (CARTOON) drawCartoonBlock(c, kind, variant);
+    if (DRAWN) drawCartoonBlock(c, kind, variant);
     else drawBlock(c, kind, variant, wet);
   });
 }
@@ -254,8 +254,8 @@ export function ensureColumnTexture(
       c.save();
       c.translate(0, BLOCK_PAD + (h - 1 - z) * TILE_Z);
       const kind: BlockKind = z === h - 1 ? material : `body:${bodyFor(material, h - 1 - z)}`;
-      if (CARTOON) {
-        drawCartoonBlock(c, kind, variant);
+      if (DRAWN) {
+        drawCartoonBlock(c, kind, variant, h - 1 - z);
         c.restore();
         continue; // flat colours: heights are told apart by the ink lines
       }
@@ -315,43 +315,43 @@ function addStandalone(scene: Phaser.Scene, key: string, w: number, h: number, d
 /** Generates every fixed outdoor texture (props, water, hazards, enemies, decorations, edge overlays). */
 export function generateOutdoorTextures(scene: Phaser.Scene): void {
   const add = (name: string, w: number, h: number, draw: (c: Ctx) => void) => addFrame(scene, name, w, h, draw);
-  add(OUT.fish, 26, 16, CARTOON ? toon.fish : drawFish);
-  add(OUT.bowl, 34, 23, (c) => (CARTOON ? toon.bowl : drawBowl)(c, false));
-  add(OUT.bowlActive, 34, 23, (c) => (CARTOON ? toon.bowl : drawBowl)(c, true));
-  add(OUT.kennelLocked, 64, 64, (c) => (CARTOON ? toon.kennel : drawKennel)(c, false));
-  add(OUT.kennelOpen, 64, 64, (c) => (CARTOON ? toon.kennel : drawKennel)(c, true));
-  add(OUT.crate, TILE_W, TILE_H + TILE_Z, CARTOON ? toon.crate : drawCrate);
-  add(OUT.cushion, TILE_W, TILE_H + MUSHROOM_PX, CARTOON ? toon.mushroom : drawMushroom);
-  add(OUT.slab, TILE_W, TILE_H + TILE_Z / 4, (c) => (CARTOON ? toon.raft : drawRaft)(c, TILE_Z / 4));
-  add(OUT.crumble, TILE_W, TILE_H + TILE_Z / 4, (c) => (CARTOON ? toon.crumble : drawCrumble)(c, TILE_Z / 4));
-  add(OUT.leverOff, 40, 44, (c) => (CARTOON ? toon.lever : drawLever)(c, false));
-  add(OUT.leverOn, 40, 44, (c) => (CARTOON ? toon.lever : drawLever)(c, true));
+  add(OUT.fish, 26, 16, DRAWN ? toon.fish : drawFish);
+  add(OUT.bowl, 34, 23, (c) => (DRAWN ? toon.bowl : drawBowl)(c, false));
+  add(OUT.bowlActive, 34, 23, (c) => (DRAWN ? toon.bowl : drawBowl)(c, true));
+  add(OUT.kennelLocked, 64, 64, (c) => (DRAWN ? toon.kennel : drawKennel)(c, false));
+  add(OUT.kennelOpen, 64, 64, (c) => (DRAWN ? toon.kennel : drawKennel)(c, true));
+  add(OUT.crate, TILE_W, TILE_H + TILE_Z, DRAWN ? toon.crate : drawCrate);
+  add(OUT.cushion, TILE_W, TILE_H + MUSHROOM_PX, DRAWN ? toon.mushroom : drawMushroom);
+  add(OUT.slab, TILE_W, TILE_H + TILE_Z / 4, (c) => (DRAWN ? toon.raft : drawRaft)(c, TILE_Z / 4));
+  add(OUT.crumble, TILE_W, TILE_H + TILE_Z / 4, (c) => (DRAWN ? toon.crumble : drawCrumble)(c, TILE_Z / 4));
+  add(OUT.leverOff, 40, 44, (c) => (DRAWN ? toon.lever : drawLever)(c, false));
+  add(OUT.leverOn, 40, 44, (c) => (DRAWN ? toon.lever : drawLever)(c, true));
   add(OUT.gate, TILE_W, TILE_H + GATE_BLOCKS * TILE_Z + 8, (c) => {
     c.translate(0, 8);
-    if (CARTOON) toon.gate(c, GATE_BLOCKS * TILE_Z);
+    if (DRAWN) toon.gate(c, GATE_BLOCKS * TILE_Z);
     else drawGate(c);
   });
-  add(OUT.leaf, 10, 6, CARTOON ? toon.leaf : drawLeaf);
-  add(OUT.bell, 24, 28, CARTOON ? toon.bell : drawBell);
-  add(OUT.stone, 12, 10, CARTOON ? toon.stone : drawStone);
-  add(OUT.plate, TILE_W, TILE_H, CARTOON ? toon.plate : drawPlate);
-  add(OUT.paw, 20, 16, CARTOON ? toon.paw : drawPawPrint);
-  add(OUT.brambles, TILE_W, TILE_H + HAZARD_PAD, (c) => (CARTOON ? toon.brambles : drawBrambles)(c));
-  add(OUT.thistles, TILE_W, TILE_H + HAZARD_PAD, (c) => (CARTOON ? toon.thistles : drawThistles)(c));
-  add(OUT.mud, TILE_W, TILE_H + HAZARD_PAD, (c) => (CARTOON ? toon.mud : drawMud)(c));
+  add(OUT.leaf, 10, 6, DRAWN ? toon.leaf : drawLeaf);
+  add(OUT.bell, 24, 28, DRAWN ? toon.bell : drawBell);
+  add(OUT.stone, 12, 10, DRAWN ? toon.stone : drawStone);
+  add(OUT.plate, TILE_W, TILE_H, DRAWN ? toon.plate : drawPlate);
+  add(OUT.paw, 20, 16, DRAWN ? toon.paw : drawPawPrint);
+  add(OUT.brambles, TILE_W, TILE_H + HAZARD_PAD, (c) => (DRAWN ? toon.brambles : drawBrambles)(c));
+  add(OUT.thistles, TILE_W, TILE_H + HAZARD_PAD, (c) => (DRAWN ? toon.thistles : drawThistles)(c));
+  add(OUT.mud, TILE_W, TILE_H + HAZARD_PAD, (c) => (DRAWN ? toon.mud : drawMud)(c));
   for (const e of EDGES) {
-    add(rimKey(e), TILE_W, TILE_H, (c) => (CARTOON ? drawCartoonRim : drawRim)(c, e));
-    add(aoKey(e), TILE_W, TILE_H, (c) => (CARTOON ? drawCartoonAo : drawAo)(c, e));
+    add(rimKey(e), TILE_W, TILE_H, (c) => (DRAWN ? drawCartoonRim : drawRim)(c, e));
+    add(aoKey(e), TILE_W, TILE_H, (c) => (DRAWN ? drawCartoonAo : drawAo)(c, e));
   }
 
-  if (CARTOON) add(WAVE, 32, 10, drawWave);
+  if (DRAWN) add(WAVE, 32, 10, drawWave);
   for (let f = 0; f < WATER_FRAMES; f++) {
-    if (CARTOON) {
+    if (DRAWN) {
       // Flat water: the waves are sprites of their own and the shore has its own frames.
       add(waterKey(f, false), TILE_W, TILE_H, drawCartoonWater);
       add(waterKey(f, true), TILE_W, TILE_H, drawCartoonWater);
       addStandalone(scene, waterRectKey(f), TILE_W, TILE_H, (c) => {
-        c.fillStyle = CARTOON_WATER;
+        c.fillStyle = DRAWN_WATER;
         c.fillRect(0, 0, TILE_W, TILE_H);
       });
       continue;
@@ -375,7 +375,7 @@ export function generateOutdoorTextures(scene: Phaser.Scene): void {
     }
 
   DECO_KINDS.forEach((kind, k) => {
-    for (let v = 0; v < DECO_VARIANTS; v++) add(decoKey(kind, v), DECO_W, DECO_H, (c) => (CARTOON ? toon.deco : drawDeco)(c, kind, 31 + v * 10 + k));
+    for (let v = 0; v < DECO_VARIANTS; v++) add(decoKey(kind, v), DECO_W, DECO_H, (c) => (DRAWN ? toon.deco : drawDeco)(c, kind, 31 + v * 10 + k));
   });
   flushAtlas(scene);
 }

@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import type { Mood } from '../level/schema';
 import { LOW_QUALITY } from './quality';
+import { THEME } from './cartoon/theme';
+import { DRAWN } from './style';
 
 const IRIS_COLOR = 0x1d1a24;
 const IRIS_OPEN_RADIUS = 520;
@@ -55,7 +57,7 @@ const MOOD_COLOR: Record<Mood, number> = {
 export function applyMood(scene: Phaser.Scene, mood: Mood | null): void {
   if (!mood || LOW_QUALITY) return;
   scene.add
-    .rectangle(0, 0, 8000, 8000, MOOD_COLOR[mood], 1)
+    .rectangle(0, 0, 8000, 8000, DRAWN ? THEME.mood(MOOD_COLOR[mood]) : MOOD_COLOR[mood], 1)
     .setScrollFactor(0)
     .setDepth(1.5e7)
     .setBlendMode(Phaser.BlendModes.MULTIPLY);
