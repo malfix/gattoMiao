@@ -89,5 +89,18 @@
       "speed": 1.3
     }
   ],
-  "hints": ["I gatti del vicolo scattano verso di te e poi si stancano: colpiscili allora"]
+  "hints": ["I gatti del vicolo scattano verso di te e poi si stancano: colpiscili allora"],
+  "vases": [
+    {
+      "x": 10,
+      "y": 6
+    }
+  ],
+  "friend": {
+    "x": 4,
+    "y": 9,
+    "id": "ombretta",
+    "want": "nemici",
+    "n": 2
+  }
 }

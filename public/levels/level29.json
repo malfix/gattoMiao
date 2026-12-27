@@ -73,5 +73,13 @@
       "b": [17, 6]
     }
   ],
-  "hints": ["Scatole di cartone: entra in una...", "...e sbuchi da quella col nastro dello stesso colore"]
+  "hints": ["Scatole di cartone: entra in una...", "...e sbuchi da quella col nastro dello stesso colore"],
+  "friend": {
+    "x": 1,
+    "y": 2,
+    "id": "scatolo",
+    "want": "oggetto",
+    "thing": "cuscino",
+    "at": [13, 0]
+  }
 }

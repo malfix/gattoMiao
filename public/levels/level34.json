@@ -109,5 +109,12 @@
       "speed": 1.5
     }
   ],
-  "hints": ["Se la passerella si spegne cadi sul prato: niente acqua qui sotto"]
+  "hints": ["Se la passerella si spegne cadi sul prato: niente acqua qui sotto"],
+  "powers": [
+    {
+      "x": 3,
+      "y": 9,
+      "kind": "lucciola"
+    }
+  ]
 }

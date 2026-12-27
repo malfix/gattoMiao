@@ -226,5 +226,12 @@
       "off": 2
     }
   ],
-  "hints": ["Sul ghiaccio si scivola: frena in anticipo!", "Nel fango sei lento: il granchio no"]
+  "hints": ["Sul ghiaccio si scivola: frena in anticipo!", "Nel fango sei lento: il granchio no"],
+  "powers": [
+    {
+      "x": 4,
+      "y": 13,
+      "kind": "erba"
+    }
+  ]
 }

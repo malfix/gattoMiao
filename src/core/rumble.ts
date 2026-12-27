@@ -41,6 +41,8 @@ export const RUMBLE = {
   fish: { strong: 0, weak: 0.12, ms: 30 },
   /** Golden bell or paw print: a small reward. */
   bell: { strong: 0.15, weak: 0.4, ms: 120 },
+  /** The voice: a short purr in the throat. */
+  meow: { strong: 0, weak: 0.22, ms: 90, phone: 12 },
   checkpoint: { strong: 0.1, weak: 0.3, ms: 100 },
   /** Last fish taken, the cat bed opens. */
   exitOpen: { strong: 0.2, weak: 0.35, ms: 150 },

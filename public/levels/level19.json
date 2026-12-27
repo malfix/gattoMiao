@@ -71,5 +71,12 @@
       "y": 4
     }
   ],
-  "hints": ["Le tegole scivolano: frena prima del bordo!"]
+  "hints": ["Le tegole scivolano: frena prima del bordo!"],
+  "powers": [
+    {
+      "x": 2,
+      "y": 9,
+      "kind": "piuma"
+    }
+  ]
 }

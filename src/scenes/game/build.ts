@@ -20,6 +20,7 @@ import { BOX_TAPE, CardBox } from '../../entities/CardBox';
 import { makeBoxPairs } from '../../core/boxes';
 import { heightAt, type Level } from '../../level/loader';
 import type { GameScene } from '../GameScene';
+import { Life } from './life';
 
 /** Creates every level entity of the scene's level (everything but the cat). */
 export function buildEntities(s: GameScene, level: Level): void {
@@ -64,6 +65,7 @@ export function buildEntities(s: GameScene, level: Level): void {
       s.bell = new Bell(s, c.x, c.y, level.bell.z ?? c.z);
     }
     for (const w of level.winds) s.winds.push(new Wind(s, w, (x, y) => world.surfaceBelow(x, y, 99) ?? 0));
+    s.life = new Life(s, level);
     const e = s.cellTop(level.exit);
     s.exit = new Exit(s, e.x, e.y, e.z, isExitOpen(state));
 

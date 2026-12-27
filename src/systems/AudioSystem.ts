@@ -7,6 +7,10 @@ import type { StepKind } from '../core/footsteps';
  * The AudioContext is created lazily and resumed on the first user gesture (browser autoplay rules).
  */
 export type Sfx =
+  | 'meow'
+  | 'smash'
+  | 'power'
+  | 'powerOver'
   | 'jump'
   | 'doubleJump'
   | 'dash'
@@ -339,6 +343,19 @@ class AudioSystem {
       case 'screech': // the seagull aims: a falling cry
         this.tone('sawtooth', 1400, 900, 0.18, 0.18);
         return this.tone('sawtooth', 1250, 700, 0.22, 0.16, 0.16);
+      case 'meow': // rises, holds, falls: a question
+        this.tone('sawtooth', 520, 880, 0.12, 0.3);
+        this.tone('sawtooth', 880, 820, 0.14, 0.3, 0.11);
+        return this.tone('sawtooth', 820, 430, 0.24, 0.26, 0.24);
+      case 'smash': // pottery
+        this.noise(0.25, 0.7, 1800);
+        [1900, 1400, 2300].forEach((f, i) => this.tone('triangle', f, f * 0.6, 0.12, 0.25, i * 0.04));
+        return;
+      case 'power':
+        [440, 660, 880, 1320].forEach((f, i) => this.tone('sine', f, f * 1.05, 0.14, 0.35, i * 0.05));
+        return;
+      case 'powerOver':
+        return this.tone('sine', 700, 300, 0.25, 0.3);
       case 'purr': // a low rumble in a few pulses
         for (let i = 0; i < 5; i++) this.tone('sawtooth', 48, 42, 0.14, 0.12, i * 0.16);
         return this.noise(0.8, 0.05, 60);

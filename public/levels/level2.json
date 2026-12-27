@@ -151,5 +151,22 @@
     "L'acqua è troppo larga per il doppio salto...",
     "Salta, doppio salto, poi {dash} per lo scatto!",
     "{scratch}: graffia ricci e granchi"
+  ],
+  "vases": [
+    {
+      "x": 3,
+      "y": 5
+    },
+    {
+      "x": 1,
+      "y": 5
+    }
+  ],
+  "powers": [
+    {
+      "x": 2,
+      "y": 13,
+      "kind": "erba"
+    }
   ]
 }

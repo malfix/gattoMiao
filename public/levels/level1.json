@@ -91,5 +91,11 @@
     "{jump}: salta — premi di nuovo in aria per il doppio salto",
     "{scratch}: graffia la cassetta!",
     "Raccogli 5 pesci per aprire la cuccia: due sono oltre il canale"
-  ]
+  ],
+  "friend": {
+    "x": 5,
+    "y": 10,
+    "id": "miele",
+    "want": "miao"
+  }
 }

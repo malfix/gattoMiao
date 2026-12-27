@@ -6,6 +6,7 @@
 // shore become sand automatically (see `shore`).
 // Hints may use {move} {up} {down} {left} {right} {jump} {dash} {scratch} {pause}: the game shows the player's keys.
 import { writeFileSync } from 'node:fs';
+import { withLife } from './life.mjs';
 
 const parse = (rows) => rows.map((r) => [...r.replace(/\s/g, '')].map((c) => (c === '.' ? 0 : Number(c))));
 const fmt = (o) => JSON.stringify(o, null, 2).replace(/\[\s+([^\[\]{}]*?)\s+\]/g, (_, s) => `[${s.replace(/\s+/g, ' ')}]`);
@@ -13,7 +14,7 @@ const tilesBy = (heights, fn) => heights.map((row, y) => row.map((h, x) => fn(x,
 // True for a height-1 cell next to water (4-neighbours, map edge excluded).
 const shore = (heights, x, y) =>
   heights[y][x] === 1 && [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dx, dy]) => heights[y + dy]?.[x + dx] === 0);
-const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`, import.meta.url), fmt(lvl) + '\n');
+const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`, import.meta.url), fmt(withLife(n, lvl)) + '\n');
 
 // ---------------- Level 1: Il prato (tutorial)
 {

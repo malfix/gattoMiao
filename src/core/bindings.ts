@@ -5,7 +5,7 @@
 
 import { t } from './i18n';
 
-export const PAD_ACTIONS = ['jump', 'dash', 'scratch', 'rotateLeft', 'rotateRight', 'pause'] as const;
+export const PAD_ACTIONS = ['jump', 'dash', 'scratch', 'meow', 'rotateLeft', 'rotateRight', 'pause'] as const;
 export type PadAction = (typeof PAD_ACTIONS)[number];
 export type PadBindings = Record<PadAction, number[]>;
 
@@ -37,13 +37,14 @@ export const DEFAULT_PAD_BINDINGS: Readonly<PadBindings> = Object.freeze({
   jump: [0],
   dash: [1],
   scratch: [2],
+  meow: [3],
   rotateLeft: [4],
   rotateRight: [5],
   pause: [9],
 });
 
 /** Buttons tried for an action added after the bindings were saved, when its defaults are taken. */
-const FALLBACK_BUTTONS: Partial<Record<PadAction, number[]>> = { rotateLeft: [6], rotateRight: [7] };
+const FALLBACK_BUTTONS: Partial<Record<PadAction, number[]>> = { rotateLeft: [6], rotateRight: [7], meow: [10, 11] };
 
 export const cloneBindings = (b: Readonly<PadBindings>): PadBindings =>
   Object.fromEntries(PAD_ACTIONS.map((a) => [a, [...b[a]]])) as PadBindings;

@@ -6,7 +6,7 @@
 
 import { t } from './i18n';
 
-export const KEY_ACTIONS = ['up', 'down', 'left', 'right', 'jump', 'dash', 'scratch', 'rotateLeft', 'rotateRight', 'pause'] as const;
+export const KEY_ACTIONS = ['up', 'down', 'left', 'right', 'jump', 'dash', 'scratch', 'meow', 'rotateLeft', 'rotateRight', 'pause'] as const;
 export type KeyAction = (typeof KEY_ACTIONS)[number];
 export type KeySlots = [string | null, string | null];
 export type KeyBindings = Record<KeyAction, KeySlots>;
@@ -22,6 +22,7 @@ export const DEFAULT_KEY_BINDINGS: Readonly<KeyBindings> = Object.freeze({
   jump: ['Space', null],
   dash: ['KeyK', 'ShiftLeft'],
   scratch: ['KeyJ', null],
+  meow: ['KeyL', null],
   rotateLeft: ['KeyQ', null],
   rotateRight: ['KeyE', null],
   pause: ['Escape', null],

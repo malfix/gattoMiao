@@ -133,7 +133,40 @@ export const BOSS_KINDS = ['gabbiano', 'corvo', 'gufo'] as const;
 export type BossKind = (typeof BOSS_KINDS)[number];
 
 /** Level file as authored (public/levels/*.json). Array fields are optional there. */
+/** What lies on the ground waiting for the cat (core/powers.ts): one kind per world. */
+export const POWER_KINDS = ['erba', 'gomitolo', 'piuma', 'lucciola', 'ombra'] as const;
+export type PowerKind = (typeof POWER_KINDS)[number];
+export interface PowerDef extends CellPoint {
+  kind: PowerKind;
+  /** Yarn ball only: the cells it rolls over, in order, at the height of its own cell. */
+  cells?: [number, number][];
+}
+
+/** A vase to push around and off ledges (core/vases.ts). */
+export interface VaseDef extends CellPoint {
+  /** Holds what the level's friend has lost. */
+  contains?: 'oggetto';
+}
+
+/** Lost things (and their drawings, render/lifeArt.ts). */
+export const LOST_THINGS = ['topolino', 'sciarpa', 'stella', 'cuscino', 'lanterna'] as const;
+export type LostThing = (typeof LOST_THINGS)[number];
+
+/** A cat to meet, with a small request (core/friends.ts): a meow, a lost thing, `n` enemies out of the way. */
+export interface FriendDef extends CellPoint {
+  id: string;
+  want: 'miao' | 'oggetto' | 'nemici';
+  n?: number;
+  thing?: LostThing;
+  /** Where the lost thing is, unless a vase holds it. */
+  at?: [number, number];
+}
+
 export interface LevelData {
+  /** Vases, powers and a friend are extras: a level must be playable without them. */
+  vases?: VaseDef[];
+  powers?: PowerDef[];
+  friend?: FriendDef;
   name: string;
   /** heights[y][x]: column height of cell (x, y). 0 = water (falling in costs a life). */
   heights: number[][];

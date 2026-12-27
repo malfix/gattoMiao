@@ -189,5 +189,12 @@
   "hints": [
     "{scratch}: graffia la leva!",
     "Le leve alzano ponti e abbassano palizzate"
+  ],
+  "powers": [
+    {
+      "x": 4,
+      "y": 11,
+      "kind": "erba"
+    }
   ]
 }

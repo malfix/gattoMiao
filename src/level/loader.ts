@@ -23,8 +23,14 @@ import {
   type LightBridgeDef,
   type BoxPairDef,
   type BossKind,
+  type VaseDef,
+  type PowerDef,
+  type FriendDef,
+  LOST_THINGS,
+  POWER_KINDS,
   BOSS_KINDS,
 } from './schema';
+import { isFriendId } from '../core/friends';
 
 export class LevelError extends Error {
   constructor(
@@ -65,6 +71,9 @@ export interface Level {
   boxes: BoxPairDef[];
   plates: PlateDef[];
   tide: TideDef | null;
+  vases: VaseDef[];
+  powers: PowerDef[];
+  friend: FriendDef | null;
   hints: string[];
   /** Target time in seconds for the time star, if any. */
   par: number | null;
@@ -410,6 +419,47 @@ export function parseLevel(raw: unknown): Level {
     else tide = { dry: td.dry, wet: td.wet };
   }
 
+  const vases: VaseDef[] = list('vases').flatMap((v, i) => {
+    const p = cell(v, `vases[${i}]`, { solid: true });
+    if (!p || !isObj(v)) return [];
+    if (v.contains !== undefined && v.contains !== 'oggetto') fail(`vases[${i}].contains: must be "oggetto" or left out`);
+    return [v.contains === 'oggetto' ? { ...p, contains: 'oggetto' } : p];
+  });
+
+  const powers: PowerDef[] = list('powers').flatMap((v, i): PowerDef[] => {
+    const where = `powers[${i}]`;
+    const p = cell(v, where, { solid: true });
+    if (!p || !isObj(v)) return [];
+    const kind = POWER_KINDS.find((k) => k === v.kind);
+    if (!kind) return void fail(`${where}.kind: must be one of ${POWER_KINDS.join(', ')}`), [];
+    if (kind !== 'gomitolo') return [{ ...p, kind }];
+    const cs = cells(v.cells, `${where}.cells`);
+    if (!cs.length) fail(`${where}.cells: a yarn ball needs the cells it rolls over`);
+    for (const [x, y] of cs) if (h(x, y) >= h(p.x, p.y)) fail(`${where}.cells: (${x},${y}) terrain reaches the yarn`);
+    return [{ ...p, kind, cells: cs }];
+  });
+
+  let friend: FriendDef | null = null;
+  if (raw.friend !== undefined) {
+    const v = raw.friend;
+    const p = cell(v, 'friend', { solid: true });
+    if (p && isObj(v)) {
+      const want = (['miao', 'oggetto', 'nemici'] as const).find((w) => w === v.want);
+      const thing = LOST_THINGS.find((x) => x === v.thing);
+      const at = v.at === undefined ? undefined : cells([v.at], 'friend.at')[0];
+      if (!isFriendId(v.id)) fail('friend.id: unknown friend');
+      if (!want) fail('friend.want: must be miao, oggetto or nemici');
+      if (want === 'oggetto' && !thing) fail(`friend.thing: must be one of ${LOST_THINGS.join(', ')}`);
+      if (want === 'oggetto' && !at && !vases.some((x) => x.contains)) fail('friend.at: say where the lost thing is, or put it in a vase');
+      if (v.n !== undefined && (!isInt(v.n) || v.n < 1)) fail('friend.n: must be an integer > 0');
+      if (want === 'nemici' && (isInt(v.n) ? v.n : 1) > enemies.length) fail('friend.n: more enemies than the level has');
+      friend = { ...p, id: String(v.id), want: want ?? 'miao' };
+      if (isInt(v.n)) friend.n = v.n;
+      if (thing) friend.thing = thing;
+      if (at) friend.at = at;
+    }
+  }
+
   const hints = list('hints').flatMap((v, i) => {
     if (typeof v !== 'string') return void fail(`hints[${i}]: must be a string`), [];
     return [v];
@@ -431,7 +481,7 @@ export function parseLevel(raw: unknown): Level {
   if (exit.requires > total) fail(`exit.requires: needs ${exit.requires} fish but the level only has ${total}`);
 
   if (problems.length) throw new LevelError(name, problems);
-  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, bell, boss, crumbles, switches, winds, movingCushions, ropes, lightBridges, boxes, plates, tide, hints, par, mood };
+  return { name, width, depth, heights, materials, spawn, exit, fish, checkpoints, breakables, hazards, enemies, platforms, cushions, bell, boss, crumbles, switches, winds, movingCushions, ropes, lightBridges, boxes, plates, tide, vases, powers, friend, hints, par, mood };
 }
 
 export type { LevelData };

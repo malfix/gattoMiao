@@ -7,8 +7,8 @@ import { touchInput } from './touchInput';
 
 const DEADZONE = 0.25;
 
-type Action = 'jump' | 'dash' | 'scratch';
-const EDGE_ACTIONS: readonly Action[] = ['jump', 'dash', 'scratch'];
+type Action = 'jump' | 'dash' | 'scratch' | 'meow';
+const EDGE_ACTIONS: readonly Action[] = ['jump', 'dash', 'scratch', 'meow'];
 
 /**
  * Keyboard + gamepad + touch → abstract actions, using the remappable bindings.
@@ -20,8 +20,8 @@ const EDGE_ACTIONS: readonly Action[] = ['jump', 'dash', 'scratch'];
 export class InputSystem {
   /** Codes of the keys currently held. */
   private held = new Set<string>();
-  private latched: Record<Action, boolean> = { jump: false, dash: false, scratch: false };
-  private prevPad: Record<Action, boolean> = { jump: false, dash: false, scratch: false };
+  private latched: Record<Action, boolean> = { jump: false, dash: false, scratch: false, meow: false };
+  private prevPad: Record<Action, boolean> = { jump: false, dash: false, scratch: false, meow: false };
   private prevPadTurn = { rotateLeft: false, rotateRight: false };
   /** View turns asked for since the last consumeTurn(): -1 per ⟲, +1 per ⟳. */
   private turns = 0;
@@ -68,6 +68,7 @@ export class InputSystem {
       jump: padBindings.isDown(pad, 'jump'),
       dash: padBindings.isDown(pad, 'dash'),
       scratch: padBindings.isDown(pad, 'scratch'),
+      meow: padBindings.isDown(pad, 'meow'),
     };
     for (const k of EDGE_ACTIONS) {
       if (now[k] && !this.prevPad[k]) this.latched[k] = true;
@@ -130,8 +131,9 @@ export class InputSystem {
       jumpHeld,
       dashPressed: this.latched.dash || tap.dash,
       scratchPressed: this.latched.scratch || tap.scratch,
+      meowPressed: this.latched.meow || tap.meow,
     };
-    this.latched.jump = this.latched.dash = this.latched.scratch = false;
+    this.latched.jump = this.latched.dash = this.latched.scratch = this.latched.meow = false;
     return out;
   }
 }

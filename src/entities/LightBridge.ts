@@ -56,11 +56,11 @@ export class LightBridge {
 
   /**
    * Called every step with the current view and the cat's box. Returns 'on' / 'off' when the
-   * bridge lights up or goes dark this step.
+   * bridge lights up or goes dark this step. `forced`: there whatever the view (the firefly).
    */
-  update(dt: number, view: number, catBox: Box3): 'on' | 'off' | null {
+  update(dt: number, view: number, catBox: Box3, forced = false): 'on' | 'off' | null {
     this.time += dt;
-    const want = bridgeSolidIn(this.def, view);
+    const want = forced || bridgeSolidIn(this.def, view);
     let event: 'on' | 'off' | null = null;
     if (want && !this.lit) {
       this.lit = true;

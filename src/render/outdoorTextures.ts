@@ -26,6 +26,7 @@ import {
   drawRaft,
   drawStone,
 } from './propArt';
+import { drawThing, drawVase, LIFE_THINGS, THING_PX, thingKey, VASE_PX, VASE_W } from './lifeArt';
 import { drawBrambles, drawMud, drawThistles, HAZARD_PAD } from './hazardArt';
 import { drawEnemy, ENEMY_FEET_Y, ENEMY_FRAMES, ENEMY_H, ENEMY_W } from './enemyArt';
 import { CROW_PALETTE, drawGull, GULL_BODY, GULL_FEET_Y, GULL_FRAMES, GULL_H, GULL_PALETTE, GULL_W, OWL_PALETTE, type GullPalette } from './gullArt';
@@ -183,6 +184,7 @@ export const OUT = {
   stone: 'stone',
   plate: 'plate',
   paw: 'paw',
+  vase: 'vase',
 } as const;
 
 /** Boss bird frame (see gullArt for the frame indices); each kind of bird has its own palette. */
@@ -336,6 +338,8 @@ export function generateOutdoorTextures(scene: Phaser.Scene): void {
   add(OUT.stone, 12, 10, DRAWN ? toon.stone : drawStone);
   add(OUT.plate, TILE_W, TILE_H, DRAWN ? toon.plate : drawPlate);
   add(OUT.paw, 20, 16, DRAWN ? toon.paw : drawPawPrint);
+  add(OUT.vase, VASE_W, VASE_PX, drawVase);
+  for (const k of LIFE_THINGS) add(thingKey(k), THING_PX, THING_PX, (c) => drawThing(c, k));
   add(OUT.brambles, TILE_W, TILE_H + HAZARD_PAD, (c) => (DRAWN ? toon.brambles : drawBrambles)(c));
   add(OUT.thistles, TILE_W, TILE_H + HAZARD_PAD, (c) => (DRAWN ? toon.thistles : drawThistles)(c));
   add(OUT.mud, TILE_W, TILE_H + HAZARD_PAD, (c) => (DRAWN ? toon.mud : drawMud)(c));

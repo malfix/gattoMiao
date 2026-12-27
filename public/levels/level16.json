@@ -115,5 +115,25 @@
       "speed": 1.5
     }
   ],
-  "hints": ["Fungo, poi corrente: sali fino in cima alla cascata"]
+  "hints": ["Fungo, poi corrente: sali fino in cima alla cascata"],
+  "powers": [
+    {
+      "x": 5,
+      "y": 9,
+      "kind": "gomitolo",
+      "cells": [
+        [6, 9],
+        [7, 9],
+        [8, 9],
+        [9, 9]
+      ]
+    }
+  ],
+  "friend": {
+    "x": 11,
+    "y": 9,
+    "id": "goccia",
+    "want": "nemici",
+    "n": 1
+  }
 }

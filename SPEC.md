@@ -16,6 +16,7 @@ Platform 3D in vista isometrica. Gatto attraversa livelli all'aperto a più alte
 | Salto / doppio salto | Spazio | A |
 | Graffio | J | X |
 | Dash | K / Shift | B |
+| Miao | L | Y |
 | Ruota vista ⟲ / ⟳ (90°) | Q / E | LB / RB |
 | Pausa | Esc | Start |
 | Audio on/off | M | — |
@@ -203,6 +204,17 @@ Arrampicata.
   - **Comandi in basso** solo per il dispositivo in uso: una riga di tastiera, oppure del gamepad se collegato, niente sugli schermi touch. Le lettere delle scorciatoie stanno nell'angolo delle schede (non su touch).
   - Navigazione: frecce su/giù tra le righe, ←/→ tra le schede, Invio/A; schede alte 86 px (pulsante principale 62, «Altro» 42), comode al tocco. Entrata a cascata.
   - **«Tocca o premi un tasto per iniziare»** alla prima apertura della sessione (sblocca l'audio; mai con `?debug`). **Versione** in basso a destra (`package.json`, `__APP_VERSION__`) e, una volta dopo un aggiornamento, «✨ Novità» con le voci di `core/changelog.ts` (non per un giocatore nuovo).
+
+## Miao, vasi, poteri, amici
+
+Tutto facoltativo: `src/level/graph.ts` non ne tiene conto, quindi un livello deve restare finibile senza. Campi del livello:
+
+- `vases: [{ x, y, contains?: "oggetto" }]`: si rompe se cade di almeno una cella; torna dopo 9 s (25 s se resta in giro).
+- `powers: [{ x, y, kind, cells? }]`: `erba` 14 s, `piuma` 15 s, `lucciola` 14 s, `ombra` 10 s, poi ricrescono;
+  `gomitolo` copre `cells` alla quota della sua cella, fino a fine livello. Si perdono quando il gatto è colpito.
+- `friend: { x, y, id, want: "miao" | "oggetto" | "nemici", n?, thing?, at? }`: uno per livello; l'oggetto perso sta in `at` o in un vaso.
+
+I boss non sentono il miao e vedono il gatto anche con l'ombra.
 
 ## Rotazione della vista
 - Q / E (gamepad LB / RB, touch ⟲ ⟳ sotto la pausa) ruotano la vista di 90° in senso antiorario / orario. Ogni livello parte nella vista con cui è stato disegnato.

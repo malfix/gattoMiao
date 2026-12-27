@@ -3,6 +3,7 @@ import { setupView, VIEW } from '../render/hidpi';
 import { newRun, type RunState } from '../core/rules';
 import { audio } from '../systems/AudioSystem';
 import { t } from '../core/i18n';
+import { friendStore } from '../systems/friendStore';
 
 const TITLE = { fontFamily: 'monospace', fontSize: '56px', color: '#ffd27f', stroke: '#1d1a24', strokeThickness: 8 };
 const BODY = { fontFamily: 'monospace', fontSize: '22px', color: '#fff4dc' };
@@ -89,10 +90,11 @@ export class WinScene extends EndScene {
     super.create();
     audio.play('win');
   }
+  /** On to the moon party, if anybody is coming. */
   protected next(): void {
-    this.scene.start('Menu');
+    this.scene.start(friendStore.count() ? 'Friends' : 'Menu');
   }
   protected lines(run: RunState | undefined): string[] {
-    return [t('end.winText'), t('end.winStats', { fish: run?.totalFish ?? 0, lives: run?.lives ?? 0 })];
+    return [t('end.winText'), t('end.winStats', { fish: run?.totalFish ?? 0, lives: run?.lives ?? 0 }), ...(friendStore.count() ? [t('end.party', { n: friendStore.count(), total: friendStore.total })] : [])];
   }
 }

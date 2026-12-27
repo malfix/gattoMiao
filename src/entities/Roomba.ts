@@ -101,12 +101,17 @@ export class Roomba {
     this.animate(moved > 1e-6);
   }
 
-  /** A "!" over a crab that has spotted the cat. */
-  private exclaim(): void {
+  /** Heard a meow. */
+  wonder(): void {
+    this.exclaim('?');
+  }
+
+  /** A "!" over a crab that has spotted the cat (a "?" if it only heard it). */
+  private exclaim(mark = '!'): void {
     this.bang?.destroy();
     const s = this.sprite;
     this.bang = this.scene.add
-      .text(s.x, s.y - 30, '!', { fontFamily: 'sans-serif', fontSize: '20px', fontStyle: 'bold', color: '#ffe066', stroke: '#2b2118', strokeThickness: 4 })
+      .text(s.x, s.y - 30, mark, { fontFamily: 'sans-serif', fontSize: '20px', fontStyle: 'bold', color: '#ffe066', stroke: '#2b2118', strokeThickness: 4 })
       .setOrigin(0.5, 1)
       .setDepth(s.depth + 1)
       .setResolution(2);

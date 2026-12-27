@@ -100,7 +100,7 @@ export function touchContacts(s: GameScene, bossHurt: boolean): void {
       }
     }
 
-    if (bossHurt || s.roombas.some((r) => r.harmful && intersects(catBox, r.hitbox))) s.hurt();
+    if (bossHurt || !s.life!.unseen && s.roombas.some((r) => r.harmful && intersects(catBox, r.hitbox))) s.hurt();
     else if (s.hazards.some((h) => intersects(catBox, h.hitbox))) s.hurt();
 
     const cell = s.world!.heightAt(Math.floor(b.x), Math.floor(b.y));

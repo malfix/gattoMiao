@@ -104,5 +104,19 @@
       "speed": 1.3
     }
   ],
-  "hints": ["Di notte i gatti del vicolo sono in giro"]
+  "hints": ["Di notte i gatti del vicolo sono in giro"],
+  "vases": [
+    {
+      "x": 13,
+      "y": 2,
+      "contains": "oggetto"
+    }
+  ],
+  "friend": {
+    "x": 11,
+    "y": 4,
+    "id": "tegola",
+    "want": "oggetto",
+    "thing": "stella"
+  }
 }

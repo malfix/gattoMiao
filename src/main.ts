@@ -20,6 +20,7 @@ import { GalleryScene, importLevelCode } from './scenes/GalleryScene';
 import { MapScene } from './scenes/MapScene';
 import { AlbumScene } from './scenes/AlbumScene';
 import { DailyScene } from './scenes/DailyScene';
+import { FriendsScene } from './scenes/FriendsScene';
 import { StyleScene } from './scenes/StyleScene';
 import { codeFromText } from './core/levelCode';
 import { decodeGhost, ghostCodeFromText } from './core/ghostShare';
@@ -74,7 +75,7 @@ function startGame(playLevel?: string): void {
     },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { gamepad: true },
-    scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, StatsScene, SettingsScene, GalleryScene, MapScene, AlbumScene, DailyScene, StyleScene, GameScene, HudScene, WinScene, GameOverScene],
+    scene: [BootScene, MenuScene, LevelSelectScene, OptionsScene, CatSelectScene, StatsScene, SettingsScene, GalleryScene, MapScene, AlbumScene, DailyScene, StyleScene, FriendsScene, GameScene, HudScene, WinScene, GameOverScene],
   });
 
   setupFullscreen(game);

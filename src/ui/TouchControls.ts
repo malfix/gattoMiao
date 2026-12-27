@@ -15,10 +15,10 @@ const ALPHA_IDLE = DRAWN ? 0.62 : 0.32;
 const ALPHA_DOWN = DRAWN ? 0.95 : 0.7;
 const DEPTH = 1000;
 
-type ButtonId = 'jump' | 'dash' | 'scratch' | 'pause' | 'rotateLeft' | 'rotateRight';
+type ButtonId = 'jump' | 'dash' | 'scratch' | 'meow' | 'pause' | 'rotateLeft' | 'rotateRight';
 
 const B = THEME.buttons;
-const TOON_BUTTONS: Record<ButtonId, number> = { jump: B.jump, dash: B.dash, scratch: B.scratch, pause: B.other, rotateLeft: B.other, rotateRight: B.other };
+const TOON_BUTTONS: Record<ButtonId, number> = { jump: B.jump, dash: B.dash, scratch: B.scratch, meow: B.other, pause: B.other, rotateLeft: B.other, rotateRight: B.other };
 
 interface Button {
   id: ButtonId;
@@ -63,6 +63,8 @@ export class TouchControls {
     this.addButton('jump', w - 88 * k, h - 88 * k, 60 * k, t('touch.jump'));
     this.addButton('dash', w - 222 * k, h - 64 * k, 46 * k, t('touch.dash'));
     this.addButton('scratch', w - 140 * k, h - 214 * k, 46 * k, t('touch.scratch'));
+    // Smaller: the voice is used now and then.
+    this.addButton('meow', w - 252 * k, h - 166 * k, 36 * k, t('touch.meow'));
     this.addButton('pause', w - 40, 70, 26, '❚❚');
     // Turn the view a quarter, under the pause button (small: used now and then).
     this.addButton('rotateLeft', w - 100, 132, 24, '⟲');

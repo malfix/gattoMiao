@@ -32,6 +32,12 @@ export const ICONS: Record<string, string> = {
   rana: '🐸',
   gatto: '🐈‍⬛',
   lever: '🕹️',
+  vase: '🏺',
+  erba: '🌿',
+  gomitolo: '🧶',
+  piuma: '🪶',
+  lucciola: '✨',
+  ombra: '👻',
 };
 
 /** What the editor grid shows besides the level. */
@@ -165,6 +171,18 @@ export function drawEditor(canvas: HTMLCanvasElement, g0: CanvasRenderingContext
   // Point entities.
   for (const h of l.hazards) icon(h.type === 'spikes' ? ICONS.spikes! : ICONS.mud!, h.x, h.y);
   for (const c of l.cushions) icon(ICONS.cushion!, c.x, c.y);
+  for (const v of l.vases ?? []) icon(ICONS.vase!, v.x, v.y);
+  for (const p of l.powers ?? []) {
+    for (const [x, y] of p.cells ?? []) {
+      g.fillStyle = 'rgba(240,98,138,.45)';
+      g.fillRect(x * C + 3, y * C + 3, C - 6, C - 6);
+    }
+    icon(ICONS[p.kind]!, p.x, p.y);
+  }
+  if (l.friend) {
+    icon('😺', l.friend.x, l.friend.y);
+    if (l.friend.at) icon('🎁', l.friend.at[0], l.friend.at[1]);
+  }
   for (const c of l.checkpoints) icon(ICONS.checkpoint!, c.x, c.y);
   for (const b of l.breakables) {
     icon(ICONS.crate!, b.x, b.y);

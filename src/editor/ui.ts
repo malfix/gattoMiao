@@ -20,6 +20,7 @@ export type Tool =
   | 'rope'
   | 'light'
   | 'boxes'
+  | 'gomitolo'
   | 'erase';
 
 export const TOOLS: { id: Tool; icon: string; key?: string }[] = [
@@ -47,6 +48,12 @@ export const TOOLS: { id: Tool; icon: string; key?: string }[] = [
   { id: 'rope', icon: '🪢' },
   { id: 'light', icon: '🏮' },
   { id: 'boxes', icon: '📦↔' },
+  { id: 'vase', icon: ICONS.vase!, key: 'v' },
+  { id: 'erba', icon: ICONS.erba! },
+  { id: 'gomitolo', icon: ICONS.gomitolo! },
+  { id: 'piuma', icon: ICONS.piuma! },
+  { id: 'lucciola', icon: ICONS.lucciola! },
+  { id: 'ombra', icon: ICONS.ombra! },
   { id: 'erase', icon: '🧽', key: 'e' },
 ];
 export const DIRS: { label: string; d: [number, number] }[] = [

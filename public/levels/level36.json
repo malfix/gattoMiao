@@ -115,5 +115,11 @@
       "view": 2
     }
   ],
-  "hints": ["Il gufo! Battilo, poi accendi la passerella verso la cuccia"]
+  "hints": ["Il gufo! Battilo, poi accendi la passerella verso la cuccia"],
+  "vases": [
+    {
+      "x": 3,
+      "y": 12
+    }
+  ]
 }

@@ -90,5 +90,13 @@
       "speed": 1
     }
   ],
-  "hints": ["Un fungo che cammina! Saltaci sopra quando passa", "Tieni premuto il salto sul fungo per arrivare in cima"]
+  "hints": ["Un fungo che cammina! Saltaci sopra quando passa", "Tieni premuto il salto sul fungo per arrivare in cima"],
+  "friend": {
+    "x": 4,
+    "y": 9,
+    "id": "castagna",
+    "want": "oggetto",
+    "thing": "sciarpa",
+    "at": [0, 11]
+  }
 }

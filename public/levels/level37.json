@@ -124,5 +124,13 @@
     [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", null, null, "erbaalta", null, "ciottoli"],
     [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", null, null, null, null, "ciottoli"],
     [null, null, null, null, null, null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli", "ciottoli"]
-  ]
+  ],
+  "friend": {
+    "x": 2,
+    "y": 2,
+    "id": "cenere",
+    "want": "oggetto",
+    "thing": "lanterna",
+    "at": [15, 1]
+  }
 }

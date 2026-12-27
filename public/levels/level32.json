@@ -147,5 +147,12 @@
       "view": 0
     }
   ],
-  "hints": ["Quattro passerelle, quattro lati: torna a guardare da dove sei partito"]
+  "hints": ["Quattro passerelle, quattro lati: torna a guardare da dove sei partito"],
+  "powers": [
+    {
+      "x": 0,
+      "y": 12,
+      "kind": "lucciola"
+    }
+  ]
 }

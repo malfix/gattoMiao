@@ -75,6 +75,9 @@ export function mirrorLevel(raw: LevelData): LevelData {
   // Mirrored, a clockwise turn becomes a counter-clockwise one: view v → (4 − v) mod 4.
   if (raw.lightBridges) out.lightBridges = raw.lightBridges.map((b) => ({ ...b, cells: b.cells.map(cell), view: (4 - b.view) % 4 }));
   if (raw.boxes) out.boxes = raw.boxes.map((b) => ({ a: cell(b.a), b: cell(b.b) }));
+  if (raw.vases) out.vases = raw.vases.map(pt);
+  if (raw.powers) out.powers = raw.powers.map((p) => (p.cells ? { ...pt(p), cells: p.cells.map(cell) } : pt(p)));
+  if (raw.friend) out.friend = raw.friend.at ? { ...pt(raw.friend), at: cell(raw.friend.at) } : pt(raw.friend);
   return out;
 }
 

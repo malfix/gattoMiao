@@ -18,6 +18,7 @@ import { dailyStore } from '../systems/dailyStore';
 import { applyDocumentLanguage } from '../systems/documentLanguage';
 import { canFullscreen, installHint, toggleFullscreen } from '../systems/fullscreen';
 import { galleryStore } from '../systems/galleryStore';
+import { friendStore } from '../systems/friendStore';
 import { printStore } from '../systems/printStore';
 import { progressStore } from '../systems/progressStore';
 import { catBreed, catName, catSkin, keyBindings, language, padBindings } from '../systems/settings';
@@ -37,7 +38,7 @@ const UI = { fontFamily: ROUNDED_FONT, color: '#fff4dc' };
 const colX = () => 270 + (VIEW.width - GAME_WIDTH) * 0.35;
 const islandX = () => 690 + (VIEW.width - GAME_WIDTH) * 0.6;
 
-type Target = 'LevelSelect' | 'Map' | 'Options' | 'CatSelect' | 'Stats' | 'Settings' | 'Gallery' | 'Album' | 'Daily' | 'Style';
+type Target = 'LevelSelect' | 'Map' | 'Options' | 'CatSelect' | 'Stats' | 'Settings' | 'Gallery' | 'Album' | 'Daily' | 'Style' | 'Friends';
 
 /** Something that can have the focus: the main button, a card, "More…". */
 interface Item {
@@ -281,14 +282,17 @@ export class MenuScene extends Phaser.Scene {
     if (pad) {
       const b = padBindings.get();
       const turn = [describeAction(b, 'rotateLeft'), describeAction(b, 'rotateRight')].filter(Boolean).join('/');
-      line = t('menu.pad', { jump: describeAction(b, 'jump'), dash: describeAction(b, 'dash'), scratch: describeAction(b, 'scratch'), turn, pause: describeAction(b, 'pause') });
+      line = t('menu.pad', { jump: describeAction(b, 'jump'), dash: describeAction(b, 'dash'), scratch: describeAction(b, 'scratch'), meow: describeAction(b, 'meow'), turn, pause: describeAction(b, 'pause') });
     } else if (!touchInput.active && !isTouchDevice()) {
       const k = keyBindings.get();
       // Turning the view, left/right: "Q/E".
       const turn = [describeKeys(k, 'rotateLeft'), describeKeys(k, 'rotateRight')].filter(Boolean).join('/');
-      line = t('menu.keysHint', { move: describeMove(k), jump: describeKeys(k, 'jump'), dash: describeKeys(k, 'dash'), scratch: describeKeys(k, 'scratch'), turn, pause: describeKeys(k, 'pause') });
+      line = t('menu.keysHint', { move: describeMove(k), jump: describeKeys(k, 'jump'), dash: describeKeys(k, 'dash'), scratch: describeKeys(k, 'scratch'), meow: describeKeys(k, 'meow'), turn, pause: describeKeys(k, 'pause') });
     }
-    if (line) this.add.text(colX(), 494, line, { ...UI, fontSize: '12px', color: '#e8e0f0', backgroundColor: '#1d1a24aa', padding: { x: 8, y: 4 } }).setOrigin(0.5).setDepth(20);
+    if (!line) return;
+    const label = this.add.text(colX(), 494, line, { ...UI, fontSize: '12px', color: '#e8e0f0', backgroundColor: '#1d1a24aa', padding: { x: 8, y: 4 } }).setOrigin(0.5).setDepth(20);
+    // Longer than the column on a narrow screen: smaller, never cut.
+    label.setScale(Math.min(1, (2 * (colX() - 8)) / label.width));
   }
 
   /** Version, and "What's new" once after an update. */
@@ -419,6 +423,7 @@ export class MenuScene extends Phaser.Scene {
     const { width, height } = VIEW;
     const items: MoreItem[] = [
       { label: t('menu.newGame'), run: () => this.newGame() },
+      { label: t('menu.friends', { n: friendStore.count(), total: friendStore.total }), run: () => this.go('Friends') },
       { label: t('menu.controls'), run: () => this.go('Options') },
       { label: t('menu.settings'), run: () => this.go('Settings') },
       { label: t('menu.style'), run: () => this.go('Style') },

@@ -116,5 +116,11 @@
       "speed": 1.2
     }
   ],
-  "hints": ["Dall’altra parte del giardino vivono gatti poco ospitali"]
+  "hints": ["Dall’altra parte del giardino vivono gatti poco ospitali"],
+  "friend": {
+    "x": 3,
+    "y": 11,
+    "id": "lilla",
+    "want": "miao"
+  }
 }
