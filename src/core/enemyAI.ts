@@ -10,7 +10,7 @@ import { makePatrol, patrolPosition, stepPatrol, type Patrol } from './patrol';
  * - rana (frog): really hops: it moves in leaps, resting between them, and mid-leap it is high
  *   enough for the cat to run underneath.
  */
-export type EnemyMode = 'patrol' | 'spotted' | 'chase' | 'return' | 'warn' | 'curl' | 'hop' | 'rest' | 'tired' | 'stun';
+export type EnemyMode = 'patrol' | 'spotted' | 'chase' | 'return' | 'warn' | 'curl' | 'hop' | 'rest' | 'tired' | 'stun' | 'lured';
 
 export interface EnemyBrain {
   type: EnemyType;
@@ -30,6 +30,9 @@ export interface EnemyBrain {
   groundH: number;
   /** Scratches it can still take (the rival cat takes two). */
   hp: number;
+  /** Where it heard a meow (mode 'lured'). */
+  lureX: number;
+  lureY: number;
 }
 
 /** What an enemy knows about the world each step. */
@@ -90,6 +93,8 @@ export function makeBrain(type: EnemyType, path: readonly (readonly [number, num
     homeS: 0,
     groundH,
     hp: type === 'gatto' ? 2 : 1,
+    lureX: p.x,
+    lureY: p.y,
   };
 }
 
@@ -173,6 +178,38 @@ export function hitBrain(b: EnemyBrain): boolean {
 /** Stunned rival cats do not hurt. */
 export const isHarmless = (b: EnemyBrain): boolean => b.mode === 'stun';
 
+/** How long a meow keeps an enemy busy, seconds. */
+export const LURE_TIME = 3.2;
+export const FROG_FREEZE = 1.8;
+
+/**
+ * A meow from (x, y). Crabs and rival cats go and look there, too curious to notice the cat meanwhile
+ * (not while they are chasing it); hedgehogs curl up; frogs sit still. True if it had an effect.
+ */
+export function hearMeow(b: EnemyBrain, x: number, y: number): boolean {
+  if (b.type === 'riccio') {
+    if (b.mode !== 'patrol') return false;
+    b.mode = 'warn';
+    b.timer = HOG_WARN;
+    return true;
+  }
+  if (b.type === 'rana') {
+    if (b.mode !== 'rest') return false;
+    b.timer = FROG_FREEZE;
+    return true;
+  }
+  if (b.mode === 'patrol') {
+    b.homeX = b.x;
+    b.homeY = b.y;
+    b.homeS = b.patrol.s;
+  } else if (b.mode !== 'return' && b.mode !== 'lured') return false;
+  b.mode = 'lured';
+  b.timer = LURE_TIME;
+  b.lureX = x;
+  b.lureY = y;
+  return true;
+}
+
 function walk(b: EnemyBrain, dt: number): void {
   const p = stepPatrol(b.patrol, dt);
   b.x = p.x;
@@ -244,6 +281,11 @@ function stepCrab(b: EnemyBrain, dt: number, s: EnemySense): void {
         return;
       }
       crabMove(b, s, s.catX, s.catY, chaseSpeed, dt);
+      return;
+    case 'lured':
+      b.timer -= dt;
+      if (b.timer <= 0) b.mode = 'return';
+      else crabMove(b, s, b.lureX, b.lureY, b.patrol.speed * 1.4, dt);
       return;
     case 'return':
       if (crabMove(b, s, b.homeX, b.homeY, b.patrol.speed, dt)) {

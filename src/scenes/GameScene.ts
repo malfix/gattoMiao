@@ -3,7 +3,7 @@ import { loadLevel } from './progressSummary';
 import { setupView, VIEW } from '../render/hidpi';
 import { INVULN_TIME, isSecretLevel, LEVELS, MAX_STEPS_PER_FRAME, NORMAL_SURFACE, STEP, SURFACES } from '../config';
 import type { Box3 } from '../core/aabb';
-import { isDashing, makeCat, NO_INPUT, placeCat, updateCat, type Cat, type CatEnv } from '../core/cat';
+import { isDashing, makeCat, NO_INPUT, placeCat, scratchHitbox, updateCat, type Cat, type CatEnv } from '../core/cat';
 import { updraftAt, windAt } from '../core/mechanics';
 import { cushionBounce } from '../core/cushion';
 import { entityDepth } from '../core/depth';
@@ -65,6 +65,8 @@ import { fillKeyHints } from '../core/keyBindings';
 import { touchInput, touchLabels } from '../systems/touchInput';
 import { CUSTOM_LEVEL, PLAYTEST_KEY } from '../editor/model';
 import { splitKey, variantLevel, type VariantId } from '../core/variants';
+import type { Life } from './game/life';
+import { GLIDE_FALL } from '../core/powers';
 import { buildEntities } from './game/build';
 import { catFeedback } from './game/feedback';
 import { scratchHits, stompHits } from './game/combat';
@@ -80,6 +82,7 @@ import { getLang, levelHints, levelName, t } from '../core/i18n';
 import { LightBridge } from '../entities/LightBridge';
 import { Balloon } from '../entities/Balloon';
 import { THEME } from '../render/cartoon/theme';
+import { DISPLAY_FONT } from '../ui/font';
 import { CardBox } from '../entities/CardBox';
 import { stepBoxes, type BoxPairState } from '../core/boxes';
 import { bellCount, formatTime, levelStars, starString } from '../core/progress';
@@ -87,6 +90,9 @@ import { bellCount, formatTime, levelStars, starString } from '../core/progress'
 interface GameSceneData {
   levelKey: string;
 }
+
+/** Height at which enemies see the cat while it is a shadow: nowhere near them. */
+const UNSEEN_Z = 999;
 
 export type ToastKind = 'info' | 'title' | 'hint';
 
@@ -144,6 +150,8 @@ export class GameScene extends Phaser.Scene {
   /** Simulated seconds since the level started (drives wind gusts). */
   clock = 0;
   exit?: Exit;
+  /** Meow, vases, powers and the friend (scenes/game/life.ts). */
+  life?: Life;
   mode: Mode = 'play';
   private drowning?: Drowning;
   /** Seconds of invulnerability left. */
@@ -200,6 +208,7 @@ export class GameScene extends Phaser.Scene {
     this.winds = [];
     this.bell = undefined;
     this.prints = [];
+    this.life = undefined;
     this.printTotal = 0;
     this.seagull = undefined;
     this.drowning = undefined;
@@ -392,6 +401,7 @@ export class GameScene extends Phaser.Scene {
       for (const b of this.breakables) b.sortAgainst(this.cat!.body, depth);
       for (const pair of this.cardBoxes) for (const b of pair) b.sortAgainst(this.cat!.body, depth);
     }
+    this.life?.render(this.cat!.body, this.catView!.sprite);
     this.balloon?.follow(this.catView!.sprite.x, this.catView!.sprite.y);
     this.night?.follow(this.catView!.sprite.x, this.catView!.sprite.y, dt);
   }
@@ -438,7 +448,7 @@ export class GameScene extends Phaser.Scene {
       const view = getViewRotation();
       const catBox = bodyBox(cat.body);
       let lit = false;
-      for (const b of this.lightBridges) if (b.update(STEP, view, catBox) === 'on') lit = true;
+      for (const b of this.lightBridges) if (b.update(STEP, view, catBox, this.life!.has('lucciola')) === 'on') lit = true;
       if (lit && this.stepCount > 1) audio.play('shimmer');
     }
     // In the water the cat is held at the surface by the drowning, not by physics.
@@ -453,7 +463,7 @@ export class GameScene extends Phaser.Scene {
         rumble('crumble');
       }
     }
-    for (const r of this.roombas) r.update(STEP, cat.body.x, cat.body.y, cat.body.z);
+    for (const r of this.roombas) r.update(STEP, cat.body.x, cat.body.y, this.life!.unseen ? UNSEEN_Z : cat.body.z);
     let bossHurt = false;
     if (this.seagull && (this.mode === 'play' || drowning)) {
       const w = this.world!;
@@ -489,6 +499,7 @@ export class GameScene extends Phaser.Scene {
 
     scratchHits(this, ev);
     stompHits(this, prevZ, prevVz, input.jumpHeld);
+    this.life!.update(input.meowPressed, scratchHitbox(cat), bodyBox(cat.body));
     if (isDashing(cat) && this.stepCount % 3 === 0) afterimage(this, view.sprite);
 
     touchContacts(this, bossHurt);
@@ -539,7 +550,7 @@ export class GameScene extends Phaser.Scene {
     if (b.grounded && !b.ground) surface = SURFACES[this.level!.materials[Math.floor(b.y)]?.[Math.floor(b.x)] ?? ''] ?? NORMAL_SURFACE;
     const push = this.winds.length ? windAt(this.level!.winds, this.clock, b.x, b.y) : { x: 0, y: 0 };
     const lift = this.winds.length ? updraftAt(this.level!.winds, this.clock, b.x, b.y, b.z) : 0;
-    return { surface, pushX: push.x, pushY: push.y, assist: assistMode.get(), lift };
+    return { surface, pushX: push.x, pushY: push.y, assist: assistMode.get(), lift, glide: this.life!.has('piuma') ? GLIDE_FALL : 0 };
   }
 
   /** What the cat is walking on, for the footstep sound. */
@@ -589,6 +600,7 @@ export class GameScene extends Phaser.Scene {
     }
     const c = this.state!.checkpoint;
     placeCat(this.cat!, c.x, c.y, c.z);
+    this.life!.endPower();
     this.catView!.reset();
     this.invuln = INVULN_TIME;
     if (screenEffects.get()) this.cameras.main.flash(150, 255, 120, 120);
@@ -649,6 +661,17 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** The cat says it, in a balloon. */
+  /** The cat's voice: a balloon in the comic, letters that float up in the other styles. */
+  shout(text: string): void {
+    if (DRAWN && THEME.balloons) return this.say(text);
+    const { x, y } = this.catView!.sprite;
+    const label = this.add
+      .text(x, y - 46, text.toUpperCase(), { ...DISPLAY_FONT, fontSize: '20px', color: '#fff4dc', stroke: DRAWN ? THEME.textEdge : '#1d1a24', strokeThickness: 5 })
+      .setOrigin(0.5)
+      .setDepth(2e7);
+    this.tweens.add({ targets: label, y: y - 74, alpha: { from: 1, to: 0 }, duration: 900, ease: 'Quad.Out', onComplete: () => label.destroy() });
+  }
+
   private say(text: string): void {
     this.balloon?.destroy();
     this.balloon = new Balloon(this, text);

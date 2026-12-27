@@ -23,7 +23,7 @@ const BRIDGE_STUCK = 10;
 /** Seconds between two such reminders. */
 const BRIDGE_REPEAT = 25;
 
-export type TipId = 'crumble' | 'lever' | 'wind' | 'ice' | 'mud' | 'cushion' | 'raft' | 'riccio' | 'granchio' | 'rana' | 'boss' | 'grab' | 'lightBridge' | 'box' | 'stomp' | 'bossCorvo' | 'bossGufo' | 'shadowBridge';
+export type TipId = 'crumble' | 'lever' | 'wind' | 'ice' | 'mud' | 'cushion' | 'raft' | 'riccio' | 'granchio' | 'rana' | 'boss' | 'grab' | 'lightBridge' | 'box' | 'stomp' | 'bossCorvo' | 'bossGufo' | 'shadowBridge' | 'meow' | 'vase';
 
 /** Per-scene timers of the tips (scene restarts make a fresh object). */
 interface TipClock {
@@ -73,6 +73,7 @@ function sources(s: GameScene): [TipId, () => [number, number][]][] {
     ['bossGufo', () => (s.seagull?.kind === 'gufo' ? [[s.seagull.boss.cx, s.seagull.boss.cy]] : [])],
     ['lightBridge', () => s.lightBridges.filter((b) => !b.def.shadow).flatMap((b) => b.def.cells.map(([x, y]) => [x + 0.5, y + 0.5] as [number, number]))],
     ['shadowBridge', () => s.lightBridges.filter((b) => b.def.shadow).flatMap((b) => b.def.cells.map(([x, y]) => [x + 0.5, y + 0.5] as [number, number]))],
+    ['vase', () => s.life!.vases.map((v) => [v.state.x, v.state.y])],
     ['box', () => s.cardBoxes.flatMap(([a, b]) => [[a.x + 0.5, a.y + 0.5], [b.x + 0.5, b.y + 0.5]] as [number, number][])],
     ['ice', () => materialCells(level.materials, 'ghiaccio')],
     ['mud', () => materialCells(level.materials, 'fango')],

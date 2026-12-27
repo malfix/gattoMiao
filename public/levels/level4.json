@@ -177,5 +177,19 @@
   "hints": [
     "I funghi fanno rimbalzare: saltaci sopra!",
     "Tieni premuto {jump} sul fungo, poi doppio salto: arrivi in cima alla rupe"
-  ]
+  ],
+  "vases": [
+    {
+      "x": 3,
+      "y": 3,
+      "contains": "oggetto"
+    }
+  ],
+  "friend": {
+    "x": 5,
+    "y": 7,
+    "id": "biscotto",
+    "want": "oggetto",
+    "thing": "topolino"
+  }
 }

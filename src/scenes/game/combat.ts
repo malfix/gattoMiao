@@ -5,6 +5,7 @@ import { t } from '../../core/i18n';
 import { defeatBoss } from '../../core/rules';
 import { Fish } from '../../entities/Fish';
 import { scratchFx, sparkle } from '../../render/effects';
+import type { Breakable } from '../../entities/Breakable';
 import type { Roomba } from '../../entities/Roomba';
 import { bodyBox } from '../../core/physics';
 import { landsOn, stompBounce, stompResult } from '../../core/stomp';
@@ -52,12 +53,7 @@ export function scratchHits(s: GameScene, ev: CatEvents): void {
       if (ev.scratched) scratchFx(s, hb, entityDepth(cat.body.x, cat.body.y, cat.body.z, cat.body.r, 8), view.sprite.flipX);
       for (const br of s.breakables) {
         if (br.broken || !intersects(hb, br.solid.box)) continue;
-        br.break();
-        audio.play('break');
-        statsStore.add('crates');
-        rumble('crate');
-        s.shake(90, 0.003);
-        if (br.def.contains === 'fish') s.fish.push(new Fish(s, br.x, br.y, br.z, true));
+        breakCrate(s, br);
       }
       for (const r of s.roombas)
         if (!r.dead && intersects(hb, r.hitbox)) {
@@ -75,8 +71,18 @@ export function scratchHits(s: GameScene, ev: CatEvents): void {
     }
 }
 
-/** An enemy took a scratch or a stomp: knocks it out, or only stuns a rival cat. */
-function knock(s: GameScene, r: Roomba): void {
+/** A crate goes to pieces and gives up its fish. */
+export function breakCrate(s: GameScene, br: Breakable): void {
+  br.break();
+  audio.play('break');
+  statsStore.add('crates');
+  rumble('crate');
+  s.shake(90, 0.003);
+  if (br.def.contains === 'fish') s.fish.push(new Fish(s, br.x, br.y, br.z, true));
+}
+
+/** An enemy took a scratch, a stomp or a vase: knocks it out, or only stuns a rival cat. */
+export function knock(s: GameScene, r: Roomba): void {
   if (!r.hit()) {
     // A rival cat only gets stunned by the first hit.
     audio.play('hurt');

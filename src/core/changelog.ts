@@ -7,6 +7,23 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '0.9.0',
+    it: [
+      'La festa della luna: dieci gatti da incontrare, due per mondo, ognuno con un piccolo favore da chiedere (menu → Altro…)',
+      'Tasto MIAO (L, Y sul gamepad): sveglia gli amici e distrae i nemici',
+      'Vasi da buttare giù: colpiscono chi sta sotto e tengono premute le pedane',
+      'Un potere per mondo: erba gatta, gomitolo, piuma, lucciola e ombra',
+      'Vasi e poteri anche nell’editor',
+    ],
+    en: [
+      'The moon party: ten cats to meet, two per world, each with a small favour to ask (menu → More…)',
+      'MEOW button (L, Y on the gamepad): wakes friends and distracts enemies',
+      'Vases to knock down: they hit whoever is below and hold pressure plates down',
+      'One power per world: catnip, yarn ball, feather, firefly and shadow',
+      'Vases and powers in the editor too',
+    ],
+  },
+  {
     version: '0.8.0',
     it: [
       'Mondo 5: le rovine d’ombra, 9 livelli nuovi con le passerelle d’ombra (ci sono in tutte le viste tranne una)',

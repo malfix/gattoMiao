@@ -110,5 +110,11 @@
       "speed": 1.4
     }
   ],
-  "hints": ["Le pedane funzionano solo per qualche secondo: corri!", "Ripremi la pedana per far ripartire il tempo"]
+  "hints": ["Le pedane funzionano solo per qualche secondo: corri!", "Ripremi la pedana per far ripartire il tempo"],
+  "vases": [
+    {
+      "x": 2,
+      "y": 8
+    }
+  ]
 }

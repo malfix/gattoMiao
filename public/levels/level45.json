@@ -126,5 +126,11 @@
     [null, null, null, "ciottoli", "ciottoli", null, null, null, null, "erbaalta", null, null, null, "ciottoli", "ciottoli", null, null, null],
     [null, null, null, null, null, "ciottoli", "ciottoli", null, null, null, null, "ciottoli", "ciottoli", null, null, null, null, null],
     [null, null, null, null, null, null, null, "ciottoli", "ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null]
+  ],
+  "vases": [
+    {
+      "x": 3,
+      "y": 12
+    }
   ]
 }

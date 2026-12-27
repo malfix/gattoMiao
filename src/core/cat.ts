@@ -13,6 +13,8 @@ export interface CatInput {
   jumpHeld: boolean;
   dashPressed: boolean;
   scratchPressed: boolean;
+  /** The voice: heard by the scene, the body does nothing about it. */
+  meowPressed: boolean;
 }
 
 export const NO_INPUT: CatInput = {
@@ -22,6 +24,7 @@ export const NO_INPUT: CatInput = {
   jumpHeld: false,
   dashPressed: false,
   scratchPressed: false,
+  meowPressed: false,
 };
 
 export interface Cat {
@@ -128,6 +131,8 @@ export interface CatEnv {
   assist?: boolean;
   /** Upward acceleration of an updraft, tiles/s² (0 = none). */
   lift?: number;
+  /** Feather: holding jump, the cat falls no faster than this, tiles/s. */
+  glide?: number;
 }
 export const NO_ENV: CatEnv = { surface: NORMAL_SURFACE, pushX: 0, pushY: 0 };
 /** Assist mode multiplier of the coyote time and jump buffer. */
@@ -233,6 +238,7 @@ export function updateCat(cat: Cat, input: CatInput, dt: number, world: Collisio
   // A tiny downward speed keeps probing the ground, so a ground dash stays grounded (jumpable).
   if (isDashing(cat)) b.vz = -DASH_GROUND_PROBE;
   else b.vz = Math.max(b.vz - GRAVITY * dt, -MAX_FALL_SPEED);
+  if (env.glide && input.jumpHeld && b.vz < -env.glide && !isDashing(cat)) b.vz = -env.glide;
   // Updraft: lifts the cat (also off the ground) up to a top speed.
   if (env.lift && !isDashing(cat) && b.vz < UPDRAFT_MAX_VZ) {
     b.vz = Math.min(UPDRAFT_MAX_VZ, b.vz + env.lift * dt);

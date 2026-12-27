@@ -14,6 +14,7 @@ import {
   addRope,
   addLightBridge,
   addBoxPair,
+  addYarn,
   pathCrosses,
   setTide,
   addPlatform,
@@ -287,6 +288,9 @@ export class EditorApp {
         return;
       case 'mcushion':
         box.append(...this.numberInput(t.speed, this.speed, 0.1, (v) => (this.speed = Math.max(0.1, v))), help(t.pathHelp));
+        return;
+      case 'gomitolo':
+        box.append(help(t.gomitoloHelp));
         return;
       case 'rope':
         box.append(...this.numberInput('z', this.ropeZ, 1, (v) => (this.ropeZ = Math.max(1, Math.round(v)))), help(t.ropeHelp));
@@ -591,10 +595,12 @@ export class EditorApp {
         return this.edit(() => addRope(l, from, [x, y], this.ropeZ));
       }
       case 'light':
+      case 'gomitolo':
       case 'boxes': {
         if (alt)
           return this.edit(() => {
             if (this.tool === 'light') l.lightBridges = (l.lightBridges ?? []).filter((b) => !b.cells.some(([cx, cy]) => cx === x && cy === y));
+            else if (this.tool === 'gomitolo') l.powers = (l.powers ?? []).filter((p) => p.kind !== 'gomitolo' || !(p.x === x && p.y === y));
             else l.boxes = (l.boxes ?? []).filter((b) => !(b.a[0] === x && b.a[1] === y) && !(b.b[0] === x && b.b[1] === y));
           });
         // First click: one end; second click: the other.
@@ -604,7 +610,7 @@ export class EditorApp {
         }
         const from = this.path[0]!;
         this.path = [];
-        return this.edit(() => (this.tool === 'light' ? addLightBridge(l, from, [x, y], this.lightZ, this.lightView, this.lightShadow) : addBoxPair(l, from, [x, y])));
+        return this.edit(() => (this.tool === 'light' ? addLightBridge(l, from, [x, y], this.lightZ, this.lightView, this.lightShadow) : this.tool === 'gomitolo' ? addYarn(l, from, [x, y]) : addBoxPair(l, from, [x, y])));
       }
       case 'mcushion':
         if (alt) return this.finishPath();

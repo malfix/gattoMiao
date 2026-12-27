@@ -20,6 +20,21 @@ Italiano e inglese: al primo avvio segue la lingua del browser, poi si cambia da
 
 Il gatto **salta in testa ai nemici** (rimbalzo; non sul riccio appallottolato) e si **aggrappa ai bordi** mancati di poco; in aria un rombo sul bordo davanti dice se ci arrivi ancora (verde) o no (rosso). La camera anticipa la direzione di corsa.
 
+### Miao, vasi, poteri e la festa della luna
+
+- **Miao** (L, Y sul gamepad, pulsante MIAO; si può cambiare nei Comandi): si sente fino a 5 celle. Sveglia i gatti che dormono;
+  granchi e gatti rivali vengono a vedere senza badare a te, i ricci si appallottolano, le rane restano ferme.
+- **Vasi**: una zampata (o uno scatto) li sposta di una cella. Giù da un bordo si rompono e colpiscono i nemici lì sotto; su una
+  pedana la tengono premuta. Tornano sempre al loro posto.
+- **Un potere per mondo**: erba gatta (mostra impronte e campanellino), gomitolo (un ponte di lana), piuma (salto tenuto = planata),
+  lucciola (tutte le passerelle, da ogni vista), ombra (i nemici non ti vedono).
+- **Dieci gatti da incontrare**, due per mondo: ognuno chiede un favore, poi viene alla **festa della luna** (menu → Altro…;
+  `gattoMiao.friends`). Nelle varianti non ci sono.
+
+Niente di tutto questo serve per finire un livello. Cosa sta dove è in `tools/life.mjs` (gli script `build-*` lo uniscono alle mappe); le
+regole sono in `src/core/{meow,vases,powers,friends}.ts`, la scena in `src/scenes/game/life.ts`, i disegni in `src/render/lifeArt.ts`
+(uno solo per tutti gli stili).
+
 ### Impostazioni e accessibilità
 
 Menu → **Impostazioni** (I): volume della musica e degli effetti (0-10), **modalità assistita** (vite infinite e salti più permissivi), scosse e lampi dello schermo on/off, **vibrazione** 0-10 (gamepad e telefono, con un esempio a ogni cambio), testo grande in gioco, fantasma del record on/off, statistiche anonime on/off. Tutto salvato nel browser. **Esporta / Importa salvataggio** sposta la partita su un altro dispositivo con un codice da copiare e incollare.

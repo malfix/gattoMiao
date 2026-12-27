@@ -610,3 +610,17 @@ export function ensureCatTextures(scene: Phaser.Scene, skin: string): void {
       }
   wearing = 'none';
 }
+
+/** Generates (once) only some poses of a skin, in every view: enough for a cat that stays put. */
+export function ensureCatPoses(scene: Phaser.Scene, skin: string, poses: readonly PoseName[], views: readonly CatViewName[] = CAT_VIEWS): void {
+  const { breedId, accessoryId } = parseSkin(skin);
+  const b = breedById(breedId);
+  wearing = accessoryId;
+  for (const view of views)
+    for (const pose of poses)
+      for (let i = 0; i < POSE_FRAMES[pose]; i++) {
+        const key = catTextureKey(skin, pose, i, view);
+        if (!scene.textures.exists(key)) scene.textures.addCanvas(key, penSprite(CANVAS_W, CANVAS_H, RES, (pen) => drawView(pen, b, view, poseParams(pose, i)), 8, GROUND_Y));
+      }
+  wearing = 'none';
+}

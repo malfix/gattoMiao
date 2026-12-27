@@ -146,5 +146,12 @@
       "view": 0
     }
   ],
-  "hints": ["Tre passerelle, tre viste: guarda le frecce"]
+  "hints": ["Tre passerelle, tre viste: guarda le frecce"],
+  "powers": [
+    {
+      "x": 2,
+      "y": 2,
+      "kind": "ombra"
+    }
+  ]
 }

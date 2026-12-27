@@ -6,10 +6,11 @@
 // is at least 7 cells of water wide (the jump rules allow 6 on the level), see src/level/graph.ts.
 // Islands are drawn as rectangles (rect) rather than ASCII maps. `npm test` checks every level.
 import { writeFileSync } from 'node:fs';
+import { withLife } from './life.mjs';
 
 const fmt = (o) => JSON.stringify(o, null, 2).replace(/\[\s+([^\[\]{}]*?)\s+\]/g, (_, s) => `[${s.replace(/\s+/g, ' ')}]`);
 const tilesBy = (heights, fn) => heights.map((row, y) => row.map((h, x) => fn(x, y, h)));
-const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`, import.meta.url), fmt(lvl) + '\n');
+const save = (n, lvl) => writeFileSync(new URL(`../public/levels/level${n}.json`, import.meta.url), fmt(withLife(n, lvl)) + '\n');
 const parse = (rows) => rows.map((r) => [...r.replace(/\s/g, '')].map((c) => (c === '.' ? 0 : Number(c))));
 const shore = (heights, x, y) => [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dx, dy]) => (heights[y + dy]?.[x + dx] ?? 0) === 0);
 /** Ruins look: mossy flagstones up high, broken rock on the steps, pebbles on the shore, tall grass between. */

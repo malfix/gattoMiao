@@ -105,5 +105,12 @@
       "speed": 1.4
     }
   ],
-  "hints": ["Il fumo dei comignoli ti solleva: entraci quando sbuffa", "Un gatto rivale! Graffialo due volte"]
+  "hints": ["Il fumo dei comignoli ti solleva: entraci quando sbuffa", "Un gatto rivale! Graffialo due volte"],
+  "powers": [
+    {
+      "x": 3,
+      "y": 5,
+      "kind": "piuma"
+    }
+  ]
 }

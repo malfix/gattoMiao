@@ -10,7 +10,7 @@ import { addBackButton, MenuNav } from './menuNav';
 const TEXT = { fontFamily: 'monospace', color: '#fff4dc' };
 const LISTEN_TIMEOUT_MS = 6000;
 /** Row pitch, px: 17 actions plus headers and buttons must fit above the status line. */
-const ROW_H = 19;
+const ROW_H = 18;
 const DPAD_LEFT = 14;
 const DPAD_RIGHT = 15;
 
@@ -83,13 +83,13 @@ export class OptionsScene extends Phaser.Scene {
         this.padInfo = this.add.text(x + 120, y - ROW_H, '', { ...TEXT, fontSize: '14px', color: '#bfe6ff' });
       }
       if (row.kind === 'back') y += 6;
-      this.rowTexts.push(this.add.text(x, y, '', { ...TEXT, fontSize: '17px' }));
+      this.rowTexts.push(this.add.text(x, y, '', { ...TEXT, fontSize: '16px' }));
       y += ROW_H;
     });
 
-    this.status = this.add.text(width / 2, height * 0.9, '', { ...TEXT, fontSize: '16px', color: '#9ff59f', align: 'center' }).setOrigin(0.5);
+    this.status = this.add.text(width / 2, height * 0.93, '', { ...TEXT, fontSize: '16px', color: '#9ff59f', align: 'center' }).setOrigin(0.5);
     this.add
-      .text(width / 2, height * 0.96, t('controls.help'), {
+      .text(width / 2, height * 0.968, t('controls.help'), {
         ...TEXT,
         fontSize: '13px',
         color: '#a89cb8',

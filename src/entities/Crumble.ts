@@ -57,6 +57,13 @@ export class Crumble {
     return ev;
   }
 
+  /** Something heavy landed on it: gives way at the next step. */
+  smash(): void {
+    if (this.state.phase === 'gone') return;
+    this.state.phase = 'shaking';
+    this.state.timer = 0;
+  }
+
   render(): void {
     if (this.state.phase === 'shaking') this.sprite.setX(this.home.x + Math.sin(this.time * 80) * 1.6);
     else if (this.state.phase === 'solid') this.sprite.setX(this.home.x);

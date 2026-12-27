@@ -189,5 +189,12 @@
     ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null, null],
     ["ciottoli", "erbaalta", "ciottoli", null, null, null, null, null, null, null, null, null, null, null],
     ["ciottoli", "ciottoli", "ciottoli", null, null, null, null, null, null, null, null, null, null, null]
+  ],
+  "powers": [
+    {
+      "x": 12,
+      "y": 12,
+      "kind": "ombra"
+    }
   ]
 }

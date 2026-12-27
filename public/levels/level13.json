@@ -111,5 +111,18 @@
       "speed": 1.3
     }
   ],
-  "hints": ["Le foglie che salgono sono una corrente: entraci e ti solleva", "In cima usa il doppio salto per raggiungere il bordo"]
+  "hints": ["Le foglie che salgono sono una corrente: entraci e ti solleva", "In cima usa il doppio salto per raggiungere il bordo"],
+  "powers": [
+    {
+      "x": 5,
+      "y": 9,
+      "kind": "gomitolo",
+      "cells": [
+        [6, 9],
+        [7, 9],
+        [8, 9],
+        [9, 9]
+      ]
+    }
+  ]
 }

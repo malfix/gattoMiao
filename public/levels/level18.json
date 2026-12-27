@@ -111,5 +111,11 @@
       "up": 4
     }
   ],
-  "hints": ["Il corvo è più veloce del gabbiano", "Le correnti portano ai rami alti"]
+  "hints": ["Il corvo è più veloce del gabbiano", "Le correnti portano ai rami alti"],
+  "vases": [
+    {
+      "x": 3,
+      "y": 5
+    }
+  ]
 }

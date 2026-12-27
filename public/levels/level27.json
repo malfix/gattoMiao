@@ -113,5 +113,11 @@
       "smoke": true
     }
   ],
-  "hints": ["Il corvo è tornato, e qui le tegole scivolano"]
+  "hints": ["Il corvo è tornato, e qui le tegole scivolano"],
+  "vases": [
+    {
+      "x": 3,
+      "y": 5
+    }
+  ]
 }

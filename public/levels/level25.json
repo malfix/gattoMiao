@@ -115,5 +115,12 @@
       "z": 5
     }
   ],
-  "hints": ["Fumo, corda, ancora fumo: fino in cima al campanile"]
+  "hints": ["Fumo, corda, ancora fumo: fino in cima al campanile"],
+  "powers": [
+    {
+      "x": 4,
+      "y": 10,
+      "kind": "piuma"
+    }
+  ]
 }

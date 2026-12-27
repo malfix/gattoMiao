@@ -1,4 +1,4 @@
-import type { BreakableDef, CellPoint, EnemyType, EntityPoint, LevelData, Material, Mood, PlateDef, PlatformDef, SwitchDef, WindDef } from '../level/schema';
+import type { BreakableDef, CellPoint, EnemyType, EntityPoint, LevelData, Material, Mood, PlateDef, PlatformDef, PowerKind, SwitchDef, WindDef } from '../level/schema';
 
 /**
  * Level editor operations: pure edits of a LevelData (the JSON format of public/levels).
@@ -11,7 +11,11 @@ export const PLAYTEST_KEY = 'gattoMiao.customLevel';
 /** Level key the game uses for a play-tested level. */
 export const CUSTOM_LEVEL = 'custom';
 
-export type Level = Required<Omit<LevelData, 'tiles' | 'par' | 'bell' | 'mood' | 'boss' | 'movingCushions' | 'plates' | 'tide' | 'ropes' | 'lightBridges' | 'boxes'>> & {
+export type Level = Required<Omit<LevelData, 'tiles' | 'par' | 'bell' | 'mood' | 'boss' | 'movingCushions' | 'plates' | 'tide' | 'ropes' | 'lightBridges' | 'boxes' | 'vases' | 'powers' | 'friend'>> & {
+  vases?: LevelData['vases'];
+  powers?: LevelData['powers'];
+  /** Kept from the shipped levels (not editable). */
+  friend?: LevelData['friend'];
   ropes?: LevelData['ropes'];
   lightBridges?: LevelData['lightBridges'];
   boxes?: LevelData['boxes'];
@@ -81,6 +85,9 @@ export function normalize(raw: LevelData): Level {
     ...(raw.ropes ? { ropes: structuredClone(raw.ropes) } : {}),
     ...(raw.lightBridges ? { lightBridges: structuredClone(raw.lightBridges) } : {}),
     ...(raw.boxes ? { boxes: structuredClone(raw.boxes) } : {}),
+    ...(raw.vases ? { vases: structuredClone(raw.vases) } : {}),
+    ...(raw.powers ? { powers: structuredClone(raw.powers) } : {}),
+    ...(raw.friend ? { friend: structuredClone(raw.friend) } : {}),
   };
 }
 
@@ -103,6 +110,9 @@ export function toJSON(l: Level): LevelData {
   if (l.ropes?.length) out.ropes = l.ropes;
   if (l.lightBridges?.length) out.lightBridges = l.lightBridges;
   if (l.boxes?.length) out.boxes = l.boxes;
+  if (l.vases?.length) out.vases = l.vases;
+  if (l.powers?.length) out.powers = l.powers;
+  if (l.friend) out.friend = l.friend;
   if (l.hints.length) out.hints = l.hints;
   return out as unknown as LevelData;
 }
@@ -131,6 +141,9 @@ export function resize(l: Level, w: number, d: number): void {
   l.hazards = l.hazards.filter(ok);
   l.cushions = l.cushions.filter(ok);
   l.crumbles = l.crumbles.filter(ok);
+  if (l.vases) l.vases = l.vases.filter(ok);
+  if (l.powers) l.powers = l.powers.filter((p) => ok(p) && (p.cells ?? []).every(okC));
+  if (l.friend && !(ok(l.friend) && (!l.friend.at || okC(l.friend.at)))) delete l.friend;
   l.enemies = l.enemies.filter((e) => e.path.every(okC));
   l.platforms = l.platforms.filter((p) => p.path.every(okC));
   l.switches = l.switches.filter(ok).map((s) => ({ ...s, bridge: s.bridge.filter(okC), gate: s.gate.filter(okC) }));
@@ -147,7 +160,9 @@ export function setMaterial(l: Level, x: number, y: number, m: Material | null):
 }
 
 /** Point entities that occupy a whole cell (one per cell): toggled by clicking. */
-export type CellKind = 'fish' | 'checkpoint' | 'crate' | 'crateFish' | 'spikes' | 'mud' | 'cushion' | 'crumble';
+export type CellKind = 'fish' | 'checkpoint' | 'crate' | 'crateFish' | 'spikes' | 'mud' | 'cushion' | 'crumble' | 'vase' | TimedPower;
+/** Powers placed with a click (the yarn ball needs its cells: addYarn). */
+type TimedPower = Exclude<PowerKind, 'gomitolo'>;
 
 /** Places a point entity on a cell, or removes it if that cell already has one of that kind. `z` for void cells. */
 export function toggle(l: Level, kind: CellKind, x: number, y: number, z?: number): void {
@@ -184,6 +199,19 @@ export function toggle(l: Level, kind: CellKind, x: number, y: number, z?: numbe
     case 'crumble':
       l.crumbles = flip(l.crumbles, () => withZ({ x, y }));
       return;
+    case 'vase':
+      if (!void_) l.vases = flip(l.vases ?? [], () => ({ x, y }));
+      return;
+    case 'erba':
+    case 'piuma':
+    case 'lucciola':
+    case 'ombra': {
+      if (void_) return;
+      const old = l.powers?.find((p) => at(p, x, y));
+      l.powers = (l.powers ?? []).filter((p) => !at(p, x, y));
+      if (old?.kind !== kind) l.powers.push({ x, y, kind });
+      return;
+    }
   }
 }
 
@@ -271,6 +299,23 @@ export function addLightBridge(l: Level, from: [number, number], to: [number, nu
   return true;
 }
 
+/** A yarn ball on `from` that rolls straight to `to`, bridging every lower cell on the way. */
+export function addYarn(l: Level, from: [number, number], to: [number, number]): boolean {
+  const base = l.heights[from[1]]?.[from[0]] ?? 0;
+  if (base === 0 || (from[0] !== to[0]) === (from[1] !== to[1])) return false;
+  const [dx, dy] = [Math.sign(to[0] - from[0]), Math.sign(to[1] - from[1])];
+  const cells: [number, number][] = [];
+  for (let x = from[0] + dx, y = from[1] + dy; ; x += dx, y += dy) {
+    const h = l.heights[y]?.[x];
+    if (h === undefined || h > base) break;
+    if (h < base) cells.push([x, y]);
+    if (x === to[0] && y === to[1]) break;
+  }
+  if (!cells.length) return false;
+  l.powers = [...(l.powers ?? []).filter((p) => !at(p, from[0], from[1])), { x: from[0], y: from[1], kind: 'gomitolo', cells }];
+  return true;
+}
+
 /** Two cardboard boxes linked to each other. */
 export function addBoxPair(l: Level, a: [number, number], b: [number, number]): boolean {
   if (a[0] === b[0] && a[1] === b[1]) return false;
@@ -318,6 +363,9 @@ export function eraseAt(l: Level, x: number, y: number): void {
   if (l.movingCushions) l.movingCushions = l.movingCushions.filter((m) => !pathCrosses(m.path, x, y));
   if (l.ropes) l.ropes = l.ropes.filter((r) => !pathCrosses([r.from, r.to], x, y));
   if (l.lightBridges) l.lightBridges = l.lightBridges.filter((b) => !b.cells.some((c) => cellAt(c, x, y)));
+  if (l.vases) l.vases = l.vases.filter(not);
+  if (l.powers) l.powers = l.powers.filter((p) => not(p) && !p.cells?.some((c) => cellAt(c, x, y)));
+  if (l.friend && (!not(l.friend) || (l.friend.at && cellAt(l.friend.at, x, y)))) delete l.friend;
   if (l.boxes) l.boxes = l.boxes.filter((b) => !cellAt(b.a, x, y) && !cellAt(b.b, x, y));
   l.winds = l.winds.filter((w) => !(x >= w.x && x < w.x + w.w && y >= w.y && y < w.y + w.d));
 }

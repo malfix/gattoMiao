@@ -10,7 +10,7 @@ export const touchInput = {
   moveX: 0,
   moveY: 0,
   jumpHeld: false,
-  latched: { jump: false, dash: false, scratch: false },
+  latched: { jump: false, dash: false, scratch: false, meow: false },
   /** View turns asked for by the ⟲ / ⟳ buttons, clockwise positive (read by InputSystem.consumeTurn). */
   turns: 0,
 
@@ -21,9 +21,9 @@ export const touchInput = {
   },
 
   /** Returns and clears the latched presses. */
-  consume(): { jump: boolean; dash: boolean; scratch: boolean } {
+  consume(): { jump: boolean; dash: boolean; scratch: boolean; meow: boolean } {
     const out = { ...this.latched };
-    this.latched.jump = this.latched.dash = this.latched.scratch = false;
+    this.latched.jump = this.latched.dash = this.latched.scratch = this.latched.meow = false;
     return out;
   },
 };
@@ -44,6 +44,7 @@ export const touchLabels = (): Record<string, string> => {
     jump: t('touch.hint.jump'),
     dash: t('touch.hint.dash'),
     scratch: t('touch.hint.scratch'),
+    meow: t('touch.hint.meow'),
     pause: t('touch.hint.pause'),
     rotateLeft: '⟲',
     rotateRight: '⟳',
