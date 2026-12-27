@@ -3,6 +3,8 @@
  * Pure DOM canvas: no Phaser. Textures are registered with `scene.textures.addCanvas`.
  */
 
+import { CARTOON } from './style';
+
 export type Ctx = CanvasRenderingContext2D;
 export type Rng = () => number;
 export type Pt = [number, number];
@@ -104,9 +106,9 @@ export function poly(c: Ctx, pts: readonly Pt[], fill?: Fill): void {
 }
 
 /** Dark, warm outline of the characters: reads well on grass, water and rock. */
-export const OUTLINE = 0x2b2118;
+export const OUTLINE = CARTOON ? 0x2a1a3a : 0x2b2118;
 /** Outline thickness in design units. */
-const O = 0.9;
+const O = CARTOON ? 1.35 : 0.9;
 
 /**
  * Draws in design units at `res` px per unit. In outline mode every shape is drawn inflated, in the
@@ -114,6 +116,7 @@ const O = 0.9;
  */
 export class Pen {
   outline = false;
+  private thickness = O;
 
   constructor(
     private c: Ctx,
@@ -125,7 +128,7 @@ export class Pen {
   }
 
   private get o(): number {
-    return this.outline ? O : 0;
+    return this.outline ? this.thickness : 0;
   }
 
   ellipse(x: number, y: number, w: number, h: number, color: number, alpha = 1, rot = 0): this {
@@ -144,7 +147,7 @@ export class Pen {
     if (this.outline) {
       c.lineJoin = 'round';
       c.strokeStyle = fill;
-      c.lineWidth = 2 * O * R;
+      c.lineWidth = 2 * this.thickness * R;
       c.stroke();
     }
     return this;
@@ -164,11 +167,25 @@ export class Pen {
     const v = (x: number, y: number): Pt => {
       if (!this.outline) return [x * R, y * R];
       const l = Math.hypot(x - cx, y - cy) || 1;
-      const k = (O * 1.9) / l;
+      const k = (this.thickness * 1.9) / l;
       return [(x + (x - cx) * k) * R, (y + (y - cy) * k) * R];
     };
     poly(this.c, [v(x1, y1), v(x2, y2), v(x3, y3)], css(this.col(color)));
     return this;
+  }
+
+  /** Draws `fn` enlarged `k` times around (x, y); outlines keep their thickness. */
+  scaled(x: number, y: number, k: number, fn: () => void): void {
+    const c = this.c;
+    c.save();
+    c.translate(x * this.res, y * this.res);
+    c.scale(k, k);
+    c.translate(-x * this.res, -y * this.res);
+    const o = this.thickness;
+    this.thickness = o / k;
+    fn();
+    this.thickness = o;
+    c.restore();
   }
 
   /** Thick line with round ends. */
@@ -186,6 +203,18 @@ export class Pen {
   }
 }
 
+/** Cartoon light: a crescent of flat shade along the lower right side of the silhouette. */
+function hardShade(c: Ctx, sprite: HTMLCanvasElement, d: number): void {
+  const [mask, m] = makeCanvas(sprite.width, sprite.height);
+  m.fillStyle = 'rgba(60,10,90,0.24)';
+  m.fillRect(0, 0, mask.width, mask.height);
+  m.globalCompositeOperation = 'destination-out';
+  m.drawImage(sprite, -d, -d);
+  c.globalCompositeOperation = 'source-atop';
+  c.drawImage(mask, 0, 0);
+  c.globalCompositeOperation = 'source-over';
+}
+
 /**
  * Character sprite: outline pass + fill pass. The fill layer gets a soft top-down light
  * (shadeTop → shadeBottom, design units) so bodies read as volumes rather than flat shapes.
@@ -197,6 +226,11 @@ export function penSprite(w: number, h: number, res: number, fn: (pen: Pen) => v
   p1.outline = true;
   fn(p1);
   fn(new Pen(fc, res));
+  if (CARTOON) {
+    hardShade(fc, fill, 1.5 * res);
+    oc.drawImage(fill, 0, 0);
+    return out;
+  }
   fc.globalCompositeOperation = 'source-atop';
   const g = fc.createLinearGradient(0, shadeTop * res, 0, shadeBottom * res);
   g.addColorStop(0, 'rgba(255,248,225,0.2)');

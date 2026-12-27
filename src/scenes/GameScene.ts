@@ -49,6 +49,8 @@ import type { CellPoint } from '../level/schema';
 import { afterimage, dust, ring } from '../render/effects';
 import { TerrainRenderer } from '../render/TerrainRenderer';
 import { relayout } from '../render/relayout';
+import { CARTOON_WATER } from '../render/cartoon/terrain';
+import { CARTOON } from '../render/style';
 import { audio } from '../systems/AudioSystem';
 import { VIEW_CHANGED } from '../systems/fullscreen';
 import { rumble } from '../systems/haptics';
@@ -96,7 +98,7 @@ type Mode = 'play' | 'exiting' | 'dead' | 'drowning';
 
 const CAMERA_PADDING = 96;
 /** Deep water, behind the repeating water background (visible only during camera shake). */
-const WATER_COLOR = '#22657e';
+const WATER_COLOR = CARTOON ? CARTOON_WATER : '#22657e';
 const CAMERA_LERP = 0.12;
 /** Camera aims this far below the cat (px), so more of what is above shows. */
 const CAMERA_OFFSET_Y = 20;
@@ -675,7 +677,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     this.turning = true;
-    const [r, g, b] = [0x22, 0x65, 0x7e]; // WATER_COLOR
+    const { red: r, green: g, blue: b } = Phaser.Display.Color.HexStringToColor(WATER_COLOR);
     cam.fadeOut(TURN_FADE_OUT, r, g, b);
     cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       this.turning = false;

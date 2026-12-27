@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { mixN as mix, OUTLINE, Pen, penSprite, shadeN as shade } from './canvasKit';
 import { DPR } from './hidpi';
+import { CARTOON } from './style';
 import { breedById, type Breed } from '../core/breeds';
 import { parseSkin } from '../core/accessories';
 import { CAT_VIEWS, POSE_FRAMES, type CatViewName, type PoseName } from '../core/catPose';
@@ -16,11 +17,15 @@ import { CAT_VIEWS, POSE_FRAMES, type CatViewName, type PoseName } from '../core
 /** Texture px per design unit: 2 (sprites are shown at half scale), doubled again on HiDPI screens. */
 export const RES = 2 * DPR;
 export const CANVAS_W = 64;
-export const CANVAS_H = 44;
+export const CANVAS_H = CARTOON ? 58 : 44; // the big cartoon head needs headroom
 /** Feet line in design units: textures are placed with origin (0.5, GROUND_Y / CANVAS_H). */
-const GROUND_Y = 43;
+const GROUND_Y = CANVAS_H - 1;
 export const CAT_ORIGIN_Y = GROUND_Y / CANVAS_H;
 export const CAT_DISPLAY_SCALE = 1 / RES;
+/** The cartoon cat is drawn larger in the level; its collision box is the same. */
+export const CAT_LEVEL_SCALE = CARTOON ? 1.35 : 1;
+/** Cartoon proportions: head this much larger, growing up from the neck. */
+const HEAD_K = CARTOON ? 1.38 : 1;
 
 export const catTextureKey = (breedId: string, pose: PoseName, frame = 0, view: CatViewName = 'side') =>
   `cat-${breedId}-${view}-${pose}-${frame}`;
@@ -159,6 +164,12 @@ function claws(pen: Pen, x: number, y: number, dir: 1 | -1 | 0): void {
     else pen.line(x + dir * 1.5, y + i * 1.3, x + dir * 3.4, y + i * 1.6 - 0.6, 0.6, 0xffffff);
 }
 
+/** Draws a head (and what it wears) at the style's size, resting on the same neck. */
+function bigHead(pen: Pen, hx: number, hy: number, fn: () => void): void {
+  if (HEAD_K === 1) fn();
+  else pen.scaled(hx, hy + 7, HEAD_K, fn);
+}
+
 type SideHead = 'side' | 'front34' | 'back34';
 
 /**
@@ -228,16 +239,18 @@ function drawSideBody(pen: Pen, b: Breed, p: PoseParams, head: SideHead): void {
   if (fill && b.pattern === 'tuxedo' && head !== 'back34') pen.ellipse(hx - 2.5, hy + 7, 7, 8, b.light);
   if (b.longFur) pen.circle(hx - 4, hy + 5, 5.5, b.pattern === 'tabby' && head !== 'back34' ? b.light : b.fur);
   const hr = b.ears === 'folded' ? 8.4 : 7.8;
-  if (head === 'side') {
-    drawHead(pen, b, hx, hy, p.earsBack, p.eyesClosed);
-    drawAccessory(pen, 'side', hx, hy, hr);
-  } else if (head === 'front34') {
-    drawFaceHead(pen, b, hx, hy, p.earsBack, p.eyesClosed, 0.6);
-    drawAccessory(pen, 'face', hx, hy, hr + 0.2, 0.6);
-  } else {
-    drawBackHead(pen, b, hx - 1, hy, p.earsBack, -0.5);
-    drawAccessory(pen, 'back', hx - 1, hy, hr + 0.2, -0.5);
-  }
+  bigHead(pen, hx, hy, () => {
+    if (head === 'side') {
+      drawHead(pen, b, hx, hy, p.earsBack, p.eyesClosed);
+      drawAccessory(pen, 'side', hx, hy, hr);
+    } else if (head === 'front34') {
+      drawFaceHead(pen, b, hx, hy, p.earsBack, p.eyesClosed, 0.6);
+      drawAccessory(pen, 'face', hx, hy, hr + 0.2, 0.6);
+    } else {
+      drawBackHead(pen, b, hx - 1, hy, p.earsBack, -0.5);
+      drawAccessory(pen, 'back', hx - 1, hy, hr + 0.2, -0.5);
+    }
+  });
 }
 
 /** Feet of the front/back views: [right front, left front, right hind, left hind] offsets in screen space. */
@@ -296,8 +309,10 @@ function drawFront(pen: Pen, b: Breed, p: PoseParams): void {
   }
 
   if (b.longFur) pen.ellipse(CX, by - 2, 15, 8, b.pattern === 'tabby' ? b.light : b.fur);
-  drawFaceHead(pen, b, CX, hy, p.earsBack, p.eyesClosed, 0);
-  drawAccessory(pen, 'face', CX, hy, b.ears === 'folded' ? 8.6 : 8);
+  bigHead(pen, CX, hy, () => {
+    drawFaceHead(pen, b, CX, hy, p.earsBack, p.eyesClosed, 0);
+    drawAccessory(pen, 'face', CX, hy, b.ears === 'folded' ? 8.6 : 8);
+  });
 }
 
 /** Facing away (walking up the screen). */
@@ -317,8 +332,10 @@ function drawBack(pen: Pen, b: Breed, p: PoseParams): void {
     if (fill && raised) claws(pen, f.x, f.y, 0);
   }
 
-  drawBackHead(pen, b, CX, hy, p.earsBack, 0);
-  drawAccessory(pen, 'back', CX, hy, b.ears === 'folded' ? 8.6 : 8);
+  bigHead(pen, CX, hy, () => {
+    drawBackHead(pen, b, CX, hy, p.earsBack, 0);
+    drawAccessory(pen, 'back', CX, hy, b.ears === 'folded' ? 8.6 : 8);
+  });
 
   const bodyW = 18 + (b.longFur ? 3 : 0);
   if (b.longFur) pen.ellipse(CX, by - 4, 14, 7, b.fur);
@@ -399,6 +416,14 @@ const whiskerColor = (b: Breed) => (b.fur < 0x606060 && b.pattern !== 'tuxedo' ?
 function eye(pen: Pen, b: Breed, ex: number, ey: number, closed: boolean, look: number): void {
   if (closed) {
     pen.line(ex - 1.5, ey + 0.4, ex + 1.5, ey + 0.4, 0.8, OUTLINE);
+    return;
+  }
+  if (CARTOON) {
+    // Large round eyes: dark rim, coloured iris, wide pupil and a big glint.
+    pen.ellipse(ex, ey, 4.7, 5.7, OUTLINE);
+    pen.ellipse(ex, ey, 3.7, 4.7, b.eye);
+    pen.ellipse(ex + look, ey + 0.2, 2.3, 3.6, OUTLINE);
+    pen.circle(ex - 0.6, ey - 1.2, 0.85, 0xffffff);
     return;
   }
   pen.ellipse(ex, ey, 3.3, 3.7, b.eye);

@@ -8,7 +8,7 @@ import { entityDepth, frontDiagonal } from '../core/depth';
 import { cellTopCorner, worldToScreen } from '../core/iso';
 import { isOccluded } from '../core/occlusion';
 import type { CollisionWorld } from '../core/world';
-import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } from '../render/catArt';
+import { CAT_DISPLAY_SCALE, CAT_LEVEL_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } from '../render/catArt';
 import { dust } from '../render/effects';
 import { TEX } from '../render/placeholders';
 import { badColor, goodColor } from '../render/palette';
@@ -69,7 +69,7 @@ export class CatView {
     private skin: string = breed.id,
   ) {
     ensureCatTextures(scene, skin);
-    this.baseScale = CAT_DISPLAY_SCALE * breed.size;
+    this.baseScale = CAT_DISPLAY_SCALE * CAT_LEVEL_SCALE * breed.size;
     this.shadow = scene.add.image(0, 0, TEX.shadow).setAlpha(SHADOW_ALPHA);
     this.guideTile = scene.add.image(0, 0, TEX.guide).setOrigin(0.5, 0).setVisible(false);
     this.guideLine = scene.add.graphics().setVisible(false);

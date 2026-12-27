@@ -36,7 +36,7 @@ const UI = { fontFamily: ROUNDED_FONT, color: '#fff4dc' };
 const colX = () => 270 + (VIEW.width - GAME_WIDTH) * 0.35;
 const islandX = () => 690 + (VIEW.width - GAME_WIDTH) * 0.6;
 
-type Target = 'LevelSelect' | 'Map' | 'Options' | 'CatSelect' | 'Stats' | 'Settings' | 'Gallery' | 'Album' | 'Daily';
+type Target = 'LevelSelect' | 'Map' | 'Options' | 'CatSelect' | 'Stats' | 'Settings' | 'Gallery' | 'Album' | 'Daily' | 'Style';
 
 /** Something that can have the focus: the main button, a card, "More…". */
 interface Item {
@@ -420,6 +420,7 @@ export class MenuScene extends Phaser.Scene {
       { label: t('menu.newGame'), run: () => this.newGame() },
       { label: t('menu.controls'), run: () => this.go('Options') },
       { label: t('menu.settings'), run: () => this.go('Settings') },
+      { label: t('menu.style'), run: () => this.go('Style') },
       { label: t('menu.stats'), run: () => this.go('Stats') },
       { label: t('menu.levelList'), run: () => this.go('LevelSelect') },
       { label: t('menu.gallery', { n: galleryStore.list().length }), run: () => this.go('Gallery') },

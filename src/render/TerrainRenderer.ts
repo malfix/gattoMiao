@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { TILE_W, TILE_Z, WATER_Z } from '../config';
 import { blockDepth, entityDepth } from '../core/depth';
-import { cellTopCorner, vecFromView, worldToScreen } from '../core/iso';
+import { cellTopCorner, screenToWorld, vecFromView, worldToScreen } from '../core/iso';
 import { heightAt, type Level } from '../level/loader';
 import type { Material } from '../level/schema';
 import { cellHash } from './canvasKit';
@@ -9,7 +9,10 @@ import { DPR } from './hidpi';
 import { LOW_QUALITY } from './quality';
 import { BLOCK_PAD, BLOCK_TEX_H } from './outdoorArt';
 import { DECO_ANCHOR, DECO_H, DECO_W, WATER_FRAMES, type DecoKind, type Edge } from './waterArt';
-import { aoKey, DECO_VARIANTS, decoKey, EDGES, ensureColumnTexture, flushAtlas, foamKey, rimKey, tex, waterKey, waterRectKey } from './outdoorTextures';
+import { inkOverlays } from './cartoon/overlays';
+import { SHORE_CORNERS } from './cartoon/terrain';
+import { CARTOON } from './style';
+import { aoKey, DECO_VARIANTS, decoKey, EDGES, ensureColumnTexture, ensureShore, ensureWallLine, flushAtlas, foamKey, rimKey, tex, waterKey, waterRectKey, WAVE } from './outdoorTextures';
 
 /** Neighbour across each screen edge of a tile top (see EDGES), as a view-space offset. */
 const NEIGHBOUR: Record<Edge, [number, number]> = {
@@ -36,7 +39,7 @@ const VARIANTS = 3;
 interface WaterTile {
   img: Phaser.GameObjects.Image;
   shallow: boolean;
-  foam: { img: Phaser.GameObjects.Image; edge: Edge }[];
+  foam: { img: Phaser.GameObjects.Image; key(frame: number): string }[];
 }
 
 /**
@@ -54,6 +57,8 @@ export class TerrainRenderer {
   readonly overlays: Phaser.GameObjects.Image[] = [];
   readonly decorations: Phaser.GameObjects.Image[] = [];
   private readonly water: WaterTile[] = [];
+  /** Cartoon only: little waves drifting on the open water. */
+  private readonly waves: { img: Phaser.GameObjects.Image; x: number; phase: number }[] = [];
   private background?: Phaser.GameObjects.TileSprite;
   private waterTime = 0;
   private waterFrame = 0;
@@ -72,7 +77,8 @@ export class TerrainRenderer {
           continue;
         }
         const material = level.materials[cy]![cx]!;
-        const variant = cellHash(cx, cy) % VARIANTS;
+        // Cartoon tops are a checkerboard: odd variants are the darker cells.
+        const variant = CARTOON ? ((cx + cy) & 1) + 2 * (cellHash(cx, cy) % 2) : cellHash(cx, cy) % VARIANTS;
         // Cubes covered by the column above and both front neighbours are never seen; they are
         // always the lowest ones, so the visible part is the range zmin..h-1, drawn as one image.
         // Front neighbours are across the front-right and front-left edges (they turn with the view).
@@ -111,6 +117,25 @@ export class TerrainRenderer {
       .setTileScale(1 / DPR);
     this.background.tilePositionX = (x - ox) * DPR;
     this.background.tilePositionY = (y - oy) * DPR;
+    if (CARTOON && !LOW_QUALITY) this.scatterWaves(x, y, w, h);
+  }
+
+  /** Waves on the background, where no water tile covers it. */
+  private scatterWaves(x: number, y: number, w: number, h: number): void {
+    const { width, depth } = this.level;
+    for (let gy = 0; gy * 58 < h; gy++)
+      for (let gx = 0; gx * 130 < w; gx++) {
+        const hash = cellHash(gx + 7, gy + 3);
+        const px = x + gx * 130 + (hash % 90);
+        const py = y + gy * 58 + ((hash >>> 8) % 40);
+        const c = screenToWorld(px, py, WATER_Z);
+        const M = WATER_MARGIN + 0.5;
+        if (c.x < -M || c.y < -M || c.x > width + M || c.y > depth + M) this.addWave(px, py, -1e6 + 1, hash);
+      }
+  }
+
+  private addWave(x: number, y: number, depth: number, hash: number): void {
+    this.waves.push({ img: this.scene.add.image(x, y, ...tex(this.scene, WAVE)).setDepth(depth), x, phase: hash % 7 });
   }
 
   /** Removes everything this renderer added (to rebuild it after the view turns). */
@@ -120,6 +145,8 @@ export class TerrainRenderer {
       t.img.destroy();
       for (const f of t.foam) f.img.destroy();
     }
+    for (const w of this.waves) w.img.destroy();
+    this.waves.length = 0;
     this.background?.destroy();
     this.blocks.length = this.overlays.length = this.decorations.length = this.water.length = 0;
     this.background = undefined;
@@ -128,12 +155,13 @@ export class TerrainRenderer {
   /** Advances the water animation. */
   update(dt: number): void {
     this.waterTime += dt;
+    for (const w of this.waves) w.img.x = w.x + Math.sin(this.waterTime * 0.8 + w.phase) * 4;
     const frame = Math.floor(this.waterTime * WATER_FPS) % WATER_FRAMES;
     if (frame === this.waterFrame) return;
     this.waterFrame = frame;
     for (const t of this.water) {
       t.img.setFrame(waterKey(frame, t.shallow));
-      for (const f of t.foam) f.img.setFrame(foamKey(f.edge, frame));
+      for (const f of t.foam) f.img.setFrame(f.key(frame));
     }
     this.background?.setTexture(waterRectKey(frame));
   }
@@ -145,17 +173,36 @@ export class TerrainRenderer {
     const p = cellTopCorner(cx, cy, WATER_Z);
     // Above the columns behind (they stand in the water), below anything in this cell.
     const depth = blockDepth(cx, cy, 0) + 1;
+    const lily = () => {
+      // Water lilies on open water inside the map.
+      const inside = cx >= 0 && cy >= 0 && cx < level.width && cy < level.depth;
+      if (!LOW_QUALITY && inside && !shallow && !reserved.has(`${cx},${cy}`) && cellHash(cx, cy) % 13 === 0) this.addDeco('ninfee', cx, cy, WATER_Z, depth + 0.2);
+    };
+    if (CARTOON && !shallow) {
+      // Flat water: the background already shows it, and no tile can cover a raft passing by.
+      lily();
+      if (!LOW_QUALITY && cellHash(cx, cy) % 6 === 0) this.addWave(p.x, p.y + 16, -1e6 + 1, cellHash(cx, cy));
+      return;
+    }
     const img = scene.add.image(p.x, p.y, ...tex(scene, waterKey(0, shallow))).setOrigin(0.5, 0).setDepth(depth);
     const foam: WaterTile['foam'] = [];
-    for (const edge of EDGES) {
+    const land = (dx: number, dy: number) => heightAt(level, cx + dx, cy + dy) > 0;
+    if (CARTOON) {
+      const edges = EDGES.filter((e) => land(...neighbour(e)));
+      // Corners touching land only diagonally.
+      const corners = SHORE_CORNERS.flatMap(([vx, vy], k) => {
+        const d = vecFromView(vx, vy);
+        return land(d.x, d.y) ? [k] : [];
+      });
+      const key = ensureShore(scene, edges, corners);
+      foam.push({ key, img: scene.add.image(p.x, p.y, ...tex(scene, key(0))).setOrigin(0.5, 0).setDepth(depth + 0.1) });
+    } else for (const edge of EDGES) {
       const [dx, dy] = neighbour(edge);
-      if (heightAt(level, cx + dx, cy + dy) > 0)
-        foam.push({ edge, img: scene.add.image(p.x, p.y, ...tex(scene, foamKey(edge, 0))).setOrigin(0.5, 0).setDepth(depth + 0.1) });
+      if (land(dx, dy))
+        foam.push({ key: (f) => foamKey(edge, f), img: scene.add.image(p.x, p.y, ...tex(scene, foamKey(edge, 0))).setOrigin(0.5, 0).setDepth(depth + 0.1) });
     }
     this.water.push({ img, shallow, foam });
-    // Water lilies on open water inside the map.
-    const inside = cx >= 0 && cy >= 0 && cx < level.width && cy < level.depth;
-    if (!LOW_QUALITY && inside && !shallow && !reserved.has(`${cx},${cy}`) && cellHash(cx, cy) % 13 === 0) this.addDeco('ninfee', cx, cy, WATER_Z, depth + 0.2);
+    lily();
   }
 
   private addLandDeco(cx: number, cy: number, h: number, m: Material): void {
@@ -188,6 +235,17 @@ export class TerrainRenderer {
     const p = cellTopCorner(cx, cy, h);
     // Just above the column's top cube, below any entity standing on it (entity bias ≥ 1).
     const depth = blockDepth(cx, cy, h - 1) + 0.5;
+    if (CARTOON) {
+      const at = (vx: number, vy: number) => {
+        const d = vecFromView(vx, vy);
+        return heightAt(this.level, cx + d.x, cy + d.y);
+      };
+      for (const o of inkOverlays(h, at)) {
+        const [x, y, ref] = o.kind === 'wall' ? [p.x + o.x, p.y + o.y, ensureWallLine(this.scene, o.drop)] : [p.x, p.y, tex(this.scene, (o.kind === 'rim' ? rimKey : aoKey)(o.edge))];
+        this.overlays.push(this.scene.add.image(x, y, ...ref).setOrigin(0.5, 0).setDepth(depth));
+      }
+      return;
+    }
     for (const e of EDGES) {
       const [dx, dy] = neighbour(e);
       const n = heightAt(this.level, cx + dx, cy + dy);

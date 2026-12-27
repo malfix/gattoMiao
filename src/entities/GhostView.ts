@@ -4,7 +4,7 @@ import { viewFor } from '../core/catPose';
 import { entityDepth } from '../core/depth';
 import { ghostAt, type Ghost } from '../core/ghost';
 import { worldToScreen } from '../core/iso';
-import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catTextureKey } from '../render/catArt';
+import { CAT_DISPLAY_SCALE, CAT_LEVEL_SCALE, CAT_ORIGIN_Y, catTextureKey } from '../render/catArt';
 
 const ALPHA = 0.5;
 const TINT = 0xd8f0ff;
@@ -32,7 +32,7 @@ export class GhostView {
     this.sprite = scene.add
       .image(0, 0, catTextureKey(skin, 'idle'))
       .setOrigin(0.5, CAT_ORIGIN_Y)
-      .setScale(CAT_DISPLAY_SCALE * breed.size)
+      .setScale(CAT_DISPLAY_SCALE * CAT_LEVEL_SCALE * breed.size)
       .setAlpha(ALPHA)
       .setTintFill(tint)
       .setVisible(false);

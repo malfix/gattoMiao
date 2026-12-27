@@ -45,7 +45,7 @@ function fullscreenOnFirstTouch(): void {
 }
 
 /** Scenes that can be laid out again from scratch without losing anything. */
-const REBUILDABLE = ['Menu', 'LevelSelect', 'Options', 'CatSelect', 'Stats', 'Settings', 'Gallery', 'Map', 'Album', 'Daily'];
+const REBUILDABLE = ['Menu', 'LevelSelect', 'Options', 'CatSelect', 'Stats', 'Settings', 'Gallery', 'Map', 'Album', 'Daily', 'Style'];
 
 /** Keeps the view as wide as the screen while the browser bars come and go. */
 function followScreen(game: Phaser.Game): void {

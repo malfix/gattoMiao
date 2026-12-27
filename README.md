@@ -24,6 +24,13 @@ Il gatto **salta in testa ai nemici** (rimbalzo; non sul riccio appallottolato) 
 
 Menu → **Impostazioni** (I): volume della musica e degli effetti (0-10), **modalità assistita** (vite infinite e salti più permissivi), scosse e lampi dello schermo on/off, **vibrazione** 0-10 (gamepad e telefono, con un esempio a ogni cambio), testo grande in gioco, fantasma del record on/off, statistiche anonime on/off. Tutto salvato nel browser. **Esporta / Importa salvataggio** sposta la partita su un altro dispositivo con un codice da copiare e incollare.
 
+### Stile grafico
+
+Due stili: **Classico** e **Cartone animato** (contorni a inchiostro, colori pieni). Si sceglie al primo avvio, poi da
+menu → Altro… → **Stile grafico** (`gattoMiao.style`; cambiarlo ricarica la pagina). Cambia solo il disegno: livelli,
+fisica e salvataggi sono gli stessi. I disegni cartoon stanno in `src/render/cartoon/`; ogni novità grafica va
+disegnata in entrambi. Le anteprime della schermata di scelta sono in `public/style/`.
+
 ### Campanellini, fantasma, statistiche
 
 - Ogni livello nasconde un **campanellino d'oro**: conta solo se finisci il livello dopo averlo preso. I campanellini sbloccano 4 razze extra (2, 4, 6 e 8 campanellini) e si vedono in Seleziona livello (🔔).

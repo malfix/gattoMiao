@@ -3,7 +3,7 @@ import { box, type Box3 } from '../core/aabb';
 import { entityDepth } from '../core/depth';
 import { hitBrain, isHarmless, isVulnerable, makeBrain, stepBrain, type EnemyBrain, type EnemySense } from '../core/enemyAI';
 import { viewFor, type PoseName } from '../core/catPose';
-import { CAT_DISPLAY_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } from '../render/catArt';
+import { CAT_DISPLAY_SCALE, CAT_LEVEL_SCALE, CAT_ORIGIN_Y, catTextureKey, ensureCatTextures } from '../render/catArt';
 import { vecToView, worldToScreen } from '../core/iso';
 import type { CollisionWorld } from '../core/world';
 import type { EnemyDef, EnemyType } from '../level/schema';
@@ -52,7 +52,7 @@ export class Roomba {
     if (this.type === 'gatto') {
       // The rival cat is drawn like the player's cat: a black one, a little greyed.
       ensureCatTextures(scene, RIVAL_SKIN);
-      this.sprite = scene.add.image(0, 0, catTextureKey(RIVAL_SKIN, 'idle')).setOrigin(0.5, CAT_ORIGIN_Y).setScale(CAT_DISPLAY_SCALE).setTint(0xc8c0e0);
+      this.sprite = scene.add.image(0, 0, catTextureKey(RIVAL_SKIN, 'idle')).setOrigin(0.5, CAT_ORIGIN_Y).setScale(CAT_DISPLAY_SCALE * CAT_LEVEL_SCALE).setTint(0xc8c0e0);
     } else this.sprite = scene.add.image(0, 0, ...tex(scene, enemyKey(this.type, 0))).setOrigin(0.5, ENEMY_ORIGIN_Y).setScale(SCALE);
     this.place();
   }
